@@ -5,7 +5,7 @@
 /*
  * Autor: Heli Yosseline Arroyo Bonilla
  * Fecha de creación: 30/11/2026
- * Fecha de modificación: 30/11/2026
+ * Fecha de modificación: 01/12/2026
  * Descripción: Consulta y guarda las guardias asignadas a los estudiantes.
  */
 
@@ -40,7 +40,6 @@ public class AsignacionGuardiaDAO implements IAsignacionGuardiaDAO {
             + "WHERE id_guardia = ? AND fecha_eliminacion IS NULL";
 
     private static final String COLUMNA_TOTAL = "total";
-    private static final int CODIGO_REGISTRO_DUPLICADO = 1062;
 
     private static final String MENSAJE_REGISTRO_ERROR_CONSULTA =
             "Error al consultar las guardias asignadas";
@@ -50,16 +49,9 @@ public class AsignacionGuardiaDAO implements IAsignacionGuardiaDAO {
             "Error al revertir la asignación de la guardia";
     private static final String MENSAJE_ERROR_CONEXION =
             "Error de conexión con la base de datos";
-    private static final String MENSAJE_GUARDIA_ASIGNADA =
-            "La guardia seleccionada ya se encuentra asignada al estudiante";
-    private static final String MENSAJE_SELECCION_INCOMPLETA =
-            "Por favor, seleccione al menos un estudiante y una guardia para continuar";
 
     @Override
     public boolean existeAsignacion(int idEstudiante, int idGuardia) throws DAOException {
-        validarIdentificador(idEstudiante);
-        validarIdentificador(idGuardia);
-
         boolean existe = false;
 
         try (Connection conexion = ConexionBD.obtenerConexion();
@@ -80,8 +72,6 @@ public class AsignacionGuardiaDAO implements IAsignacionGuardiaDAO {
 
     @Override
     public int contarGuardiasAsignadas(int idEstudiante) throws DAOException {
-        validarIdentificador(idEstudiante);
-
         int total = 0;
 
         try (Connection conexion = ConexionBD.obtenerConexion();
@@ -104,8 +94,6 @@ public class AsignacionGuardiaDAO implements IAsignacionGuardiaDAO {
     @Override
     public boolean asignarGuardia(List<Integer> idsEstudiantes, int idGuardia)
             throws DAOException {
-        validarSeleccion(idsEstudiantes, idGuardia);
-
         boolean asignada = false;
 
         try (Connection conexion = ConexionBD.obtenerConexion()) {
@@ -123,30 +111,10 @@ public class AsignacionGuardiaDAO implements IAsignacionGuardiaDAO {
             }
         } catch (SQLException excepcion) {
             LOGGER.log(Level.SEVERE, MENSAJE_REGISTRO_ERROR_GUARDADO, excepcion);
-            throw new DAOException(obtenerMensajeError(excepcion), excepcion);
+            throw new DAOException(MENSAJE_ERROR_CONEXION, excepcion);
         }
 
         return asignada;
-    }
-
-    private void validarIdentificador(int identificador) throws DAOException {
-        if (identificador <= 0) {
-            throw new DAOException(MENSAJE_SELECCION_INCOMPLETA);
-        }
-    }
-
-    private void validarSeleccion(List<Integer> idsEstudiantes, int idGuardia)
-            throws DAOException {
-        validarIdentificador(idGuardia);
-        if (idsEstudiantes == null || idsEstudiantes.isEmpty()) {
-            throw new DAOException(MENSAJE_SELECCION_INCOMPLETA);
-        }
-        for (Integer idEstudiante : idsEstudiantes) {
-            if (idEstudiante == null) {
-                throw new DAOException(MENSAJE_SELECCION_INCOMPLETA);
-            }
-            validarIdentificador(idEstudiante);
-        }
     }
 
     private boolean insertarAsignaciones(Connection conexion, List<Integer> idsEstudiantes,
@@ -174,15 +142,5 @@ public class AsignacionGuardiaDAO implements IAsignacionGuardiaDAO {
         } catch (SQLException excepcion) {
             LOGGER.log(Level.SEVERE, MENSAJE_REGISTRO_ERROR_REVERSION, excepcion);
         }
-    }
-
-    private String obtenerMensajeError(SQLException excepcion) {
-        String mensaje = MENSAJE_ERROR_CONEXION;
-
-        if (excepcion.getErrorCode() == CODIGO_REGISTRO_DUPLICADO) {
-            mensaje = MENSAJE_GUARDIA_ASIGNADA;
-        }
-
-        return mensaje;
     }
 }

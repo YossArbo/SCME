@@ -5,7 +5,7 @@
 /*
  * Autor: Heli Yosseline Arroyo Bonilla
  * Fecha de creación: 30/11/2026
- * Fecha de modificación: 30/11/2026
+ * Fecha de modificación: 01/12/2026
  * Descripción: Consulta y guarda en la base de datos la información de las guardias.
  */
 
@@ -62,8 +62,6 @@ public class GuardiaDAO implements IGuardiaDAO {
             "Error al guardar la guardia";
     private static final String MENSAJE_ERROR_CONEXION =
             "Error de conexión con la base de datos";
-    private static final String MENSAJE_DATOS_INCOMPLETOS =
-            "Por favor, complete correctamente todos los campos obligatorios";
 
     @Override
     public List<Guardia> obtenerGuardiasActivas() throws DAOException {
@@ -85,8 +83,6 @@ public class GuardiaDAO implements IGuardiaDAO {
 
     @Override
     public Optional<Guardia> buscarPorId(int idGuardia) throws DAOException {
-        validarIdentificador(idGuardia);
-
         Optional<Guardia> guardiaEncontrada = Optional.empty();
 
         try (Connection conexion = ConexionBD.obtenerConexion();
@@ -107,8 +103,6 @@ public class GuardiaDAO implements IGuardiaDAO {
 
     @Override
     public boolean existeTraslape(Guardia guardia) throws DAOException {
-        validarDatos(guardia);
-
         boolean existe = false;
 
         try (Connection conexion = ConexionBD.obtenerConexion();
@@ -130,8 +124,6 @@ public class GuardiaDAO implements IGuardiaDAO {
 
     @Override
     public boolean registrarGuardia(Guardia guardia) throws DAOException {
-        validarDatos(guardia);
-
         boolean registrada = false;
 
         try (Connection conexion = ConexionBD.obtenerConexion();
@@ -148,9 +140,6 @@ public class GuardiaDAO implements IGuardiaDAO {
 
     @Override
     public boolean actualizarGuardia(Guardia guardia) throws DAOException {
-        validarDatos(guardia);
-        validarIdentificador(guardia.getIdGuardia());
-
         boolean actualizada = false;
 
         try (Connection conexion = ConexionBD.obtenerConexion();
@@ -169,8 +158,6 @@ public class GuardiaDAO implements IGuardiaDAO {
 
     @Override
     public boolean eliminarGuardia(int idGuardia) throws DAOException {
-        validarIdentificador(idGuardia);
-
         boolean eliminada = false;
 
         try (Connection conexion = ConexionBD.obtenerConexion();
@@ -184,19 +171,6 @@ public class GuardiaDAO implements IGuardiaDAO {
         }
 
         return eliminada;
-    }
-
-    private void validarDatos(Guardia guardia) throws DAOException {
-        if (guardia == null || guardia.getDiaCubierto() == null
-                || guardia.getHoraEntrada() == null || guardia.getHoraSalida() == null) {
-            throw new DAOException(MENSAJE_DATOS_INCOMPLETOS);
-        }
-    }
-
-    private void validarIdentificador(int idGuardia) throws DAOException {
-        if (idGuardia <= 0) {
-            throw new DAOException(MENSAJE_DATOS_INCOMPLETOS);
-        }
     }
 
     private void asignarHorario(PreparedStatement sentencia, Guardia guardia)

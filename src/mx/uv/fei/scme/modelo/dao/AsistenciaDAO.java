@@ -48,26 +48,16 @@ public class AsistenciaDAO implements IAsistenciaDAO {
     private static final String COLUMNA_HORA_SALIDA = "hora_salida";
     private static final String COLUMNA_EXTEMPORANEA = "extemporanea";
 
-    private static final int CODIGO_REGISTRO_DUPLICADO = 1062;
-
     private static final String MENSAJE_REGISTRO_ERROR_CONSULTA =
             "Error al consultar la asistencia";
     private static final String MENSAJE_REGISTRO_ERROR_GUARDADO =
             "Error al guardar la asistencia";
     private static final String MENSAJE_ERROR_CONEXION =
             "Error de conexión con la base de datos";
-    private static final String MENSAJE_REGISTRO_DUPLICADO =
-            "Ya existe un registro con los datos ingresados";
-    private static final String MENSAJE_DATOS_INCOMPLETOS =
-            "Por favor, complete correctamente todos los campos obligatorios";
 
     @Override
     public Optional<Asistencia> buscarPorEstudianteYDia(int idEstudiante,
             LocalDate diaCubierto) throws DAOException {
-        if (idEstudiante <= 0 || diaCubierto == null) {
-            throw new DAOException(MENSAJE_DATOS_INCOMPLETOS);
-        }
-
         Optional<Asistencia> asistenciaEncontrada = Optional.empty();
 
         try (Connection conexion = ConexionBD.obtenerConexion();
@@ -90,12 +80,6 @@ public class AsistenciaDAO implements IAsistenciaDAO {
 
     @Override
     public boolean registrarEntrada(Asistencia asistencia) throws DAOException {
-        if (asistencia == null || asistencia.getIdEstudiante() <= 0
-                || asistencia.getDiaCubierto() == null
-                || asistencia.getHoraEntrada() == null) {
-            throw new DAOException(MENSAJE_DATOS_INCOMPLETOS);
-        }
-
         boolean registrada = false;
 
         try (Connection conexion = ConexionBD.obtenerConexion();
@@ -108,7 +92,7 @@ public class AsistenciaDAO implements IAsistenciaDAO {
             registrada = sentencia.executeUpdate() > 0;
         } catch (SQLException excepcion) {
             LOGGER.log(Level.SEVERE, MENSAJE_REGISTRO_ERROR_GUARDADO, excepcion);
-            throw new DAOException(obtenerMensajeError(excepcion), excepcion);
+            throw new DAOException(MENSAJE_ERROR_CONEXION, excepcion);
         }
 
         return registrada;
@@ -116,11 +100,6 @@ public class AsistenciaDAO implements IAsistenciaDAO {
 
     @Override
     public boolean registrarSalida(Asistencia asistencia) throws DAOException {
-        if (asistencia == null || asistencia.getIdAsistencia() <= 0
-                || asistencia.getHoraSalida() == null) {
-            throw new DAOException(MENSAJE_DATOS_INCOMPLETOS);
-        }
-
         boolean registrada = false;
 
         try (Connection conexion = ConexionBD.obtenerConexion();
@@ -150,15 +129,5 @@ public class AsistenciaDAO implements IAsistenciaDAO {
         }
         asistencia.setExtemporanea(resultado.getBoolean(COLUMNA_EXTEMPORANEA));
         return asistencia;
-    }
-
-    private String obtenerMensajeError(SQLException excepcion) {
-        String mensaje = MENSAJE_ERROR_CONEXION;
-
-        if (excepcion.getErrorCode() == CODIGO_REGISTRO_DUPLICADO) {
-            mensaje = MENSAJE_REGISTRO_DUPLICADO;
-        }
-
-        return mensaje;
     }
 }

@@ -5,7 +5,7 @@
 /*
  * Autor: Heli Yosseline Arroyo Bonilla
  * Fecha de creación: 29/11/2026
- * Fecha de modificación: 30/11/2026
+ * Fecha de modificación: 01/12/2026
  * Descripción: Consulta en la base de datos las cuentas de acceso del personal.
  */
 
@@ -47,16 +47,10 @@ public class AutenticacionDAO implements IAutenticacionDAO {
     private static final String MENSAJE_REGISTRO_ERROR = "Error al consultar las credenciales";
     private static final String MENSAJE_ERROR_CONEXION =
             "Error de conexión con la base de datos";
-    private static final String MENSAJE_DATOS_INCOMPLETOS =
-            "Por favor, complete correctamente todos los campos obligatorios";
 
     @Override
     public Optional<Personal> buscarPorCredenciales(String nombreUsuario,
             String contraseniaCifrada) throws DAOException {
-        if (nombreUsuario == null || contraseniaCifrada == null) {
-            throw new DAOException(MENSAJE_DATOS_INCOMPLETOS);
-        }
-
         Optional<Personal> personalEncontrado = Optional.empty();
 
         try (Connection conexion = ConexionBD.obtenerConexion();

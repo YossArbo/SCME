@@ -46,10 +46,11 @@ CREATE TABLE personal (
 
 CREATE TABLE horario (
     id_horario INT NOT NULL AUTO_INCREMENT,
-    dia_semana VARCHAR(10) NOT NULL,
+    turno VARCHAR(10) COLLATE utf8mb4_0900_as_cs NOT NULL,
     hora_entrada TIME NOT NULL,
     hora_salida TIME NOT NULL,
     PRIMARY KEY (id_horario),
+    CONSTRAINT chk_horario_turno CHECK (turno IN ('MATUTINO', 'VESPERTINO')),
     CONSTRAINT chk_horario_horas CHECK (hora_salida > hora_entrada)
 );
 

@@ -1,0 +1,30 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+/*
+ * Autor: heyoa
+ * Fecha de creación: 30/11/2026
+ * Fecha de modificación: 30/11/2026
+ * Descripción: Operaciones de acceso a datos para el inicio de sesión.
+ */
+
+package mx.uv.fei.scme.dominio.contrato;
+
+import java.util.Optional;
+import mx.uv.fei.scme.dominio.pojo.Personal;
+import mx.uv.fei.scme.excepciones.DAOException;
+
+public interface IAutenticacionDAO {
+
+    /**
+     * Busca al personal activo que tiene las credenciales indicadas.
+     *
+     * @param nombreUsuario nombre de usuario de la cuenta
+     * @param contraseniaCifrada contraseña cifrada con SHA-256
+     * @return el personal encontrado o un valor vacío si las credenciales no coinciden
+     * @throws DAOException si no es posible consultar la base de datos
+     */
+    Optional<Personal> buscarPorCredenciales(String nombreUsuario, String contraseniaCifrada)
+            throws DAOException;
+}

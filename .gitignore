@@ -1,0 +1,7 @@
+# Configuración local con credenciales
+database.properties
+
+# Archivos generados por NetBeans
+build/
+dist/
+nbproject/private/

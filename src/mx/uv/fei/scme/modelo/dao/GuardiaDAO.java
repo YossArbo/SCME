@@ -62,9 +62,11 @@ public class GuardiaDAO implements IGuardiaDAO {
             "Error al guardar la guardia";
     private static final String MENSAJE_ERROR_CONEXION =
             "Error de conexión con la base de datos";
+    
 
     @Override
     public List<Guardia> obtenerGuardiasActivas() throws DAOException {
+        
         List<Guardia> guardias = new ArrayList<>();
 
         try (Connection conexion = ConexionBD.obtenerConexion();
@@ -83,6 +85,7 @@ public class GuardiaDAO implements IGuardiaDAO {
 
     @Override
     public Optional<Guardia> buscarPorId(int idGuardia) throws DAOException {
+        
         Optional<Guardia> guardiaEncontrada = Optional.empty();
 
         try (Connection conexion = ConexionBD.obtenerConexion();
@@ -103,6 +106,7 @@ public class GuardiaDAO implements IGuardiaDAO {
 
     @Override
     public boolean existeTraslape(Guardia guardia) throws DAOException {
+        
         boolean existe = false;
 
         try (Connection conexion = ConexionBD.obtenerConexion();
@@ -124,6 +128,7 @@ public class GuardiaDAO implements IGuardiaDAO {
 
     @Override
     public boolean registrarGuardia(Guardia guardia) throws DAOException {
+        
         boolean registrada = false;
 
         try (Connection conexion = ConexionBD.obtenerConexion();
@@ -140,6 +145,7 @@ public class GuardiaDAO implements IGuardiaDAO {
 
     @Override
     public boolean actualizarGuardia(Guardia guardia) throws DAOException {
+        
         boolean actualizada = false;
 
         try (Connection conexion = ConexionBD.obtenerConexion();
@@ -158,6 +164,7 @@ public class GuardiaDAO implements IGuardiaDAO {
 
     @Override
     public boolean eliminarGuardia(int idGuardia) throws DAOException {
+        
         boolean eliminada = false;
 
         try (Connection conexion = ConexionBD.obtenerConexion();
@@ -172,15 +179,17 @@ public class GuardiaDAO implements IGuardiaDAO {
 
         return eliminada;
     }
-
+   
     private void asignarHorario(PreparedStatement sentencia, Guardia guardia)
             throws SQLException {
+        
         sentencia.setDate(1, Date.valueOf(guardia.getDiaCubierto()));
         sentencia.setTime(2, Time.valueOf(guardia.getHoraEntrada()));
         sentencia.setTime(3, Time.valueOf(guardia.getHoraSalida()));
     }
 
     private Guardia convertirGuardia(ResultSet resultado) throws SQLException {
+        
         Guardia guardia = new Guardia();
         guardia.setIdGuardia(resultado.getInt(COLUMNA_ID_GUARDIA));
         guardia.setDiaCubierto(resultado.getDate(COLUMNA_DIA_CUBIERTO).toLocalDate());

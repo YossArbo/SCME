@@ -1,12 +1,13 @@
 /*
  * Autor: Miguel Ángel Aguilar Carrillo
  * Fecha de creación: 01/12/2026
- * Fecha de modificación: 01/12/2026
+ * Fecha de modificación: 02/12/2026
  * Descripción: Operaciones de acceso a datos de los estudiantes.
  */
 
 package mx.uv.fei.scme.dominio.contrato;
 
+import java.util.List;
 import mx.uv.fei.scme.dominio.pojo.Estudiante;
 import mx.uv.fei.scme.excepciones.DAOException;
 
@@ -38,4 +39,29 @@ public interface IEstudianteDAO {
      * @throws DAOException si no es posible guardar en la base de datos
      */
     boolean actualizarEstudiante(Estudiante estudiante) throws DAOException;
+    
+    /**
+     * Obtiene los estudiantes activos.
+     *
+     * @return los estudiantes ordenados por apellidos y nombre, o una lista vacía
+     * @throws DAOException si no es posible consultar la base de datos
+     */
+    List<Estudiante> obtenerEstudiantesActivos() throws DAOException;
+
+    /**
+     * Obtiene los estudiantes activos que no tienen un horario registrado.
+     *
+     * @return los estudiantes ordenados por apellidos y nombre, o una lista vacía
+     * @throws DAOException si no es posible consultar la base de datos
+     */
+    List<Estudiante> obtenerEstudiantesSinHorario() throws DAOException;
+
+    /**
+     * Busca estudiantes activos por una parte de su matrícula o de su nombre completo.
+     *
+     * @param criterio texto que se desea buscar
+     * @return los estudiantes que coinciden, o una lista vacía
+     * @throws DAOException si no es posible consultar la base de datos
+     */
+    List<Estudiante> buscarPorMatriculaONombre(String criterio) throws DAOException;
 }

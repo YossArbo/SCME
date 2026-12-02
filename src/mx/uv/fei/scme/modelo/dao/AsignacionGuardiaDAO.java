@@ -52,6 +52,7 @@ public class AsignacionGuardiaDAO implements IAsignacionGuardiaDAO {
 
     @Override
     public boolean existeAsignacion(int idEstudiante, int idGuardia) throws DAOException {
+    
         boolean existe = false;
 
         try (Connection conexion = ConexionBD.obtenerConexion();
@@ -72,6 +73,7 @@ public class AsignacionGuardiaDAO implements IAsignacionGuardiaDAO {
 
     @Override
     public int contarGuardiasAsignadas(int idEstudiante) throws DAOException {
+        
         int total = 0;
 
         try (Connection conexion = ConexionBD.obtenerConexion();
@@ -94,6 +96,7 @@ public class AsignacionGuardiaDAO implements IAsignacionGuardiaDAO {
     @Override
     public boolean asignarGuardia(List<Integer> idsEstudiantes, int idGuardia)
             throws DAOException {
+        
         boolean asignada = false;
 
         try (Connection conexion = ConexionBD.obtenerConexion()) {

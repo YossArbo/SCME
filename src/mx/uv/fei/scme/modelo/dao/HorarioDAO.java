@@ -43,13 +43,10 @@ public class HorarioDAO implements IHorarioDAO {
             "No se obtuvo el identificador del horario";
     private static final String MENSAJE_ERROR_CONEXION =
             "Error de conexión con la base de datos";
-    private static final String MENSAJE_DATOS_INCOMPLETOS =
-            "Por favor, complete correctamente todos los campos obligatorios";
-
+   
     @Override
     public boolean registrarHorario(Horario horario, int idEstudiante) throws DAOException {
-        validarHorario(horario);
-
+        
         boolean registrado = false;
 
         try (Connection conexion = ConexionBD.obtenerConexion()) {
@@ -74,13 +71,6 @@ public class HorarioDAO implements IHorarioDAO {
         }
 
         return registrado;
-    }
-
-    private void validarHorario(Horario horario) throws DAOException {
-        if (horario == null || horario.getTurno() == null
-                || horario.getHoraEntrada() == null || horario.getHoraSalida() == null) {
-            throw new DAOException(MENSAJE_DATOS_INCOMPLETOS);
-        }
     }
 
     private int insertarHorario(Connection conexion, Horario horario) throws SQLException {

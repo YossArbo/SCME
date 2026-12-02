@@ -14,8 +14,10 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Types;
+import java.util.ArrayList;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import java.util.List;
 import mx.uv.fei.scme.dominio.contrato.IEstudianteDAO;
 import mx.uv.fei.scme.dominio.pojo.Estudiante;
 import mx.uv.fei.scme.excepciones.DAOException;
@@ -45,8 +47,31 @@ public class EstudianteDAO implements IEstudianteDAO {
     private static final String ACTUALIZACION_ESTUDIANTE =
             "UPDATE estudiante SET matricula = ?, fecha_inactivacion = ?, "
             + "id_tutor = ?, id_horario = ? WHERE id_usuario = ?";
-
+    private static final String CONSULTA_ACTIVOS =
+            "SELECT u.id_usuario, u.nombre, u.apellidos, e.matricula "
+            + "FROM estudiante e "
+            + "INNER JOIN usuario u ON u.id_usuario = e.id_usuario "
+            + "WHERE e.fecha_inactivacion IS NULL "
+            + "ORDER BY u.apellidos, u.nombre";
+    private static final String CONSULTA_SIN_HORARIO =
+            "SELECT u.id_usuario, u.nombre, u.apellidos, e.matricula "
+            + "FROM estudiante e "
+            + "INNER JOIN usuario u ON u.id_usuario = e.id_usuario "
+            + "WHERE e.fecha_inactivacion IS NULL AND e.id_horario IS NULL "
+            + "ORDER BY u.apellidos, u.nombre";
+    private static final String CONSULTA_POR_CRITERIO =
+            "SELECT u.id_usuario, u.nombre, u.apellidos, e.matricula "
+            + "FROM estudiante e "
+            + "INNER JOIN usuario u ON u.id_usuario = e.id_usuario "
+            + "WHERE e.fecha_inactivacion IS NULL AND (e.matricula LIKE ? "
+            + "OR CONCAT(u.nombre, ' ', u.apellidos) LIKE ?) "
+            + "ORDER BY u.apellidos, u.nombre";
+    
     private static final String COLUMNA_ID_PERIODO = "id_periodo";
+    private static final String COLUMNA_ID_USUARIO = "id_usuario";
+    private static final String COLUMNA_NOMBRE = "nombre";
+    private static final String COLUMNA_APELLIDOS = "apellidos";
+    private static final String COLUMNA_MATRICULA = "matricula";
 
     private static final String MENSAJE_ERROR_CONSULTA =
             "Error al consultar los estudiantes";
@@ -131,6 +156,72 @@ public class EstudianteDAO implements IEstudianteDAO {
         }
 
         return actualizado;
+    }
+    
+     @Override
+    public List<Estudiante> obtenerEstudiantesActivos() throws DAOException {
+        return consultarEstudiantes(CONSULTA_ACTIVOS);
+    }
+
+    @Override
+    public List<Estudiante> obtenerEstudiantesSinHorario() throws DAOException {
+        return consultarEstudiantes(CONSULTA_SIN_HORARIO);
+    }
+
+    @Override
+    public List<Estudiante> buscarPorMatriculaONombre(String criterio) throws DAOException {
+        List<Estudiante> estudiantes = new ArrayList<>();
+        String patron = "%" + escaparComodines(criterio.trim()) + "%";
+
+        try (Connection conexion = ConexionBD.obtenerConexion();
+                PreparedStatement sentencia =
+                        conexion.prepareStatement(CONSULTA_POR_CRITERIO)) {
+            sentencia.setString(1, patron);
+            sentencia.setString(2, patron);
+            try (ResultSet resultado = sentencia.executeQuery()) {
+                while (resultado.next()) {
+                    estudiantes.add(convertirEstudiante(resultado));
+                }
+            }
+        } catch (SQLException excepcion) {
+            LOGGER.log(Level.SEVERE, MENSAJE_ERROR_CONSULTA, excepcion);
+            throw new DAOException(MENSAJE_ERROR_CONEXION, excepcion);
+        }
+
+        return estudiantes;
+    }
+
+    private List<Estudiante> consultarEstudiantes(String consulta) throws DAOException {
+        List<Estudiante> estudiantes = new ArrayList<>();
+
+        try (Connection conexion = ConexionBD.obtenerConexion();
+                PreparedStatement sentencia = conexion.prepareStatement(consulta);
+                ResultSet resultado = sentencia.executeQuery()) {
+            while (resultado.next()) {
+                estudiantes.add(convertirEstudiante(resultado));
+            }
+        } catch (SQLException excepcion) {
+            LOGGER.log(Level.SEVERE, MENSAJE_ERROR_CONSULTA, excepcion);
+            throw new DAOException(MENSAJE_ERROR_CONEXION, excepcion);
+        }
+
+        return estudiantes;
+    }
+
+    // Evita que los símbolos escritos por el usuario funcionen como comodines.
+    private String escaparComodines(String texto) {
+        return texto.replace("\\", "\\\\")
+                .replace("%", "\\%")
+                .replace("_", "\\_");
+    }
+
+    private Estudiante convertirEstudiante(ResultSet resultado) throws SQLException {
+        Estudiante estudiante = new Estudiante();
+        estudiante.setIdUsuario(resultado.getInt(COLUMNA_ID_USUARIO));
+        estudiante.setNombre(resultado.getString(COLUMNA_NOMBRE));
+        estudiante.setApellidos(resultado.getString(COLUMNA_APELLIDOS));
+        estudiante.setMatricula(resultado.getString(COLUMNA_MATRICULA));
+        return estudiante;
     }
 
     private int insertarUsuario(Connection conexion, Estudiante estudiante)

@@ -12,10 +12,3 @@ INSERT INTO personal (id_usuario, no_personal, rol, especialidad) VALUES
 INSERT INTO cuenta (id_usuario, nombre_usuario, contrasenia) VALUES
     (1, 'crojas', SHA2('Cl1n!ca-Co01', 256)),
     (2, 'lherrera', SHA2('Cl1n!ca-Ad02', 256));
-    
-CREATE USER IF NOT EXISTS 'scme_app'@'localhost' IDENTIFIED BY 'SCME_Sup3rUs3r#1';
-GRANT ALL PRIVILEGES ON scme_db.* TO 'scme_app'@'localhost';
-FLUSH PRIVILEGES;
-
-GRANT ALL PRIVILEGES ON scme_db.* TO 'scme_app'@'localhost';
-FLUSH PRIVILEGES;

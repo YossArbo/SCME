@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
@@ -15,5 +17,30 @@
             </font>
         </Label>
         <Label fx:id="lbUsuario" textFill="#5f6b7a" />
+        <Label text="Personal">
+            <font>
+                <Font name="System Bold" size="16.0" />
+            </font>
+            <VBox.margin>
+                <Insets top="24.0" />
+            </VBox.margin>
+        </Label>
+        <Button mnemonicParsing="false" onAction="#clicBtnRegistrarPersonal" prefHeight="36.0"
+                prefWidth="220.0" style="-fx-background-color: #1f4e8c;"
+                text="Registrar personal" textFill="white" />
+        <Button mnemonicParsing="false" onAction="#clicBtnActualizarPersonal" prefHeight="36.0"
+                prefWidth="220.0" style="-fx-background-color: #1f4e8c;"
+                text="Actualizar personal" textFill="white" />
+        <Label text="Asistencias">
+            <font>
+                <Font name="System Bold" size="16.0" />
+            </font>
+            <VBox.margin>
+                <Insets top="24.0" />
+            </VBox.margin>
+        </Label>
+        <Button mnemonicParsing="false" onAction="#clicBtnRegistrarAsistenciaExtemporanea"
+                prefHeight="36.0" prefWidth="220.0" style="-fx-background-color: #1f4e8c;"
+                text="Registrar asistencia extemporánea" textFill="white" />
     </children>
 </VBox>

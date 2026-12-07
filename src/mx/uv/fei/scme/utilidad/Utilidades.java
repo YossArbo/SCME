@@ -19,41 +19,38 @@ import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.sql.Types;
 import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.regex.Pattern;
 import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
+import javafx.scene.control.TextFormatter;
+import javafx.scene.control.TextInputControl;
+import mx.uv.fei.scme.dominio.pojo.Rol;
 
 public final class Utilidades {
 
-    private static final String ALGORITMO_CIFRADO = "SHA-256";
-    private static final int MASCARA_BYTE = 0xff;
-    private static final char RELLENO_HEXADECIMAL = '0';
-    private static final String MENSAJE_DATO_NULO = "El dato a cifrar es obligatorio";
-    private static final String MENSAJE_ERROR_CIFRADO = "Error al cifrar la información";
+   private static final String MENSAJE_CAMPO_OBLIGATORIO = "Campo obligatorio";
+    private static final String MENSAJE_CAMPO_EXTENSO = "Excede la longitud permitida";
+    private static final String MENSAJE_FORMATO_INVALIDO = "Formato incorrecto";
+    private static final Pattern PATRON_CORREO =
+            Pattern.compile("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
+    private static final Pattern PATRON_MATRICULA =
+            Pattern.compile("^[A-Za-z0-9]{1,12}$");
+    private static final Pattern PATRON_CODIGO =
+            Pattern.compile("^[A-Za-z0-9\\-_]{1,20}$");
+    private static final Pattern PATRON_SOLO_DIGITOS =
+            Pattern.compile("\\d*");
+    private static final Pattern PATRON_NUMERO_PERSONAL =
+            Pattern.compile("^[A-Za-z0-9-]+$");
+    private static final Pattern PATRON_TELEFONO = Pattern.compile("^[0-9]{10}$");
+    private static final Pattern PATRON_NOMBRE =
+            Pattern.compile("^\\p{L}+([ '.-]\\p{L}+)*$");
 
     private Utilidades() {}
-
-    public static String generarCifradoSHA256(String dato) {
-        if (dato == null) {
-            throw new IllegalArgumentException(MENSAJE_DATO_NULO);
-        }
-
-        StringBuilder cadenaHexadecimal = new StringBuilder();
-
-        try {
-            MessageDigest resumen = MessageDigest.getInstance(ALGORITMO_CIFRADO);
-            byte[] bytesCifrados = resumen.digest(dato.getBytes(StandardCharsets.UTF_8));
-            for (byte byteCifrado : bytesCifrados) {
-                String hexadecimal = Integer.toHexString(MASCARA_BYTE & byteCifrado);
-                if (hexadecimal.length() == 1) {
-                    cadenaHexadecimal.append(RELLENO_HEXADECIMAL);
-                }
-                cadenaHexadecimal.append(hexadecimal);
-            }
-        } catch (NoSuchAlgorithmException excepcion) {
-            throw new IllegalStateException(MENSAJE_ERROR_CIFRADO, excepcion);
-        }
-
-        return cadenaHexadecimal.toString();
-    }
 
     public static void mostrarAlertaSimple(String titulo, String contenido,
             Alert.AlertType tipo) {
@@ -63,23 +60,90 @@ public final class Utilidades {
         alerta.setContentText(contenido);
         alerta.showAndWait();
     }
+    
+    public static boolean mostrarAlertaConfirmacion(String titulo, String contenido) {
+        ButtonType botonConfirmar =
+                new ButtonType("Confirmar", ButtonBar.ButtonData.OK_DONE);
+        ButtonType botonCancelar =
+                new ButtonType("Cancelar", ButtonBar.ButtonData.CANCEL_CLOSE);
+        Alert alerta = new Alert(Alert.AlertType.CONFIRMATION, contenido,
+                botonConfirmar, botonCancelar);
+        alerta.setTitle(titulo);
+        alerta.setHeaderText(null);
+        Optional<ButtonType> respuesta = alerta.showAndWait();
+        return respuesta.isPresent() && respuesta.get() == botonConfirmar;
+    }
+    
+    public static boolean validarCampo(String texto, int longitudMaxima,
+            boolean formatoValido, Label etiquetaError) {
+        String mensajeError = "";
 
+        if (esTextoVacio(texto)) {
+            mensajeError = MENSAJE_CAMPO_OBLIGATORIO;
+        } else if (texto.trim().length() > longitudMaxima) {
+            mensajeError = MENSAJE_CAMPO_EXTENSO;
+        } else if (!formatoValido) {
+            mensajeError = MENSAJE_FORMATO_INVALIDO;
+        }
+
+        etiquetaError.setText(mensajeError);
+        return mensajeError.isEmpty();
+    }    
+    
+    public static String formatearRol(Rol rol) {
+        String texto = "";
+
+        if (rol != null) {
+            String nombre = rol.name();
+            texto = nombre.charAt(0) + nombre.substring(1).toLowerCase(Locale.ROOT);
+        }
+
+        return texto;
+    }
+    
     public static boolean esTextoVacio(String texto) {
         return texto == null || texto.trim().isEmpty();
     }
 
     public static boolean sonTextosValidos(String... textos) {
-        if (textos == null) {
-            return false;
-        }
-        boolean validos = true;
-        for (String texto : textos) {
-            if (esTextoVacio(texto)) {
-                validos = false;
-                break;
+        boolean validos = textos != null;
+
+        if (validos) {
+            for (String texto : textos) {
+                if (esTextoVacio(texto)) {
+                    validos = false;
+                    break;
+                }
             }
         }
+
         return validos;
+    }
+    
+    public static boolean esCorreoValido(String correo) {
+        return !esTextoVacio(correo) && PATRON_CORREO.matcher(correo.trim()).matches();
+    }
+
+    public static boolean esNumeroPersonalValido(String numeroPersonal) {
+        return numeroPersonal != null
+                && PATRON_NUMERO_PERSONAL.matcher(numeroPersonal.trim()).matches();
+    }
+
+    public static boolean esTelefonoValido(String telefono) {
+        return !esTextoVacio(telefono) && PATRON_TELEFONO.matcher(telefono.trim()).matches();
+    }
+        
+    public static boolean esMatriculaValida(String matricula) {
+        return !esTextoVacio(matricula)
+                && PATRON_MATRICULA.matcher(matricula.trim()).matches();
+    }
+
+    public static boolean esCodigoValido(String codigo) {
+        return !esTextoVacio(codigo) && PATRON_CODIGO.matcher(codigo.trim()).matches();
+    }
+    
+    public static boolean esNombreValido(String nombre) {
+        return nombre != null && PATRON_NOMBRE.matcher(nombre.trim()).matches();
     }
 
     public static boolean esEnteroPositivo(int valor) {
@@ -112,5 +176,39 @@ public final class Utilidades {
         } else {
             sentencia.setString(indice, valor);
         }
+    }
+    
+    public static void limitarLongitud(TextInputControl campo, int longitudMaxima) {
+        campo.setTextFormatter(new TextFormatter<>(cambio -> {
+            if (cambio.getControlNewText().length() <= longitudMaxima) {
+                return cambio;
+            }
+            return null;
+        }));
+    }
+
+    public static void configurarCampoNumerico(TextField campo, int longitudMaxima) {
+        campo.setTextFormatter(new TextFormatter<>(cambio -> {
+            String nuevoTexto = cambio.getControlNewText();
+            if (nuevoTexto.length() <= longitudMaxima
+                    && PATRON_SOLO_DIGITOS.matcher(nuevoTexto).matches()) {
+                return cambio;
+            }
+            return null;
+        }));
+    }
+
+    public static boolean validarLongitudCampo(String texto, int longitudMaxima,
+            Label etiquetaError, String mensajeVacio, String mensajeExtenso) {
+        String mensaje = "";
+
+        if (esTextoVacio(texto)) {
+            mensaje = mensajeVacio;
+        } else if (texto.trim().length() > longitudMaxima) {
+            mensaje = mensajeExtenso;
+        }
+
+        etiquetaError.setText(mensaje);
+        return mensaje.isEmpty();
     }
 }

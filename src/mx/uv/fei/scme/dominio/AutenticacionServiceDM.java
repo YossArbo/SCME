@@ -17,7 +17,7 @@ import mx.uv.fei.scme.dominio.pojo.Autenticacion;
 import mx.uv.fei.scme.dominio.pojo.Personal;
 import mx.uv.fei.scme.dominio.pojo.Rol;
 import mx.uv.fei.scme.excepciones.DAOException;
-import mx.uv.fei.scme.utilidad.Utilidades;
+import mx.uv.fei.scme.utilidad.Cifrado;
 
 public class AutenticacionServiceDM {
 
@@ -43,7 +43,7 @@ public class AutenticacionServiceDM {
                 new Autenticacion(false, MENSAJE_CAMPOS_INVALIDOS, null);
 
         if (tieneTexto(nombreUsuario) && tieneTexto(contrasenia)) {
-            String contraseniaCifrada = Utilidades.generarCifradoSHA256(contrasenia);
+            String contraseniaCifrada = Cifrado.generarCifradoSHA256(contrasenia);
             Optional<Personal> personal = autenticacionDAO.buscarPorCredenciales(
                     nombreUsuario.trim(), contraseniaCifrada);
             if (personal.isPresent() && tieneAcceso(personal.get())) {

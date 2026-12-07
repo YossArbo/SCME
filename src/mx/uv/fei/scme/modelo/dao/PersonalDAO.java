@@ -6,7 +6,7 @@
  * Autor: Heli Yosseline Arroyo Bonilla
  * Fecha de creación: 30/11/2026
  * Fecha de modificación: 06/12/2026
- * Descripción: Consulta y guarda en la base de datos la información del personal.
+ * Descripción: Consulta, guarda y da de baja en la base de datos la información del personal actualizada.
  */
 
 package mx.uv.fei.scme.modelo.dao;
@@ -17,6 +17,8 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Types;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.logging.Logger;
 import mx.uv.fei.scme.dominio.contrato.IPersonalDAO;
@@ -33,6 +35,11 @@ public class PersonalDAO implements IPersonalDAO {
 
     private static final String CONSULTA_EXISTE_NOMBRE_USUARIO =
             "SELECT 1 FROM cuenta WHERE nombre_usuario = ?";
+    private static final String CONSULTA_ACTIVOS =
+            "SELECT u.id_usuario, u.nombre, u.apellidos, u.correo, u.telefono, "
+            + "p.no_personal, p.rol, p.especialidad "
+            + "FROM personal p INNER JOIN usuario u ON u.id_usuario = p.id_usuario "
+            + "WHERE p.fecha_eliminacion IS NULL ORDER BY u.apellidos, u.nombre";
     private static final String CONSULTA_POR_ID =
             "SELECT u.id_usuario, u.nombre, u.apellidos, u.correo, u.telefono, "
             + "p.no_personal, p.rol, p.especialidad "
@@ -42,6 +49,8 @@ public class PersonalDAO implements IPersonalDAO {
             "{CALL sp_registrar_personal(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)}";
     private static final String LLAMADA_ACTUALIZAR_PERSONAL =
             "{CALL sp_actualizar_personal(?, ?, ?, ?, ?, ?, ?, ?)}";
+    private static final String LLAMADA_ELIMINAR_PERSONAL =
+            "{CALL sp_eliminar_personal(?)}";
 
     private static final String ENTIDAD = "personal";
     private static final String ENTIDAD_CONSULTA = "el personal";
@@ -84,6 +93,24 @@ public class PersonalDAO implements IPersonalDAO {
         }
 
         return personalEncontrado;
+    }
+    
+    @Override
+    public List<Personal> obtenerPersonalActivo() throws DAOException {
+        List<Personal> personalActivo = new ArrayList<>();
+
+        try (Connection conexion = ConexionBD.obtenerConexion();
+                PreparedStatement sentencia = conexion.prepareStatement(CONSULTA_ACTIVOS);
+                ResultSet resultado = sentencia.executeQuery()) {
+            while (resultado.next()) {
+                personalActivo.add(convertirPersonal(resultado));
+            }
+        } catch (SQLException excepcion) {
+            throw ManejadorErrorDAO.crearErrorConsulta(
+                    excepcion, LOGGER, MensajesDAO.mensajeErrorConsulta(ENTIDAD_CONSULTA));
+        }
+
+        return personalActivo;
     }
 
     @Override
@@ -133,6 +160,24 @@ public class PersonalDAO implements IPersonalDAO {
 
             sentencia.execute();
             resultado = new OperacionResultado(false, MensajesDAO.mensajeActualizado(ENTIDAD));
+        } catch (SQLException excepcion) {
+            resultado = ManejadorErrorDAO.manejarErrorEscritura(
+                    excepcion, LOGGER, MensajesDAO.mensajeErrorGuardado(ENTIDAD_CONSULTA));
+        }
+
+        return resultado;
+    }
+    
+    @Override
+    public OperacionResultado eliminarPersonal(int idUsuario) throws DAOException {
+        OperacionResultado resultado;
+
+        try (Connection conexion = ConexionBD.obtenerConexion();
+                CallableStatement sentencia =
+                        conexion.prepareCall(LLAMADA_ELIMINAR_PERSONAL)) {
+            sentencia.setInt(1, idUsuario);
+            sentencia.execute();
+            resultado = new OperacionResultado(false, MensajesDAO.mensajeEliminado(ENTIDAD));
         } catch (SQLException excepcion) {
             resultado = ManejadorErrorDAO.manejarErrorEscritura(
                     excepcion, LOGGER, MensajesDAO.mensajeErrorGuardado(ENTIDAD_CONSULTA));

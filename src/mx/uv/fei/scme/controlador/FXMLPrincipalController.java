@@ -14,7 +14,13 @@ package mx.uv.fei.scme.controlador;
 
 import java.io.IOException;
 import javafx.event.ActionEvent;
+import java.io.IOException;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -24,8 +30,16 @@ import javafx.stage.Modality;
 import javafx.stage.Stage;
 import mx.uv.fei.scme.dominio.pojo.Personal;
 import mx.uv.fei.scme.utilidad.Utilidades;
+import mx.uv.fei.scme.utilidad.Utilidades;
 
 public class FXMLPrincipalController {
+    
+    private static final String RUTA_VENTANA_REGISTRAR_PERSONAL =
+            "/mx/uv/fei/scme/vista/FXMLRegistrarPersonal.fxml";
+    private static final String RUTA_VENTANA_SELECCIONAR_PERSONAL =
+            "/mx/uv/fei/scme/vista/FXMLSeleccionarPersonal.fxml";
+    private static final String RUTA_VENTANA_ASISTENCIA_EXTEMPORANEA =
+            "/mx/uv/fei/scme/vista/FXMLRegistrarAsistenciaExtemporanea.fxml";
 
     private static final String FORMATO_USUARIO = "%s %s - %s";
     private static final String RUTA_AUTENTICACION =
@@ -56,8 +70,11 @@ public class FXMLPrincipalController {
 
     @FXML
     private Label lbUsuario;
+    
+    private Personal personalSesion;
 
     public void inicializarInformacion(Personal personal) {
+        this.personalSesion = personal;
         if (personal != null) {
             lbUsuario.setText(String.format(FORMATO_USUARIO, personal.getNombre(),
                     personal.getApellidos(), personal.getRol()));

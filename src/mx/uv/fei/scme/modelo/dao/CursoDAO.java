@@ -11,6 +11,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.logging.Logger;
 import mx.uv.fei.scme.dominio.contrato.ICursoDAO;
 import mx.uv.fei.scme.dominio.pojo.Curso;
@@ -21,6 +23,8 @@ public class CursoDAO implements ICursoDAO {
 
     private static final Logger LOGGER = Logger.getLogger(CursoDAO.class.getName());
 
+    private static final String CONSULTA_CURSOS =
+            "SELECT id_curso, codigo, nombre, descripcion, cupo FROM curso ORDER BY nombre";
     private static final String CONSULTA_EXISTENTE =
             "SELECT id_curso FROM curso WHERE codigo = ? OR nombre = ?";
     private static final String INSERCION_CURSO =
@@ -31,6 +35,30 @@ public class CursoDAO implements ICursoDAO {
 
     private static final String ENTIDAD = "el curso";
     private static final String ENTIDAD_CONSULTA = "los cursos";
+
+    @Override
+    public List<Curso> obtenerCursos() throws DAOException {
+        List<Curso> cursos = new ArrayList<>();
+
+        try (Connection conexion = ConexionBD.obtenerConexion();
+                PreparedStatement sentencia = conexion.prepareStatement(CONSULTA_CURSOS);
+                ResultSet resultado = sentencia.executeQuery()) {
+            while (resultado.next()) {
+                Curso curso = new Curso();
+                curso.setIdCurso(resultado.getInt("id_curso"));
+                curso.setCodigo(resultado.getString("codigo"));
+                curso.setNombre(resultado.getString("nombre"));
+                curso.setDescripcion(resultado.getString("descripcion"));
+                curso.setCupo(resultado.getInt("cupo"));
+                cursos.add(curso);
+            }
+        } catch (SQLException excepcion) {
+            throw ManejadorErrorDAO.crearErrorConsulta(
+                    excepcion, LOGGER, MensajesDAO.mensajeErrorConsulta(ENTIDAD_CONSULTA));
+        }
+
+        return cursos;
+    }
 
     @Override
     public boolean existeCurso(String codigo, String nombre) throws DAOException {

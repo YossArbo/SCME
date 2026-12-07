@@ -1,20 +1,12 @@
 /*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
-
-/*
  * Autor: Heli Yosseline Arroyo Bonilla
  * Fecha de creación: 28/11/2026
  * Fecha de modificación: 07/12/2026
- * Descripción: Operaciones comunes de cifrado, validación y alertas para el usuario.
+ * Descripción: Operaciones comunes de alertas y validación de datos.
  */
 
 package mx.uv.fei.scme.utilidad;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.sql.Types;
@@ -33,7 +25,7 @@ import mx.uv.fei.scme.dominio.pojo.Rol;
 
 public final class Utilidades {
 
-   private static final String MENSAJE_CAMPO_OBLIGATORIO = "Campo obligatorio";
+    private static final String MENSAJE_CAMPO_OBLIGATORIO = "Campo obligatorio";
     private static final String MENSAJE_CAMPO_EXTENSO = "Excede la longitud permitida";
     private static final String MENSAJE_FORMATO_INVALIDO = "Formato incorrecto";
     private static final Pattern PATRON_CORREO =
@@ -60,7 +52,7 @@ public final class Utilidades {
         alerta.setContentText(contenido);
         alerta.showAndWait();
     }
-    
+
     public static boolean mostrarAlertaConfirmacion(String titulo, String contenido) {
         ButtonType botonConfirmar =
                 new ButtonType("Confirmar", ButtonBar.ButtonData.OK_DONE);
@@ -73,7 +65,7 @@ public final class Utilidades {
         Optional<ButtonType> respuesta = alerta.showAndWait();
         return respuesta.isPresent() && respuesta.get() == botonConfirmar;
     }
-    
+
     public static boolean validarCampo(String texto, int longitudMaxima,
             boolean formatoValido, Label etiquetaError) {
         String mensajeError = "";
@@ -88,8 +80,8 @@ public final class Utilidades {
 
         etiquetaError.setText(mensajeError);
         return mensajeError.isEmpty();
-    }    
-    
+    }
+
     public static String formatearRol(Rol rol) {
         String texto = "";
 
@@ -100,7 +92,7 @@ public final class Utilidades {
 
         return texto;
     }
-    
+
     public static boolean esTextoVacio(String texto) {
         return texto == null || texto.trim().isEmpty();
     }
@@ -119,7 +111,7 @@ public final class Utilidades {
 
         return validos;
     }
-    
+
     public static boolean esCorreoValido(String correo) {
         return !esTextoVacio(correo) && PATRON_CORREO.matcher(correo.trim()).matches();
     }
@@ -132,7 +124,7 @@ public final class Utilidades {
     public static boolean esTelefonoValido(String telefono) {
         return !esTextoVacio(telefono) && PATRON_TELEFONO.matcher(telefono.trim()).matches();
     }
-        
+
     public static boolean esMatriculaValida(String matricula) {
         return !esTextoVacio(matricula)
                 && PATRON_MATRICULA.matcher(matricula.trim()).matches();
@@ -141,7 +133,7 @@ public final class Utilidades {
     public static boolean esCodigoValido(String codigo) {
         return !esTextoVacio(codigo) && PATRON_CODIGO.matcher(codigo.trim()).matches();
     }
-    
+
     public static boolean esNombreValido(String nombre) {
         return nombre != null && PATRON_NOMBRE.matcher(nombre.trim()).matches();
     }
@@ -177,7 +169,7 @@ public final class Utilidades {
             sentencia.setString(indice, valor);
         }
     }
-    
+
     public static void limitarLongitud(TextInputControl campo, int longitudMaxima) {
         campo.setTextFormatter(new TextFormatter<>(cambio -> {
             if (cambio.getControlNewText().length() <= longitudMaxima) {

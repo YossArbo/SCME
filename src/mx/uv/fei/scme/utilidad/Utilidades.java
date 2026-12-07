@@ -19,7 +19,12 @@ import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.sql.Types;
 import java.util.List;
+import java.util.regex.Pattern;
 import javafx.scene.control.Alert;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
+import javafx.scene.control.TextFormatter;
+import javafx.scene.control.TextInputControl;
 
 public final class Utilidades {
 
@@ -28,6 +33,16 @@ public final class Utilidades {
     private static final char RELLENO_HEXADECIMAL = '0';
     private static final String MENSAJE_DATO_NULO = "El dato a cifrar es obligatorio";
     private static final String MENSAJE_ERROR_CIFRADO = "Error al cifrar la información";
+    private static final Pattern PATRON_CORREO =
+            Pattern.compile("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
+    private static final Pattern PATRON_TELEFONO =
+            Pattern.compile("^[0-9+\\-\\s]{7,15}$");
+    private static final Pattern PATRON_MATRICULA =
+            Pattern.compile("^[A-Za-z0-9]{1,12}$");
+    private static final Pattern PATRON_CODIGO =
+            Pattern.compile("^[A-Za-z0-9\\-_]{1,20}$");
+    private static final Pattern PATRON_SOLO_DIGITOS =
+            Pattern.compile("\\d*");
 
     private Utilidades() {}
 
@@ -112,5 +127,56 @@ public final class Utilidades {
         } else {
             sentencia.setString(indice, valor);
         }
+    }
+
+    public static void limitarLongitud(TextInputControl campo, int longitudMaxima) {
+        campo.setTextFormatter(new TextFormatter<>(cambio -> {
+            if (cambio.getControlNewText().length() <= longitudMaxima) {
+                return cambio;
+            }
+            return null;
+        }));
+    }
+
+    public static void configurarCampoNumerico(TextField campo, int longitudMaxima) {
+        campo.setTextFormatter(new TextFormatter<>(cambio -> {
+            String nuevoTexto = cambio.getControlNewText();
+            if (nuevoTexto.length() <= longitudMaxima
+                    && PATRON_SOLO_DIGITOS.matcher(nuevoTexto).matches()) {
+                return cambio;
+            }
+            return null;
+        }));
+    }
+
+    public static boolean esCorreoValido(String correo) {
+        return !esTextoVacio(correo) && PATRON_CORREO.matcher(correo.trim()).matches();
+    }
+
+    public static boolean esTelefonoValido(String telefono) {
+        return !esTextoVacio(telefono) && PATRON_TELEFONO.matcher(telefono.trim()).matches();
+    }
+
+    public static boolean esMatriculaValida(String matricula) {
+        return !esTextoVacio(matricula)
+                && PATRON_MATRICULA.matcher(matricula.trim()).matches();
+    }
+
+    public static boolean esCodigoValido(String codigo) {
+        return !esTextoVacio(codigo) && PATRON_CODIGO.matcher(codigo.trim()).matches();
+    }
+
+    public static boolean validarLongitudCampo(String texto, int longitudMaxima,
+            Label etiquetaError, String mensajeVacio, String mensajeExtenso) {
+        String mensaje = "";
+
+        if (esTextoVacio(texto)) {
+            mensaje = mensajeVacio;
+        } else if (texto.trim().length() > longitudMaxima) {
+            mensaje = mensajeExtenso;
+        }
+
+        etiquetaError.setText(mensaje);
+        return mensaje.isEmpty();
     }
 }

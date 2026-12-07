@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<VBox prefHeight="540.0" prefWidth="760.0" spacing="10.0" style="-fx-background-color: white;"
+      xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="mx.uv.fei.scme.controlador.FXMLAsignarCursoController">
+    <padding>
+        <Insets bottom="28.0" left="32.0" right="32.0" top="28.0" />
+    </padding>
+    <children>
+        <Label text="Asignar Curso">
+            <font>
+                <Font name="System Bold" size="22.0" />
+            </font>
+        </Label>
+        <TableView fx:id="tvEstudiantes" prefHeight="280.0" VBox.vgrow="ALWAYS">
+            <columns>
+                <TableColumn fx:id="colSeleccion" prefWidth="60.0" text="" />
+                <TableColumn fx:id="colMatricula" prefWidth="140.0" text="Matrícula" />
+                <TableColumn fx:id="colNombre" prefWidth="210.0" text="Nombre" />
+                <TableColumn fx:id="colApellidos" prefWidth="250.0" text="Apellidos" />
+            </columns>
+        </TableView>
+        <HBox alignment="CENTER_LEFT" spacing="12.0">
+            <children>
+                <CheckBox fx:id="chkSeleccionarTodos" mnemonicParsing="false"
+                          onAction="#accionChkSeleccionarTodos" text="Seleccionar todos" />
+                <Region HBox.hgrow="ALWAYS" />
+                <Label fx:id="lbSeleccionados" text="0 seleccionado(s)" textFill="#5f6b7a" />
+            </children>
+        </HBox>
+        <HBox alignment="BOTTOM_LEFT" spacing="14.0">
+            <VBox.margin>
+                <Insets top="8.0" />
+            </VBox.margin>
+            <children>
+                <VBox spacing="4.0" HBox.hgrow="ALWAYS">
+                    <children>
+                        <Label text="Curso" />
+                        <ComboBox fx:id="cbCurso" maxWidth="1.7976931348623157E308"
+                                  prefHeight="34.0" promptText="Seleccione un curso" />
+                    </children>
+                </VBox>
+                <VBox prefWidth="160.0" spacing="4.0">
+                    <children>
+                        <Label text="Periodo" />
+                        <TextField fx:id="tfPeriodo" prefHeight="34.0" promptText="Ej. 2026-2" />
+                    </children>
+                </VBox>
+                <Region HBox.hgrow="SOMETIMES" />
+                <Button fx:id="btnCancelar" cancelButton="true" mnemonicParsing="false"
+                        onAction="#clicBtnCancelar" prefHeight="36.0" prefWidth="100.0"
+                        style="-fx-background-color: #e2e8f0;" text="Cancelar" />
+                <Button fx:id="btnAsignar" defaultButton="true" mnemonicParsing="false"
+                        onAction="#clicBtnAsignar" prefHeight="36.0" prefWidth="110.0"
+                        style="-fx-background-color: #1f4e8c;" text="Asignar" textFill="white" />
+            </children>
+        </HBox>
+    </children>
+</VBox>

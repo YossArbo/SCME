@@ -1,16 +1,25 @@
 /*
  * Autor: Miguel Ángel Aguilar Carrillo
  * Fecha de creación: 30/12/2026
- * Fecha de modificación: 01/12/2026
+ * Fecha de modificación: 07/12/2026
  * Descripción: Operaciones de acceso a datos de las áreas clínicas.
  */
 
 package mx.uv.fei.scme.dominio.contrato;
 
+import java.util.List;
 import mx.uv.fei.scme.dominio.pojo.Area;
 import mx.uv.fei.scme.excepciones.DAOException;
 
 public interface IAreaDAO {
+
+    /**
+     * Obtiene todas las áreas clínicas registradas.
+     *
+     * @return lista de áreas disponibles o una lista vacía
+     * @throws DAOException si no es posible consultar la base de datos
+     */
+    List<Area> obtenerAreas() throws DAOException;
 
     /**
      * Comprueba si ya existe un área con el mismo código o nombre.

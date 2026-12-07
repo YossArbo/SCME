@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<VBox prefHeight="520.0" prefWidth="780.0" spacing="12.0" style="-fx-background-color: white;"
+      xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="mx.uv.fei.scme.controlador.FXMLValidarConstanciaController">
+    <padding>
+        <Insets bottom="28.0" left="32.0" right="32.0" top="28.0" />
+    </padding>
+    <children>
+        <Label text="Validar Constancias">
+            <font>
+                <Font name="System Bold" size="22.0" />
+            </font>
+        </Label>
+        <HBox spacing="10.0">
+            <children>
+                <TextField fx:id="tfCriterio" prefHeight="34.0"
+                           promptText="Buscar por ID, documento, matrícula o estudiante"
+                           HBox.hgrow="ALWAYS" />
+                <Button fx:id="btnBuscar" defaultButton="true" mnemonicParsing="false"
+                        onAction="#clicBtnBuscar" prefHeight="34.0" prefWidth="100.0"
+                        style="-fx-background-color: #1f4e8c;" text="Buscar" textFill="white" />
+            </children>
+        </HBox>
+        <TableView fx:id="tvConstancias" prefHeight="320.0" VBox.vgrow="ALWAYS">
+            <columns>
+                <TableColumn fx:id="colId" prefWidth="70.0" text="ID" />
+                <TableColumn fx:id="colDocumento" prefWidth="260.0" text="Documento" />
+                <TableColumn fx:id="colEstudiante" prefWidth="250.0" text="Estudiante asignado" />
+                <TableColumn fx:id="colEstado" prefWidth="130.0" text="Estado" />
+            </columns>
+        </TableView>
+        <HBox alignment="CENTER_RIGHT" spacing="10.0">
+            <children>
+                <Button fx:id="btnRegresar" cancelButton="true" mnemonicParsing="false"
+                        onAction="#clicBtnRegresar" prefHeight="36.0" prefWidth="100.0"
+                        style="-fx-background-color: #e2e8f0;" text="Regresar" />
+                <Region HBox.hgrow="ALWAYS" />
+                <Button fx:id="btnValidar" mnemonicParsing="false"
+                        onAction="#clicBtnValidar" prefHeight="36.0" prefWidth="110.0"
+                        style="-fx-background-color: #1f4e8c;" text="Validar" textFill="white" />
+            </children>
+        </HBox>
+    </children>
+</VBox>

@@ -18,14 +18,11 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.util.StringConverter;
-import mx.uv.fei.scme.dominio.contrato.IAreaDAO;
-import mx.uv.fei.scme.dominio.contrato.IEstudianteDAO;
+import mx.uv.fei.scme.dominio.EstudianteServiceDM;
 import mx.uv.fei.scme.dominio.pojo.Area;
 import mx.uv.fei.scme.dominio.pojo.Estudiante;
 import mx.uv.fei.scme.dominio.pojo.OperacionResultado;
 import mx.uv.fei.scme.excepciones.DAOException;
-import mx.uv.fei.scme.modelo.dao.AreaDAO;
-import mx.uv.fei.scme.modelo.dao.EstudianteDAO;
 import mx.uv.fei.scme.utilidad.Utilidades;
 
 public class FXMLRegistrarEstudianteController implements Initializable {
@@ -39,17 +36,9 @@ public class FXMLRegistrarEstudianteController implements Initializable {
     private static final String TITULO_REGISTRO = "Registrar Estudiante";
     private static final String TITULO_ERROR = "Error";
     private static final String MENSAJE_CAMPO_OBLIGATORIO = "Campo obligatorio";
-    private static final String MENSAJE_CAMPO_EXTENSO = "Excede la longitud permitida";
-    private static final String MENSAJE_MATRICULA_INVALIDA = "Formato de matrícula inválido";
-    private static final String MENSAJE_TELEFONO_INVALIDO = "Formato de teléfono inválido";
-    private static final String MENSAJE_CORREO_INVALIDO = "Formato de correo inválido";
-    private static final String MENSAJE_DATOS_INVALIDOS =
-            "Por favor, complete correctamente todos los campos obligatorios";
-    private static final String MENSAJE_DATO_DUPLICADO =
-            "Ya existe un registro con los datos ingresados";
-    private static final String MENSAJE_REGISTRO_EXITOSO =
-            "El estudiante ha sido registrado exitosamente";
     private static final String MENSAJE_CANCELADO = "Operación cancelada";
+
+    private final EstudianteServiceDM estudianteDM = new EstudianteServiceDM();
 
     @FXML
     private TextField tfMatricula;
@@ -96,27 +85,17 @@ public class FXMLRegistrarEstudianteController implements Initializable {
 
     @FXML
     private void clicBtnRegistrar(ActionEvent evento) {
-        if (!validarFormulario()) {
-            Utilidades.mostrarAlertaSimple(TITULO_REGISTRO, MENSAJE_DATOS_INVALIDOS,
-                    Alert.AlertType.WARNING);
-            return;
-        }
+        actualizarIndicadoresVacios();
 
         Estudiante estudiante = construirEstudiante();
-        IEstudianteDAO estudianteDAO = new EstudianteDAO();
 
         try {
-            if (estudianteDAO.existeDatoRegistrado(estudiante)) {
-                Utilidades.mostrarAlertaSimple(TITULO_REGISTRO, MENSAJE_DATO_DUPLICADO,
-                        Alert.AlertType.WARNING);
-                return;
-            }
-            OperacionResultado resultado = estudianteDAO.registrarEstudiante(estudiante);
+            OperacionResultado resultado = estudianteDM.registrarEstudiante(estudiante);
             if (resultado.isError()) {
                 Utilidades.mostrarAlertaSimple(TITULO_REGISTRO, resultado.getMensaje(),
                         Alert.AlertType.WARNING);
             } else {
-                Utilidades.mostrarAlertaSimple(TITULO_REGISTRO, MENSAJE_REGISTRO_EXITOSO,
+                Utilidades.mostrarAlertaSimple(TITULO_REGISTRO, resultado.getMensaje(),
                         Alert.AlertType.INFORMATION);
                 cerrarVentana();
             }
@@ -159,10 +138,8 @@ public class FXMLRegistrarEstudianteController implements Initializable {
     }
 
     private void cargarAreasDisponibles() {
-        IAreaDAO areaDAO = new AreaDAO();
-
         try {
-            List<Area> areas = areaDAO.obtenerAreas();
+            List<Area> areas = estudianteDM.obtenerAreasDisponibles();
             cbArea.getItems().setAll(areas);
         } catch (DAOException excepcion) {
             Utilidades.mostrarAlertaSimple(TITULO_ERROR, excepcion.getMessage(),
@@ -170,89 +147,31 @@ public class FXMLRegistrarEstudianteController implements Initializable {
         }
     }
 
-    private boolean validarFormulario() {
-        boolean matriculaValida = validarMatricula();
-        boolean nombreValido = Utilidades.validarLongitudCampo(tfNombre.getText(),
-                LONGITUD_MAXIMA_NOMBRE, lbErrorNombre, MENSAJE_CAMPO_OBLIGATORIO,
-                MENSAJE_CAMPO_EXTENSO);
-        boolean apellidosValidos = Utilidades.validarLongitudCampo(tfApellidos.getText(),
-                LONGITUD_MAXIMA_APELLIDOS, lbErrorApellidos, MENSAJE_CAMPO_OBLIGATORIO,
-                MENSAJE_CAMPO_EXTENSO);
-        boolean telefonoValido = validarTelefono();
-        boolean correoValido = validarCorreo();
-        boolean areaValida = validarArea();
-
-        return matriculaValida && nombreValido && apellidosValidos
-                && telefonoValido && correoValido && areaValida;
-    }
-
-    private boolean validarMatricula() {
-        String matricula = tfMatricula.getText();
-        String mensaje = "";
-
-        if (Utilidades.esTextoVacio(matricula)) {
-            mensaje = MENSAJE_CAMPO_OBLIGATORIO;
-        } else if (matricula.trim().length() > LONGITUD_MAXIMA_MATRICULA) {
-            mensaje = MENSAJE_CAMPO_EXTENSO;
-        } else if (!Utilidades.esMatriculaValida(matricula)) {
-            mensaje = MENSAJE_MATRICULA_INVALIDA;
-        }
-
-        lbErrorMatricula.setText(mensaje);
-        return mensaje.isEmpty();
-    }
-
-    private boolean validarTelefono() {
-        String telefono = tfTelefono.getText();
-        String mensaje = "";
-
-        if (Utilidades.esTextoVacio(telefono)) {
-            mensaje = MENSAJE_CAMPO_OBLIGATORIO;
-        } else if (telefono.trim().length() > LONGITUD_MAXIMA_TELEFONO) {
-            mensaje = MENSAJE_CAMPO_EXTENSO;
-        } else if (!Utilidades.esTelefonoValido(telefono)) {
-            mensaje = MENSAJE_TELEFONO_INVALIDO;
-        }
-
-        lbErrorTelefono.setText(mensaje);
-        return mensaje.isEmpty();
-    }
-
-    private boolean validarCorreo() {
-        String correo = tfCorreo.getText();
-        String mensaje = "";
-
-        if (Utilidades.esTextoVacio(correo)) {
-            mensaje = MENSAJE_CAMPO_OBLIGATORIO;
-        } else if (correo.trim().length() > LONGITUD_MAXIMA_CORREO) {
-            mensaje = MENSAJE_CAMPO_EXTENSO;
-        } else if (!Utilidades.esCorreoValido(correo)) {
-            mensaje = MENSAJE_CORREO_INVALIDO;
-        }
-
-        lbErrorCorreo.setText(mensaje);
-        return mensaje.isEmpty();
-    }
-
-    private boolean validarArea() {
-        String mensaje = "";
-
-        if (cbArea.getValue() == null) {
-            mensaje = MENSAJE_CAMPO_OBLIGATORIO;
-        }
-
-        lbErrorArea.setText(mensaje);
-        return mensaje.isEmpty();
+    private void actualizarIndicadoresVacios() {
+        lbErrorMatricula.setText(
+                Utilidades.esTextoVacio(tfMatricula.getText()) ? MENSAJE_CAMPO_OBLIGATORIO : "");
+        lbErrorNombre.setText(
+                Utilidades.esTextoVacio(tfNombre.getText()) ? MENSAJE_CAMPO_OBLIGATORIO : "");
+        lbErrorApellidos.setText(
+                Utilidades.esTextoVacio(tfApellidos.getText()) ? MENSAJE_CAMPO_OBLIGATORIO : "");
+        lbErrorTelefono.setText(
+                Utilidades.esTextoVacio(tfTelefono.getText()) ? MENSAJE_CAMPO_OBLIGATORIO : "");
+        lbErrorCorreo.setText(
+                Utilidades.esTextoVacio(tfCorreo.getText()) ? MENSAJE_CAMPO_OBLIGATORIO : "");
+        lbErrorArea.setText(cbArea.getValue() == null ? MENSAJE_CAMPO_OBLIGATORIO : "");
     }
 
     private Estudiante construirEstudiante() {
         Estudiante estudiante = new Estudiante();
-        estudiante.setMatricula(tfMatricula.getText().trim().toUpperCase());
-        estudiante.setNombre(tfNombre.getText().trim());
-        estudiante.setApellidos(tfApellidos.getText().trim());
-        estudiante.setTelefono(tfTelefono.getText().trim());
-        estudiante.setCorreo(tfCorreo.getText().trim());
-        estudiante.setIdArea(cbArea.getValue().getIdArea());
+        estudiante.setMatricula(tfMatricula.getText());
+        estudiante.setNombre(tfNombre.getText());
+        estudiante.setApellidos(tfApellidos.getText());
+        estudiante.setTelefono(tfTelefono.getText());
+        estudiante.setCorreo(tfCorreo.getText());
+        Area area = cbArea.getValue();
+        if (area != null) {
+            estudiante.setIdArea(area.getIdArea());
+        }
         return estudiante;
     }
 

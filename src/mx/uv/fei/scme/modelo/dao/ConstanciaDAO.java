@@ -19,32 +19,62 @@ import mx.uv.fei.scme.dominio.pojo.Constancia;
 import mx.uv.fei.scme.dominio.pojo.EstadoConstancia;
 import mx.uv.fei.scme.excepciones.DAOException;
 import mx.uv.fei.scme.modelo.ConexionBD;
+import mx.uv.fei.scme.utilidad.Utilidades;
 
 public class ConstanciaDAO implements IConstanciaDAO {
 
     private static final Logger LOGGER = Logger.getLogger(ConstanciaDAO.class.getName());
 
+    private static final String CONSULTA_BASE =
+            "SELECT c.id_inscripcion, c.documento, c.estado, c.folio, c.comentarios, "
+            + "c.id_periodo, e.matricula, CONCAT(u.nombre, ' ', u.apellidos) AS estudiante, "
+            + "cu.nombre AS curso "
+            + "FROM constancia c "
+            + "INNER JOIN inscripcion i ON i.id_inscripcion = c.id_inscripcion "
+            + "INNER JOIN estudiante e ON e.id_usuario = i.id_estudiante "
+            + "INNER JOIN usuario u ON u.id_usuario = e.id_usuario "
+            + "INNER JOIN curso cu ON cu.id_curso = i.id_curso ";
+    private static final String CONSULTA_TODAS =
+            CONSULTA_BASE + "ORDER BY c.id_inscripcion";
+    private static final String CONSULTA_POR_CRITERIO =
+            CONSULTA_BASE
+            + "WHERE CAST(c.id_inscripcion AS CHAR) LIKE ? "
+            + "OR c.documento LIKE ? "
+            + "OR e.matricula LIKE ? "
+            + "OR CONCAT(u.nombre, ' ', u.apellidos) LIKE ? "
+            + "ORDER BY c.id_inscripcion";
     private static final String CONSULTA_PENDIENTES =
-            "SELECT id_inscripcion, estado, folio, periodo FROM constancia "
-            + "WHERE estado = 'NO_ACREDITADA' ORDER BY id_inscripcion";
+            CONSULTA_BASE + "WHERE c.estado = 'NO_ACREDITADA' ORDER BY c.id_inscripcion";
     private static final String CONSULTA_POR_INSCRIPCION =
-            "SELECT id_inscripcion, estado, folio, periodo FROM constancia "
-            + "WHERE id_inscripcion = ?";
+            CONSULTA_BASE + "WHERE c.id_inscripcion = ?";
     private static final String ACTUALIZACION_ESTADO =
-            "UPDATE constancia SET estado = ?, folio = ? WHERE id_inscripcion = ?";
+            "UPDATE constancia SET estado = ?, comentarios = ?, folio = ? "
+            + "WHERE id_inscripcion = ?";
 
     private static final String ENTIDAD = "la constancia";
     private static final String ENTIDAD_CONSULTA = "las constancias";
 
     @Override
-    public List<Constancia> obtenerPendientes() throws DAOException {
+    public List<Constancia> obtenerConstancias() throws DAOException {
+        return consultarLista(CONSULTA_TODAS);
+    }
+
+    @Override
+    public List<Constancia> buscarPorCriterio(String criterio) throws DAOException {
         List<Constancia> constancias = new ArrayList<>();
+        String patron = "%" + Utilidades.escaparComodines(criterio.trim()) + "%";
 
         try (Connection conexion = ConexionBD.obtenerConexion();
-                PreparedStatement sentencia = conexion.prepareStatement(CONSULTA_PENDIENTES);
-                ResultSet resultado = sentencia.executeQuery()) {
-            while (resultado.next()) {
-                constancias.add(convertirConstancia(resultado));
+                PreparedStatement sentencia =
+                        conexion.prepareStatement(CONSULTA_POR_CRITERIO)) {
+            sentencia.setString(1, patron);
+            sentencia.setString(2, patron);
+            sentencia.setString(3, patron);
+            sentencia.setString(4, patron);
+            try (ResultSet resultado = sentencia.executeQuery()) {
+                while (resultado.next()) {
+                    constancias.add(convertirConstancia(resultado));
+                }
             }
         } catch (SQLException excepcion) {
             throw ManejadorErrorDAO.crearErrorConsulta(
@@ -52,6 +82,11 @@ public class ConstanciaDAO implements IConstanciaDAO {
         }
 
         return constancias;
+    }
+
+    @Override
+    public List<Constancia> obtenerPendientes() throws DAOException {
+        return consultarLista(CONSULTA_PENDIENTES);
     }
 
     @Override
@@ -83,8 +118,9 @@ public class ConstanciaDAO implements IConstanciaDAO {
                 PreparedStatement sentencia =
                         conexion.prepareStatement(ACTUALIZACION_ESTADO)) {
             sentencia.setString(1, constancia.getEstado().name());
-            sentencia.setString(2, constancia.getFolio().trim());
-            sentencia.setInt(3, constancia.getIdInscripcion());
+            Utilidades.asignarTextoOpcional(sentencia, 2, constancia.getComentarios());
+            Utilidades.asignarTextoOpcional(sentencia, 3, constancia.getFolio());
+            sentencia.setInt(4, constancia.getIdInscripcion());
             actualizada = sentencia.executeUpdate() > 0;
         } catch (SQLException excepcion) {
             throw ManejadorErrorDAO.crearErrorConsulta(
@@ -94,12 +130,34 @@ public class ConstanciaDAO implements IConstanciaDAO {
         return actualizada;
     }
 
+    private List<Constancia> consultarLista(String consulta) throws DAOException {
+        List<Constancia> constancias = new ArrayList<>();
+
+        try (Connection conexion = ConexionBD.obtenerConexion();
+                PreparedStatement sentencia = conexion.prepareStatement(consulta);
+                ResultSet resultado = sentencia.executeQuery()) {
+            while (resultado.next()) {
+                constancias.add(convertirConstancia(resultado));
+            }
+        } catch (SQLException excepcion) {
+            throw ManejadorErrorDAO.crearErrorConsulta(
+                    excepcion, LOGGER, MensajesDAO.mensajeErrorConsulta(ENTIDAD_CONSULTA));
+        }
+
+        return constancias;
+    }
+
     private Constancia convertirConstancia(ResultSet resultado) throws SQLException {
         Constancia constancia = new Constancia();
         constancia.setIdInscripcion(resultado.getInt("id_inscripcion"));
+        constancia.setDocumento(resultado.getString("documento"));
         constancia.setEstado(EstadoConstancia.valueOf(resultado.getString("estado")));
         constancia.setFolio(resultado.getString("folio"));
-        constancia.setPeriodo(resultado.getString("periodo"));
+        constancia.setComentarios(resultado.getString("comentarios"));
+        constancia.setIdPeriodo(resultado.getInt("id_periodo"));
+        constancia.setMatriculaEstudiante(resultado.getString("matricula"));
+        constancia.setNombreEstudiante(resultado.getString("estudiante"));
+        constancia.setNombreCurso(resultado.getString("curso"));
         return constancia;
     }
 }

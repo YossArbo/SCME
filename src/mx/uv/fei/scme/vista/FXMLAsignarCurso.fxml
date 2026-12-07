@@ -7,7 +7,6 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
-<?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
@@ -53,10 +52,11 @@
                                   prefHeight="34.0" promptText="Seleccione un curso" />
                     </children>
                 </VBox>
-                <VBox prefWidth="160.0" spacing="4.0">
+                <VBox prefWidth="180.0" spacing="4.0">
                     <children>
                         <Label text="Periodo" />
-                        <TextField fx:id="tfPeriodo" prefHeight="34.0" promptText="Ej. 2026-2" />
+                        <ComboBox fx:id="cbPeriodo" maxWidth="1.7976931348623157E308"
+                                  prefHeight="34.0" promptText="Seleccione un periodo" />
                     </children>
                 </VBox>
                 <Region HBox.hgrow="SOMETIMES" />

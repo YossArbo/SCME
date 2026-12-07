@@ -1,8 +1,8 @@
 /*
-- Autor: Miguel Ángel Aguilar Carrillo
-- Fecha de creación: 30/11/2026
-- Fecha de modificación: 01/12/2026
-- Descripción: Operaciones de acceso a datos de las constancias de cursos.
+ * Autor: Miguel Ángel Aguilar Carrillo
+ * Fecha de creación: 30/11/2026
+ * Fecha de modificación: 07/12/2026
+ * Descripción: Operaciones de acceso a datos de las constancias de cursos.
  */
 
 package mx.uv.fei.scme.dominio.contrato;
@@ -12,6 +12,23 @@ import mx.uv.fei.scme.dominio.pojo.Constancia;
 import mx.uv.fei.scme.excepciones.DAOException;
 
 public interface IConstanciaDAO {
+
+    /**
+     * Recupera todas las constancias registradas junto con el documento y estudiante asignado.
+     *
+     * @return lista de constancias registradas o una lista vacía
+     * @throws DAOException si no es posible consultar la base de datos
+     */
+    List<Constancia> obtenerConstancias() throws DAOException;
+
+    /**
+     * Filtra las constancias por ID, documento, matrícula o nombre del estudiante.
+     *
+     * @param criterio texto de búsqueda ingresado por el personal
+     * @return lista de constancias que coinciden con el criterio o una lista vacía
+     * @throws DAOException si no es posible consultar la base de datos
+     */
+    List<Constancia> buscarPorCriterio(String criterio) throws DAOException;
 
     /**
      * Recupera la lista de constancias pendientes de validación.
@@ -31,9 +48,9 @@ public interface IConstanciaDAO {
     Constancia buscarPorInscripcion(int idInscripcion) throws DAOException;
 
     /**
-     * Actualiza el estado de una constancia, asignando folio al aprobar o motivo al rechazar.
+     * Actualiza el estado y los comentarios de una constancia.
      *
-     * @param constancia datos de la constancia con su inscripción, estado y folio o motivo
+     * @param constancia datos de la constancia con su inscripción, estado y comentarios
      * @return verdadero si la constancia se actualizó
      * @throws DAOException si no es posible guardar en la base de datos
      */

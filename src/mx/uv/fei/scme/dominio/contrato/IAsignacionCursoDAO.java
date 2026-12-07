@@ -28,10 +28,10 @@ public interface IAsignacionCursoDAO {
      *
      * @param idsEstudiantes identificadores de los estudiantes seleccionados
      * @param idCurso identificador del curso
-     * @param periodo periodo escolar de la inscripción
+     * @param idPeriodo identificador del periodo escolar de la inscripción
      * @return resultado de la operación (éxito o error de validación en la base de datos)
      * @throws DAOException si ocurre un error de conexión con la base de datos
      */
-    OperacionResultado asignarCurso(List<Integer> idsEstudiantes, int idCurso, String periodo)
+    OperacionResultado asignarCurso(List<Integer> idsEstudiantes, int idCurso, int idPeriodo)
             throws DAOException;
 }

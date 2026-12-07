@@ -1,19 +1,80 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<VBox alignment="CENTER" prefHeight="600.0" prefWidth="900.0" spacing="10.0"
-      style="-fx-background-color: white;" xmlns="http://javafx.com/javafx"
-      xmlns:fx="http://javafx.com/fxml"
-      fx:controller="mx.uv.fei.scme.controlador.FXMLPrincipalController">
-    <children>
-        <Label text="Módulo de Gestión">
-            <font>
-                <Font name="System Bold" size="24.0" />
-            </font>
-        </Label>
-        <Label fx:id="lbUsuario" textFill="#5f6b7a" />
-    </children>
-</VBox>
+<BorderPane prefHeight="600.0" prefWidth="900.0" style="-fx-background-color: white;"
+            xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+            fx:controller="mx.uv.fei.scme.controlador.FXMLPrincipalController">
+    <left>
+        <VBox prefWidth="240.0" spacing="10.0" style="-fx-background-color: #1f4e8c;">
+            <padding>
+                <Insets bottom="24.0" left="18.0" right="18.0" top="24.0" />
+            </padding>
+            <children>
+                <Label text="SCME" textFill="white">
+                    <font>
+                        <Font name="System Bold" size="22.0" />
+                    </font>
+                </Label>
+                <Label text="Menú de Gestión" textFill="#cbd5e1">
+                    <VBox.margin>
+                        <Insets bottom="12.0" />
+                    </VBox.margin>
+                </Label>
+                <Button fx:id="btnRegistrarEstudiante" maxWidth="1.7976931348623157E308"
+                        mnemonicParsing="false" onAction="#clicBtnRegistrarEstudiante"
+                        prefHeight="38.0"
+                        style="-fx-background-color: #2b5fa3; -fx-alignment: CENTER_LEFT;"
+                        text="Registrar Estudiante" textFill="white" />
+                <Button fx:id="btnRegistrarArea" maxWidth="1.7976931348623157E308"
+                        mnemonicParsing="false" onAction="#clicBtnRegistrarArea"
+                        prefHeight="38.0"
+                        style="-fx-background-color: #2b5fa3; -fx-alignment: CENTER_LEFT;"
+                        text="Registrar Área" textFill="white" />
+                <Button fx:id="btnRegistrarCurso" maxWidth="1.7976931348623157E308"
+                        mnemonicParsing="false" onAction="#clicBtnRegistrarCurso"
+                        prefHeight="38.0"
+                        style="-fx-background-color: #2b5fa3; -fx-alignment: CENTER_LEFT;"
+                        text="Registrar Curso" textFill="white" />
+                <Button fx:id="btnAsignarCurso" maxWidth="1.7976931348623157E308"
+                        mnemonicParsing="false" onAction="#clicBtnAsignarCurso"
+                        prefHeight="38.0"
+                        style="-fx-background-color: #2b5fa3; -fx-alignment: CENTER_LEFT;"
+                        text="Asignar Curso" textFill="white" />
+                <Button fx:id="btnValidarConstancias" maxWidth="1.7976931348623157E308"
+                        mnemonicParsing="false" onAction="#clicBtnValidarConstancias"
+                        prefHeight="38.0"
+                        style="-fx-background-color: #2b5fa3; -fx-alignment: CENTER_LEFT;"
+                        text="Validar Constancias" textFill="white" />
+                <Button fx:id="btnEstatusAsistencia" maxWidth="1.7976931348623157E308"
+                        mnemonicParsing="false" onAction="#clicBtnEstatusAsistencia"
+                        prefHeight="38.0"
+                        style="-fx-background-color: #2b5fa3; -fx-alignment: CENTER_LEFT;"
+                        text="Estatus de Asistencia" textFill="white" />
+                <Region VBox.vgrow="ALWAYS" />
+                <Button fx:id="btnCerrarSesion" maxWidth="1.7976931348623157E308"
+                        mnemonicParsing="false" onAction="#clicBtnCerrarSesion"
+                        prefHeight="36.0" style="-fx-background-color: #163a69;"
+                        text="Cerrar sesión" textFill="white" />
+            </children>
+        </VBox>
+    </left>
+    <center>
+        <VBox alignment="CENTER" spacing="10.0" style="-fx-background-color: white;">
+            <children>
+                <Label text="Módulo de Gestión">
+                    <font>
+                        <Font name="System Bold" size="24.0" />
+                    </font>
+                </Label>
+                <Label fx:id="lbUsuario" textFill="#5f6b7a" />
+            </children>
+        </VBox>
+    </center>
+</BorderPane>

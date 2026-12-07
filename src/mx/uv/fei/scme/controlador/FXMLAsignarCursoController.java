@@ -1,4 +1,4 @@
-6/*
+/*
  * Autor: Miguel Ángel Aguilar Carrillo
  * Fecha de creación: 07/12/2026
  * Fecha de modificación: 07/12/2026
@@ -24,36 +24,24 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
-import javafx.scene.control.TextField;
 import javafx.scene.control.cell.CheckBoxTableCell;
 import javafx.util.StringConverter;
-import mx.uv.fei.scme.dominio.contrato.IAsignacionCursoDAO;
-import mx.uv.fei.scme.dominio.contrato.ICursoDAO;
-import mx.uv.fei.scme.dominio.contrato.IEstudianteDAO;
+import mx.uv.fei.scme.dominio.AsignacionCursoServiceDM;
 import mx.uv.fei.scme.dominio.pojo.Curso;
 import mx.uv.fei.scme.dominio.pojo.Estudiante;
 import mx.uv.fei.scme.dominio.pojo.OperacionResultado;
+import mx.uv.fei.scme.dominio.pojo.Periodo;
 import mx.uv.fei.scme.excepciones.DAOException;
-import mx.uv.fei.scme.modelo.dao.AsignacionCursoDAO;
-import mx.uv.fei.scme.modelo.dao.CursoDAO;
-import mx.uv.fei.scme.modelo.dao.EstudianteDAO;
 import mx.uv.fei.scme.utilidad.Utilidades;
 
 public class FXMLAsignarCursoController implements Initializable {
 
-    private static final int LONGITUD_MAXIMA_PERIODO = 20;
-
     private static final String TITULO_ASIGNACION = "Asignar Curso";
     private static final String TITULO_ERROR = "Error";
     private static final String FORMATO_SELECCIONADOS = "%d seleccionado(s)";
-    private static final String MENSAJE_SELECCION_INCOMPLETA =
-            "Por favor, seleccione al menos un estudiante y un curso para continuar";
-    private static final String MENSAJE_CURSO_ASIGNADO =
-            "El curso seleccionado ya se encuentra asignado al estudiante";
-    private static final String MENSAJE_ASIGNACION_EXITOSA =
-            "El curso ha sido asignado exitosamente al estudiante";
     private static final String MENSAJE_CANCELADO = "Operación cancelada";
 
+    private final AsignacionCursoServiceDM asignacionCursoDM = new AsignacionCursoServiceDM();
     private final Map<Integer, SimpleBooleanProperty> selecciones = new HashMap<>();
 
     @FXML
@@ -81,13 +69,13 @@ public class FXMLAsignarCursoController implements Initializable {
     private ComboBox<Curso> cbCurso;
 
     @FXML
-    private TextField tfPeriodo;
+    private ComboBox<Periodo> cbPeriodo;
 
     @Override
     public void initialize(URL url, ResourceBundle recursos) {
-        Utilidades.limitarLongitud(tfPeriodo, LONGITUD_MAXIMA_PERIODO);
         configurarTablaEstudiantes();
         configurarComboCursos();
+        configurarComboPeriodos();
         cargarDatosIniciales();
     }
 
@@ -104,31 +92,16 @@ public class FXMLAsignarCursoController implements Initializable {
     private void clicBtnAsignar(ActionEvent evento) {
         List<Integer> idsSeleccionados = obtenerIdsSeleccionados();
         Curso cursoSeleccionado = cbCurso.getValue();
-        String periodo = tfPeriodo.getText();
-
-        if (!Utilidades.esListaValida(idsSeleccionados) || cursoSeleccionado == null
-                || Utilidades.esTextoVacio(periodo)
-                || periodo.trim().length() > LONGITUD_MAXIMA_PERIODO) {
-            Utilidades.mostrarAlertaSimple(TITULO_ASIGNACION, MENSAJE_SELECCION_INCOMPLETA,
-                    Alert.AlertType.WARNING);
-            return;
-        }
-
-        IAsignacionCursoDAO asignacionDAO = new AsignacionCursoDAO();
+        Periodo periodoSeleccionado = cbPeriodo.getValue();
 
         try {
-            if (tieneCursoPrevio(asignacionDAO, idsSeleccionados, cursoSeleccionado.getIdCurso())) {
-                Utilidades.mostrarAlertaSimple(TITULO_ASIGNACION, MENSAJE_CURSO_ASIGNADO,
-                        Alert.AlertType.WARNING);
-                return;
-            }
-            OperacionResultado resultado = asignacionDAO.asignarCurso(
-                    idsSeleccionados, cursoSeleccionado.getIdCurso(), periodo.trim());
+            OperacionResultado resultado = asignacionCursoDM.asignarCurso(
+                    idsSeleccionados, cursoSeleccionado, periodoSeleccionado);
             if (resultado.isError()) {
                 Utilidades.mostrarAlertaSimple(TITULO_ASIGNACION, resultado.getMensaje(),
                         Alert.AlertType.WARNING);
             } else {
-                Utilidades.mostrarAlertaSimple(TITULO_ASIGNACION, MENSAJE_ASIGNACION_EXITOSA,
+                Utilidades.mostrarAlertaSimple(TITULO_ASIGNACION, resultado.getMensaje(),
                         Alert.AlertType.INFORMATION);
                 cerrarVentana();
             }
@@ -182,15 +155,33 @@ public class FXMLAsignarCursoController implements Initializable {
         });
     }
 
-    private void cargarDatosIniciales() {
-        IEstudianteDAO estudianteDAO = new EstudianteDAO();
-        ICursoDAO cursoDAO = new CursoDAO();
+    private void configurarComboPeriodos() {
+        cbPeriodo.setConverter(new StringConverter<Periodo>() {
+            @Override
+            public String toString(Periodo periodo) {
+                if (periodo == null) {
+                    return "";
+                }
+                return periodo.getNombre();
+            }
 
+            @Override
+            public Periodo fromString(String texto) {
+                return null;
+            }
+        });
+    }
+
+    private void cargarDatosIniciales() {
         try {
-            List<Estudiante> estudiantes = estudianteDAO.obtenerEstudiantesActivos();
-            tvEstudiantes.getItems().setAll(estudiantes);
-            List<Curso> cursos = cursoDAO.obtenerCursos();
-            cbCurso.getItems().setAll(cursos);
+            tvEstudiantes.getItems().setAll(asignacionCursoDM.obtenerEstudiantesActivos());
+            cbCurso.getItems().setAll(asignacionCursoDM.obtenerCursosDisponibles());
+            List<Periodo> periodos = asignacionCursoDM.obtenerPeriodosDisponibles();
+            cbPeriodo.getItems().setAll(periodos);
+            Periodo periodoReciente = asignacionCursoDM.obtenerPeriodoMasReciente(periodos);
+            if (periodoReciente != null) {
+                cbPeriodo.setValue(periodoReciente);
+            }
             actualizarConteoSeleccionados();
         } catch (DAOException excepcion) {
             Utilidades.mostrarAlertaSimple(TITULO_ERROR, excepcion.getMessage(),
@@ -222,20 +213,6 @@ public class FXMLAsignarCursoController implements Initializable {
         }
 
         return ids;
-    }
-
-    private boolean tieneCursoPrevio(IAsignacionCursoDAO asignacionDAO,
-            List<Integer> idsEstudiantes, int idCurso) throws DAOException {
-        boolean existePrevio = false;
-
-        for (Integer idEstudiante : idsEstudiantes) {
-            if (asignacionDAO.existeAsignacion(idEstudiante, idCurso)) {
-                existePrevio = true;
-                break;
-            }
-        }
-
-        return existePrevio;
     }
 
     private void cerrarVentana() {

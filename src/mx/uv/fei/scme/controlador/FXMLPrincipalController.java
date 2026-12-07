@@ -6,19 +6,53 @@
 /*
  * Autor: Heli Yosseline Arroyo Bonilla
  * Fecha de creación: 01/12/2026
- * Fecha de modificación: 01/12/2026
+ * Fecha de modificación: 07/12/2026
  * Descripción: Controlador de la ventana principal que se muestra al iniciar sesión.
  */
 
 package mx.uv.fei.scme.controlador;
 
+import java.io.IOException;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Label;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
 import mx.uv.fei.scme.dominio.pojo.Personal;
+import mx.uv.fei.scme.utilidad.Utilidades;
 
 public class FXMLPrincipalController {
 
     private static final String FORMATO_USUARIO = "%s %s - %s";
+    private static final String RUTA_AUTENTICACION =
+            "/mx/uv/fei/scme/vista/FXMLAutenticacion.fxml";
+    private static final String RUTA_REGISTRAR_ESTUDIANTE =
+            "/mx/uv/fei/scme/vista/FXMLRegistrarEstudiante.fxml";
+    private static final String RUTA_REGISTRAR_AREA =
+            "/mx/uv/fei/scme/vista/FXMLRegistrarArea.fxml";
+    private static final String RUTA_REGISTRAR_CURSO =
+            "/mx/uv/fei/scme/vista/FXMLRegistrarCurso.fxml";
+    private static final String RUTA_ASIGNAR_CURSO =
+            "/mx/uv/fei/scme/vista/FXMLAsignarCurso.fxml";
+    private static final String RUTA_VALIDAR_CONSTANCIA =
+            "/mx/uv/fei/scme/vista/FXMLValidarConstancia.fxml";
+    private static final String RUTA_ESTATUS_ASISTENCIA =
+            "/mx/uv/fei/scme/vista/FXMLEstatusAsistencia.fxml";
+
+    private static final String TITULO_AUTENTICACION = "Inicio de sesión";
+    private static final String TITULO_REGISTRAR_ESTUDIANTE = "Registrar Estudiante";
+    private static final String TITULO_REGISTRAR_AREA = "Registrar Área";
+    private static final String TITULO_REGISTRAR_CURSO = "Registrar Curso";
+    private static final String TITULO_ASIGNAR_CURSO = "Asignar Curso";
+    private static final String TITULO_VALIDAR_CONSTANCIA = "Validar Constancias";
+    private static final String TITULO_ESTATUS_ASISTENCIA = "Estatus de Asistencia";
+    private static final String TITULO_ERROR = "Error";
+    private static final String MENSAJE_ERROR_VENTANA =
+            "No fue posible abrir la ventana solicitada";
 
     @FXML
     private Label lbUsuario;
@@ -27,6 +61,67 @@ public class FXMLPrincipalController {
         if (personal != null) {
             lbUsuario.setText(String.format(FORMATO_USUARIO, personal.getNombre(),
                     personal.getApellidos(), personal.getRol()));
+        }
+    }
+
+    @FXML
+    private void clicBtnRegistrarEstudiante(ActionEvent evento) {
+        abrirVentanaModal(RUTA_REGISTRAR_ESTUDIANTE, TITULO_REGISTRAR_ESTUDIANTE);
+    }
+
+    @FXML
+    private void clicBtnRegistrarArea(ActionEvent evento) {
+        abrirVentanaModal(RUTA_REGISTRAR_AREA, TITULO_REGISTRAR_AREA);
+    }
+
+    @FXML
+    private void clicBtnRegistrarCurso(ActionEvent evento) {
+        abrirVentanaModal(RUTA_REGISTRAR_CURSO, TITULO_REGISTRAR_CURSO);
+    }
+
+    @FXML
+    private void clicBtnAsignarCurso(ActionEvent evento) {
+        abrirVentanaModal(RUTA_ASIGNAR_CURSO, TITULO_ASIGNAR_CURSO);
+    }
+
+    @FXML
+    private void clicBtnValidarConstancias(ActionEvent evento) {
+        abrirVentanaModal(RUTA_VALIDAR_CONSTANCIA, TITULO_VALIDAR_CONSTANCIA);
+    }
+
+    @FXML
+    private void clicBtnEstatusAsistencia(ActionEvent evento) {
+        abrirVentanaModal(RUTA_ESTATUS_ASISTENCIA, TITULO_ESTATUS_ASISTENCIA);
+    }
+
+    @FXML
+    private void clicBtnCerrarSesion(ActionEvent evento) {
+        try {
+            Parent vista = FXMLLoader.load(getClass().getResource(RUTA_AUTENTICACION));
+            Stage escenario = new Stage();
+            escenario.setScene(new Scene(vista));
+            escenario.setTitle(TITULO_AUTENTICACION);
+            escenario.setResizable(false);
+            lbUsuario.getScene().getWindow().hide();
+            escenario.show();
+        } catch (IOException excepcion) {
+            Utilidades.mostrarAlertaSimple(TITULO_ERROR, MENSAJE_ERROR_VENTANA,
+                    Alert.AlertType.ERROR);
+        }
+    }
+
+    private void abrirVentanaModal(String rutaFxml, String titulo) {
+        try {
+            Parent vista = FXMLLoader.load(getClass().getResource(rutaFxml));
+            Stage escenario = new Stage();
+            escenario.setScene(new Scene(vista));
+            escenario.setTitle(titulo);
+            escenario.initModality(Modality.APPLICATION_MODAL);
+            escenario.setResizable(false);
+            escenario.showAndWait();
+        } catch (IOException excepcion) {
+            Utilidades.mostrarAlertaSimple(TITULO_ERROR, MENSAJE_ERROR_VENTANA,
+                    Alert.AlertType.ERROR);
         }
     }
 }

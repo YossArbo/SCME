@@ -15,10 +15,10 @@ import javafx.fxml.Initializable;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
-import mx.uv.fei.scme.dominio.contrato.IAreaDAO;
+import mx.uv.fei.scme.dominio.AreaServiceDM;
 import mx.uv.fei.scme.dominio.pojo.Area;
+import mx.uv.fei.scme.dominio.pojo.OperacionResultado;
 import mx.uv.fei.scme.excepciones.DAOException;
-import mx.uv.fei.scme.modelo.dao.AreaDAO;
 import mx.uv.fei.scme.utilidad.Utilidades;
 
 public class FXMLRegistrarAreaController implements Initializable {
@@ -30,16 +30,9 @@ public class FXMLRegistrarAreaController implements Initializable {
     private static final String TITULO_REGISTRO = "Registrar Área";
     private static final String TITULO_ERROR = "Error";
     private static final String MENSAJE_CAMPO_OBLIGATORIO = "Campo obligatorio";
-    private static final String MENSAJE_CAMPO_EXTENSO = "Excede la longitud permitida";
-    private static final String MENSAJE_CODIGO_INVALIDO = "Código inválido";
-    private static final String MENSAJE_CUPO_INVALIDO = "Debe ser un número mayor a 0";
-    private static final String MENSAJE_DATOS_INVALIDOS =
-            "Por favor, complete correctamente todos los campos obligatorios";
-    private static final String MENSAJE_AREA_DUPLICADA =
-            "Ya existe un área con el nombre ingresado";
-    private static final String MENSAJE_REGISTRO_EXITOSO =
-            "El área ha sido registrada exitosamente";
     private static final String MENSAJE_CANCELADO = "Operación cancelada";
+
+    private final AreaServiceDM areaDM = new AreaServiceDM();
 
     @FXML
     private TextField tfCodigo;
@@ -68,23 +61,17 @@ public class FXMLRegistrarAreaController implements Initializable {
 
     @FXML
     private void clicBtnRegistrar(ActionEvent evento) {
-        if (!validarFormulario()) {
-            Utilidades.mostrarAlertaSimple(TITULO_REGISTRO, MENSAJE_DATOS_INVALIDOS,
-                    Alert.AlertType.WARNING);
-            return;
-        }
+        actualizarIndicadoresVacios();
 
         Area area = construirArea();
-        IAreaDAO areaDAO = new AreaDAO();
 
         try {
-            if (areaDAO.existeArea(area.getCodigo(), area.getNombre())) {
-                Utilidades.mostrarAlertaSimple(TITULO_REGISTRO, MENSAJE_AREA_DUPLICADA,
+            OperacionResultado resultado = areaDM.registrarArea(area);
+            if (resultado.isError()) {
+                Utilidades.mostrarAlertaSimple(TITULO_REGISTRO, resultado.getMensaje(),
                         Alert.AlertType.WARNING);
-                return;
-            }
-            if (areaDAO.registrarArea(area)) {
-                Utilidades.mostrarAlertaSimple(TITULO_REGISTRO, MENSAJE_REGISTRO_EXITOSO,
+            } else {
+                Utilidades.mostrarAlertaSimple(TITULO_REGISTRO, resultado.getMensaje(),
                         Alert.AlertType.INFORMATION);
                 cerrarVentana();
             }
@@ -101,58 +88,27 @@ public class FXMLRegistrarAreaController implements Initializable {
         cerrarVentana();
     }
 
-    private boolean validarFormulario() {
-        boolean codigoValido = validarCodigo();
-        boolean nombreValido = Utilidades.validarLongitudCampo(tfNombre.getText(),
-                LONGITUD_MAXIMA_NOMBRE, lbErrorNombre, MENSAJE_CAMPO_OBLIGATORIO,
-                MENSAJE_CAMPO_EXTENSO);
-        boolean cupoValido = validarCupo();
-
-        return codigoValido && nombreValido && cupoValido;
-    }
-
-    private boolean validarCodigo() {
-        String codigo = tfCodigo.getText();
-        String mensaje = "";
-
-        if (Utilidades.esTextoVacio(codigo)) {
-            mensaje = MENSAJE_CAMPO_OBLIGATORIO;
-        } else if (codigo.trim().length() > LONGITUD_MAXIMA_CODIGO) {
-            mensaje = MENSAJE_CAMPO_EXTENSO;
-        } else if (!Utilidades.esCodigoValido(codigo)) {
-            mensaje = MENSAJE_CODIGO_INVALIDO;
-        }
-
-        lbErrorCodigo.setText(mensaje);
-        return mensaje.isEmpty();
-    }
-
-    private boolean validarCupo() {
-        String textoCupo = tfCupo.getText();
-        String mensaje = "";
-
-        if (Utilidades.esTextoVacio(textoCupo)) {
-            mensaje = MENSAJE_CAMPO_OBLIGATORIO;
-        } else {
-            try {
-                int cupo = Integer.parseInt(textoCupo.trim());
-                if (!Utilidades.esEnteroPositivo(cupo)) {
-                    mensaje = MENSAJE_CUPO_INVALIDO;
-                }
-            } catch (NumberFormatException excepcion) {
-                mensaje = MENSAJE_CUPO_INVALIDO;
-            }
-        }
-
-        lbErrorCupo.setText(mensaje);
-        return mensaje.isEmpty();
+    private void actualizarIndicadoresVacios() {
+        lbErrorCodigo.setText(
+                Utilidades.esTextoVacio(tfCodigo.getText()) ? MENSAJE_CAMPO_OBLIGATORIO : "");
+        lbErrorNombre.setText(
+                Utilidades.esTextoVacio(tfNombre.getText()) ? MENSAJE_CAMPO_OBLIGATORIO : "");
+        lbErrorCupo.setText(
+                Utilidades.esTextoVacio(tfCupo.getText()) ? MENSAJE_CAMPO_OBLIGATORIO : "");
     }
 
     private Area construirArea() {
         Area area = new Area();
-        area.setCodigo(tfCodigo.getText().trim().toUpperCase());
-        area.setNombre(tfNombre.getText().trim());
-        area.setCupo(Integer.parseInt(tfCupo.getText().trim()));
+        area.setCodigo(tfCodigo.getText());
+        area.setNombre(tfNombre.getText());
+        String textoCupo = tfCupo.getText();
+        if (!Utilidades.esTextoVacio(textoCupo)) {
+            try {
+                area.setCupo(Integer.parseInt(textoCupo.trim()));
+            } catch (NumberFormatException excepcion) {
+                area.setCupo(0);
+            }
+        }
         return area;
     }
 

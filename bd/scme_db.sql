@@ -130,23 +130,29 @@ CREATE TABLE inscripcion (
     id_estudiante INT NOT NULL,
     id_curso INT NOT NULL,
     fecha_asignacion DATE NOT NULL,
-    periodo VARCHAR(20) NOT NULL,
+    id_periodo INT NOT NULL,
     PRIMARY KEY (id_inscripcion),
     UNIQUE KEY uq_inscripcion_estudiante_curso (id_estudiante, id_curso),
     KEY fk_inscripcion_curso (id_curso),
+    KEY fk_inscripcion_periodo (id_periodo),
     CONSTRAINT fk_inscripcion_curso FOREIGN KEY (id_curso) REFERENCES curso (id_curso),
-    CONSTRAINT fk_inscripcion_estudiante FOREIGN KEY (id_estudiante) REFERENCES estudiante (id_usuario)
+    CONSTRAINT fk_inscripcion_estudiante FOREIGN KEY (id_estudiante) REFERENCES estudiante (id_usuario),
+    CONSTRAINT fk_inscripcion_periodo FOREIGN KEY (id_periodo) REFERENCES periodo (id_periodo)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 CREATE TABLE constancia (
     id_inscripcion INT NOT NULL,
+    documento VARCHAR(255) NOT NULL,
     estado VARCHAR(15) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_as_cs NOT NULL DEFAULT 'NO_ACREDITADA',
     folio VARCHAR(30) DEFAULT NULL,
-    periodo VARCHAR(20) NOT NULL,
+    comentarios VARCHAR(255) DEFAULT NULL,
+    id_periodo INT NOT NULL,
     PRIMARY KEY (id_inscripcion),
     UNIQUE KEY uq_constancia_folio (folio),
+    KEY fk_constancia_periodo (id_periodo),
     CONSTRAINT fk_constancia_inscripcion FOREIGN KEY (id_inscripcion) REFERENCES inscripcion (id_inscripcion),
-    CONSTRAINT chk_constancia_estado CHECK (estado IN ('NO_ACREDITADA', 'ACREDITADA'))
+    CONSTRAINT fk_constancia_periodo FOREIGN KEY (id_periodo) REFERENCES periodo (id_periodo),
+    CONSTRAINT chk_constancia_estado CHECK (estado IN ('NO_ACREDITADA', 'ACREDITADA', 'RECHAZADA'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 CREATE TABLE asistencia (
@@ -437,7 +443,7 @@ END ;;
 CREATE PROCEDURE sp_asignar_curso(
     IN p_ids_estudiantes JSON,
     IN p_id_curso        INT,
-    IN p_periodo         VARCHAR(20)
+    IN p_id_periodo      INT
 )
 BEGIN
     DECLARE EXIT HANDLER FOR 1062
@@ -471,8 +477,17 @@ BEGIN
             SET MESSAGE_TEXT = 'El curso seleccionado no existe';
     END IF;
 
-    INSERT INTO inscripcion (id_estudiante, id_curso, fecha_asignacion, periodo)
-    SELECT jt.id_estudiante, p_id_curso, CURRENT_DATE, p_periodo
+    IF NOT EXISTS (
+        SELECT 1
+        FROM periodo
+        WHERE id_periodo = p_id_periodo
+    ) THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'El periodo seleccionado no existe';
+    END IF;
+
+    INSERT INTO inscripcion (id_estudiante, id_curso, fecha_asignacion, id_periodo)
+    SELECT jt.id_estudiante, p_id_curso, CURRENT_DATE, p_id_periodo
     FROM JSON_TABLE(
         p_ids_estudiantes,
         '$[*]' COLUMNS (id_estudiante INT PATH '$')

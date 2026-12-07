@@ -1,7 +1,7 @@
 /*
  * Autor: Miguel Ángel Aguilar Carrillo
  * Fecha de creación: 29/12/2026
- * Fecha de modificación: 01/12/2026
+ * Fecha de modificación: 07/12/2026
  * Descripción: Constancia asociada a la inscripción de un estudiante en un curso.
  */
 
@@ -10,17 +10,22 @@ package mx.uv.fei.scme.dominio.pojo;
 public class Constancia {
 
     private int idInscripcion;
+    private String documento;
     private EstadoConstancia estado;
     private String folio;
-    private String periodo;
+    private String comentarios;
+    private int idPeriodo;
+    private String matriculaEstudiante;
+    private String nombreEstudiante;
+    private String nombreCurso;
 
     public Constancia() {}
 
-    public Constancia(int idInscripcion, EstadoConstancia estado, String folio, String periodo) {
+    public Constancia(int idInscripcion, EstadoConstancia estado, String folio, int idPeriodo) {
         this.idInscripcion = idInscripcion;
         this.estado = estado;
         this.folio = folio;
-        this.periodo = periodo;
+        this.idPeriodo = idPeriodo;
     }
 
     public int getIdInscripcion() {
@@ -29,6 +34,14 @@ public class Constancia {
 
     public void setIdInscripcion(int idInscripcion) {
         this.idInscripcion = idInscripcion;
+    }
+
+    public String getDocumento() {
+        return documento;
+    }
+
+    public void setDocumento(String documento) {
+        this.documento = documento;
     }
 
     public EstadoConstancia getEstado() {
@@ -47,11 +60,43 @@ public class Constancia {
         this.folio = folio;
     }
 
-    public String getPeriodo() {
-        return periodo;
+    public String getComentarios() {
+        return comentarios;
     }
 
-    public void setPeriodo(String periodo) {
-        this.periodo = periodo;
+    public void setComentarios(String comentarios) {
+        this.comentarios = comentarios;
+    }
+
+    public int getIdPeriodo() {
+        return idPeriodo;
+    }
+
+    public void setIdPeriodo(int idPeriodo) {
+        this.idPeriodo = idPeriodo;
+    }
+
+    public String getMatriculaEstudiante() {
+        return matriculaEstudiante;
+    }
+
+    public void setMatriculaEstudiante(String matriculaEstudiante) {
+        this.matriculaEstudiante = matriculaEstudiante;
+    }
+
+    public String getNombreEstudiante() {
+        return nombreEstudiante;
+    }
+
+    public void setNombreEstudiante(String nombreEstudiante) {
+        this.nombreEstudiante = nombreEstudiante;
+    }
+
+    public String getNombreCurso() {
+        return nombreCurso;
+    }
+
+    public void setNombreCurso(String nombreCurso) {
+        this.nombreCurso = nombreCurso;
     }
 }

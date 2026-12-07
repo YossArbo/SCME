@@ -55,14 +55,14 @@ public class AsignacionCursoDAO implements IAsignacionCursoDAO {
 
     @Override
     public OperacionResultado asignarCurso(List<Integer> idsEstudiantes, int idCurso,
-            String periodo) throws DAOException {
+            int idPeriodo) throws DAOException {
         OperacionResultado resultado;
 
         try (Connection conexion = ConexionBD.obtenerConexion();
                 CallableStatement sentencia = conexion.prepareCall(LLAMADA_ASIGNAR_CURSO)) {
             sentencia.setString(1, idsEstudiantes.toString());
             sentencia.setInt(2, idCurso);
-            sentencia.setString(3, periodo.trim());
+            sentencia.setInt(3, idPeriodo);
 
             sentencia.execute();
             resultado = new OperacionResultado(false, MensajesDAO.mensajeRegistrado(ENTIDAD));

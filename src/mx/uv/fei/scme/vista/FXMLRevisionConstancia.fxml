@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<VBox prefHeight="470.0" prefWidth="740.0" spacing="14.0" style="-fx-background-color: white;"
+      xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="mx.uv.fei.scme.controlador.FXMLRevisionConstanciaController">
+    <padding>
+        <Insets bottom="28.0" left="32.0" right="32.0" top="28.0" />
+    </padding>
+    <children>
+        <Label text="Revisión de Constancia">
+            <font>
+                <Font name="System Bold" size="20.0" />
+            </font>
+        </Label>
+        <HBox spacing="20.0" VBox.vgrow="ALWAYS">
+            <children>
+                <VBox prefWidth="350.0" spacing="8.0"
+                      style="-fx-background-color: #f8fafc; -fx-border-color: #cbd5e1; -fx-border-radius: 6; -fx-background-radius: 6;"
+                      HBox.hgrow="ALWAYS">
+                    <padding>
+                        <Insets bottom="18.0" left="18.0" right="18.0" top="18.0" />
+                    </padding>
+                    <children>
+                        <Label text="Vista previa del documento">
+                            <font>
+                                <Font name="System Bold" size="14.0" />
+                            </font>
+                        </Label>
+                        <Label fx:id="lbDocumento" textFill="#1f4e8c" wrapText="true">
+                            <font>
+                                <Font name="System Bold" size="13.0" />
+                            </font>
+                        </Label>
+                        <Label fx:id="lbEstudiante" textFill="#334155" wrapText="true" />
+                        <Label fx:id="lbCurso" textFill="#334155" wrapText="true" />
+                        <Label fx:id="lbFolio" textFill="#5f6b7a" wrapText="true" />
+                        <VBox alignment="CENTER" spacing="6.0"
+                              style="-fx-background-color: white; -fx-border-color: #e2e8f0; -fx-border-style: dashed;"
+                              VBox.vgrow="ALWAYS">
+                            <padding>
+                                <Insets bottom="16.0" left="16.0" right="16.0" top="16.0" />
+                            </padding>
+                            <children>
+                                <Label text="CONSTANCIA DE CURSO CLÍNICO" textFill="#1f4e8c">
+                                    <font>
+                                        <Font name="System Bold" size="13.0" />
+                                    </font>
+                                </Label>
+                                <Label fx:id="lbVistaPreviaDetalle" textAlignment="CENTER"
+                                       textFill="#475569" wrapText="true" />
+                            </children>
+                        </VBox>
+                    </children>
+                </VBox>
+                <VBox prefWidth="300.0" spacing="6.0">
+                    <children>
+                        <Label text="Estado de validación" />
+                        <ComboBox fx:id="cbEstado" maxWidth="1.7976931348623157E308"
+                                  prefHeight="34.0" promptText="Seleccione un estado" />
+                        <Label fx:id="lbErrorEstado" textFill="#c62828" />
+                        <Label text="Comentarios de revisión" />
+                        <TextArea fx:id="taComentarios" prefHeight="170.0"
+                                  promptText="Ingrese observaciones o motivos de rechazo"
+                                  wrapText="true" VBox.vgrow="ALWAYS" />
+                        <Label fx:id="lbErrorComentarios" textFill="#c62828" />
+                        <HBox alignment="CENTER_RIGHT" spacing="10.0">
+                            <VBox.margin>
+                                <Insets top="10.0" />
+                            </VBox.margin>
+                            <children>
+                                <Button fx:id="btnCancelar" cancelButton="true"
+                                        mnemonicParsing="false" onAction="#clicBtnCancelar"
+                                        prefHeight="36.0" prefWidth="100.0"
+                                        style="-fx-background-color: #e2e8f0;" text="Cancelar" />
+                                <Button fx:id="btnGuardar" defaultButton="true"
+                                        mnemonicParsing="false" onAction="#clicBtnGuardar"
+                                        prefHeight="36.0" prefWidth="100.0"
+                                        style="-fx-background-color: #1f4e8c;" text="Guardar"
+                                        textFill="white" />
+                            </children>
+                        </HBox>
+                    </children>
+                </VBox>
+            </children>
+        </HBox>
+    </children>
+</VBox>

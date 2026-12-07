@@ -28,7 +28,6 @@ import mx.uv.fei.scme.dominio.AutenticacionServiceDM;
 import mx.uv.fei.scme.dominio.pojo.Autenticacion;
 import mx.uv.fei.scme.dominio.pojo.Personal;
 import mx.uv.fei.scme.excepciones.DAOException;
-import mx.uv.fei.scme.modelo.dao.AutenticacionDAO;
 import mx.uv.fei.scme.utilidad.Utilidades;
 
 public class FXMLAutenticacionController {
@@ -84,8 +83,7 @@ public class FXMLAutenticacionController {
     }
 
     private void validarCredenciales(String nombreUsuario, String contrasenia) {
-        AutenticacionServiceDM autenticacionDM =
-                new AutenticacionServiceDM(new AutenticacionDAO());
+        AutenticacionServiceDM autenticacionDM = new AutenticacionServiceDM();
 
         try {
             Autenticacion respuesta =

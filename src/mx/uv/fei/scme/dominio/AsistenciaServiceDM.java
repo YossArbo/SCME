@@ -6,13 +6,14 @@
  * Autor: Heli Yosseline Arroyo Bonilla
  * Fecha de creación: 07/12/2026
  * Fecha de modificación: 07/12/2026
- * Descripción: Reglas de negocio para registrar la asistencia extemporánea de un estudiante.
+ * Descripción: Reglas de negocio para consultar y registrar asistencias diarias y extemporáneas.
  */
 
 package mx.uv.fei.scme.dominio;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
 import mx.uv.fei.scme.dominio.contrato.IAsistenciaDAO;
@@ -21,9 +22,14 @@ import mx.uv.fei.scme.dominio.pojo.Asistencia;
 import mx.uv.fei.scme.dominio.pojo.Estudiante;
 import mx.uv.fei.scme.dominio.pojo.OperacionResultado;
 import mx.uv.fei.scme.excepciones.DAOException;
+import mx.uv.fei.scme.modelo.dao.AsistenciaDAO;
+import mx.uv.fei.scme.modelo.dao.EstudianteDAO;
 import mx.uv.fei.scme.utilidad.Utilidades;
 
 public class AsistenciaServiceDM {
+
+    private static final DateTimeFormatter FORMATO_HORA =
+            DateTimeFormatter.ofPattern("HH:mm");
 
     private static final String MENSAJE_CAMPOS_INVALIDOS =
             "Por favor, complete correctamente todos los campos obligatorios";
@@ -36,10 +42,22 @@ public class AsistenciaServiceDM {
             + "registrada en ese día";
     private static final String MENSAJE_SALIDA_EXISTENTE =
             "El estudiante ya tiene una salida registrada en ese día";
+    private static final String MENSAJE_SELECCIONE_ESTUDIANTE =
+            "Seleccione un estudiante para continuar";
+    private static final String MENSAJE_SIN_ENTRADA_ABIERTA =
+            "No existe una entrada abierta para registrar la salida";
+    private static final String MENSAJE_ENTRADA_GUARDADA =
+            "Se ha registrado la hora de entrada a las ";
+    private static final String MENSAJE_SALIDA_GUARDADA =
+            "Se ha registrado la hora de salida a las ";
     private static final String MENSAJE_CONTRATO_NULO = "El contrato es obligatorio";
 
     private final IAsistenciaDAO asistenciaDAO;
     private final IEstudianteDAO estudianteDAO;
+
+    public AsistenciaServiceDM() {
+        this(new AsistenciaDAO(), new EstudianteDAO());
+    }
 
     public AsistenciaServiceDM(IAsistenciaDAO asistenciaDAO, IEstudianteDAO estudianteDAO) {
         if (asistenciaDAO == null || estudianteDAO == null) {
@@ -47,6 +65,60 @@ public class AsistenciaServiceDM {
         }
         this.asistenciaDAO = asistenciaDAO;
         this.estudianteDAO = estudianteDAO;
+    }
+
+    public List<Estudiante> obtenerEstudiantesActivos() throws DAOException {
+        return estudianteDAO.obtenerEstudiantesActivos();
+    }
+
+    public Optional<Asistencia> consultarAsistenciaHoy(int idEstudiante) throws DAOException {
+        if (!Utilidades.esEnteroPositivo(idEstudiante)) {
+            return Optional.empty();
+        }
+        return asistenciaDAO.buscarPorEstudianteYDia(idEstudiante, LocalDate.now());
+    }
+
+    public OperacionResultado registrarEntrada(Estudiante estudiante, LocalTime horaEntrada,
+            boolean extemporanea) throws DAOException {
+        if (estudiante == null || !Utilidades.esEnteroPositivo(estudiante.getIdUsuario())) {
+            return new OperacionResultado(true, MENSAJE_SELECCIONE_ESTUDIANTE);
+        }
+
+        if (consultarAsistenciaHoy(estudiante.getIdUsuario()).isPresent()) {
+            return new OperacionResultado(true, MENSAJE_ENTRADA_EXISTENTE);
+        }
+
+        Asistencia asistencia = new Asistencia();
+        asistencia.setIdEstudiante(estudiante.getIdUsuario());
+        asistencia.setDiaCubierto(LocalDate.now());
+        asistencia.setHoraEntrada(horaEntrada);
+        asistencia.setExtemporanea(extemporanea);
+
+        OperacionResultado resultado = asistenciaDAO.registrarEntrada(asistencia);
+        if (!resultado.isError()) {
+            resultado = new OperacionResultado(
+                    false, MENSAJE_ENTRADA_GUARDADA + horaEntrada.format(FORMATO_HORA));
+        }
+
+        return resultado;
+    }
+
+    public OperacionResultado registrarSalida(Asistencia asistencia, LocalTime horaSalida,
+            boolean extemporanea) throws DAOException {
+        if (asistencia == null || asistencia.getHoraSalida() != null) {
+            return new OperacionResultado(true, MENSAJE_SIN_ENTRADA_ABIERTA);
+        }
+
+        asistencia.setHoraSalida(horaSalida);
+        asistencia.setExtemporanea(extemporanea);
+
+        OperacionResultado resultado = asistenciaDAO.registrarSalida(asistencia);
+        if (!resultado.isError()) {
+            resultado = new OperacionResultado(
+                    false, MENSAJE_SALIDA_GUARDADA + horaSalida.format(FORMATO_HORA));
+        }
+
+        return resultado;
     }
 
     public List<Estudiante> buscarEstudiantes(String criterio) throws DAOException {

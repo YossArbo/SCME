@@ -17,6 +17,7 @@ import mx.uv.fei.scme.dominio.pojo.Autenticacion;
 import mx.uv.fei.scme.dominio.pojo.Personal;
 import mx.uv.fei.scme.dominio.pojo.Rol;
 import mx.uv.fei.scme.excepciones.DAOException;
+import mx.uv.fei.scme.modelo.dao.AutenticacionDAO;
 import mx.uv.fei.scme.utilidad.Cifrado;
 
 public class AutenticacionServiceDM {
@@ -29,6 +30,10 @@ public class AutenticacionServiceDM {
     private static final String MENSAJE_CONTRATO_NULO = "El contrato es obligatorio";
 
     private final IAutenticacionDAO autenticacionDAO;
+
+    public AutenticacionServiceDM() {
+        this(new AutenticacionDAO());
+    }
 
     public AutenticacionServiceDM(IAutenticacionDAO autenticacionDAO) {
         if (autenticacionDAO == null) {

@@ -33,23 +33,16 @@ public class HorarioDAO implements IHorarioDAO {
     private static final String LLAMADA_REGISTRAR_HORARIO =
             "{CALL sp_registrar_horario(?, ?)}";    
     
-    private static final String MENSAJE_REGISTRO_ERROR_GUARDADO =
-            "Error al registrar el horario";
-    private static final String MENSAJE_HORARIO_REGISTRADO =
-            "El horario ha sido registrado exitosamente";
-   
+    private static final String ENTIDAD = "horario";
+    private static final String ENTIDAD_GUARDADO = "el horario";
+
     @Override
     public OperacionResultado registrarHorario(List<Horario> diasHorario) throws DAOException {
-        
         OperacionResultado resultado;
-        
+
         try (Connection conexion = ConexionBD.obtenerConexion();
                 CallableStatement sentencia = conexion.prepareCall(LLAMADA_REGISTRAR_HORARIO)) {
-            if (diasHorario == null) {
-                sentencia.setNull(1, Types.VARCHAR);
-            } else {
-                sentencia.setString(1, construirJsonDias(diasHorario));
-            }
+            sentencia.setString(1, construirJsonDias(diasHorario));
             sentencia.registerOutParameter(2, Types.INTEGER);
 
             sentencia.execute();
@@ -57,12 +50,12 @@ public class HorarioDAO implements IHorarioDAO {
             for (Horario dia : diasHorario) {
                 dia.setIdHorario(idHorarioGenerado);
             }
-            resultado = new OperacionResultado(false, MENSAJE_HORARIO_REGISTRADO);
+            resultado = new OperacionResultado(false, MensajesDAO.mensajeRegistrado(ENTIDAD));
         } catch (SQLException excepcion) {
             resultado = ManejadorErrorDAO.manejarErrorEscritura(
-                    excepcion, LOGGER, MENSAJE_REGISTRO_ERROR_GUARDADO);
+                    excepcion, LOGGER, MensajesDAO.mensajeErrorGuardado(ENTIDAD_GUARDADO));
         }
-        
+
         return resultado;
     }
     

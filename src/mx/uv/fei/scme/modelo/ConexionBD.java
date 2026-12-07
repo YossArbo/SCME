@@ -54,7 +54,6 @@ public final class ConexionBD {
                 propiedades.getProperty(LLAVE_CONTRASENIA));
     }
 
-    // Los errores se lanzan como SQLException para que el DAO los registre y los traduzca. <- borrar después el comment
     private static Properties cargarPropiedades() throws SQLException {
         Properties propiedades = new Properties();
 

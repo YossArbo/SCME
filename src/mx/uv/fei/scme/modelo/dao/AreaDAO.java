@@ -1,7 +1,7 @@
 /*
  * Autor: Miguel Ángel Aguilar Carrillo
  * Fecha de creación: 01/12/2026
- * Fecha de modificación: 01/12/2026
+ * Fecha de modificación: 07/12/2026
  * Descripción: Consulta y guarda en la base de datos la información de las áreas clínicas.
  */
 
@@ -11,7 +11,6 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.logging.Level;
 import java.util.logging.Logger;
 import mx.uv.fei.scme.dominio.contrato.IAreaDAO;
 import mx.uv.fei.scme.dominio.pojo.Area;
@@ -29,12 +28,8 @@ public class AreaDAO implements IAreaDAO {
     private static final String ACTUALIZACION_AREA =
             "UPDATE area SET codigo = ?, nombre = ?, cupo = ? WHERE id_area = ?";
 
-    private static final String MENSAJE_ERROR_CONSULTA =
-            "Error al consultar las áreas clínicas";
-    private static final String MENSAJE_ERROR_GUARDADO =
-            "Error al guardar el área clínica";
-    private static final String MENSAJE_ERROR_CONEXION =
-            "Error de conexión con la base de datos";
+    private static final String ENTIDAD = "el área clínica";
+    private static final String ENTIDAD_CONSULTA = "las áreas clínicas";
 
     @Override
     public boolean existeArea(String codigo, String nombre) throws DAOException {
@@ -49,8 +44,8 @@ public class AreaDAO implements IAreaDAO {
                 existe = resultado.next();
             }
         } catch (SQLException excepcion) {
-            LOGGER.log(Level.SEVERE, MENSAJE_ERROR_CONSULTA, excepcion);
-            throw new DAOException(MENSAJE_ERROR_CONEXION, excepcion);
+            throw ManejadorErrorDAO.crearErrorConsulta(
+                    excepcion, LOGGER, MensajesDAO.mensajeErrorConsulta(ENTIDAD_CONSULTA));
         }
 
         return existe;
@@ -67,8 +62,8 @@ public class AreaDAO implements IAreaDAO {
             sentencia.setInt(3, area.getCupo());
             registrada = sentencia.executeUpdate() > 0;
         } catch (SQLException excepcion) {
-            LOGGER.log(Level.SEVERE, MENSAJE_ERROR_GUARDADO, excepcion);
-            throw new DAOException(MENSAJE_ERROR_CONEXION, excepcion);
+            throw ManejadorErrorDAO.crearErrorConsulta(
+                    excepcion, LOGGER, MensajesDAO.mensajeErrorGuardado(ENTIDAD));
         }
 
         return registrada;
@@ -87,8 +82,8 @@ public class AreaDAO implements IAreaDAO {
             sentencia.setInt(4, area.getIdArea());
             actualizada = sentencia.executeUpdate() > 0;
         } catch (SQLException excepcion) {
-            LOGGER.log(Level.SEVERE, MENSAJE_ERROR_GUARDADO, excepcion);
-            throw new DAOException(MENSAJE_ERROR_CONEXION, excepcion);
+            throw ManejadorErrorDAO.crearErrorConsulta(
+                    excepcion, LOGGER, MensajesDAO.mensajeErrorGuardado(ENTIDAD));
         }
 
         return actualizada;

@@ -1,7 +1,7 @@
 /*
  * Autor: Miguel Ángel Aguilar Carrillo
  * Fecha de creación: 01/12/2026
- * Fecha de modificación: 01/12/2026
+ * Fecha de modificación: 07/12/2026
  * Descripción: Consulta y guarda en la base de datos los cursos del catálogo.
  */
 
@@ -11,7 +11,6 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.logging.Level;
 import java.util.logging.Logger;
 import mx.uv.fei.scme.dominio.contrato.ICursoDAO;
 import mx.uv.fei.scme.dominio.pojo.Curso;
@@ -30,12 +29,8 @@ public class CursoDAO implements ICursoDAO {
             "UPDATE curso SET codigo = ?, nombre = ?, descripcion = ?, cupo = ? "
             + "WHERE id_curso = ?";
 
-    private static final String MENSAJE_ERROR_CONSULTA =
-            "Error al consultar los cursos";
-    private static final String MENSAJE_ERROR_GUARDADO =
-            "Error al guardar el curso";
-    private static final String MENSAJE_ERROR_CONEXION =
-            "Error de conexión con la base de datos";
+    private static final String ENTIDAD = "el curso";
+    private static final String ENTIDAD_CONSULTA = "los cursos";
 
     @Override
     public boolean existeCurso(String codigo, String nombre) throws DAOException {
@@ -50,8 +45,8 @@ public class CursoDAO implements ICursoDAO {
                 existe = resultado.next();
             }
         } catch (SQLException excepcion) {
-            LOGGER.log(Level.SEVERE, MENSAJE_ERROR_CONSULTA, excepcion);
-            throw new DAOException(MENSAJE_ERROR_CONEXION, excepcion);
+            throw ManejadorErrorDAO.crearErrorConsulta(
+                    excepcion, LOGGER, MensajesDAO.mensajeErrorConsulta(ENTIDAD_CONSULTA));
         }
 
         return existe;
@@ -69,8 +64,8 @@ public class CursoDAO implements ICursoDAO {
             sentencia.setInt(4, curso.getCupo());
             registrado = sentencia.executeUpdate() > 0;
         } catch (SQLException excepcion) {
-            LOGGER.log(Level.SEVERE, MENSAJE_ERROR_GUARDADO, excepcion);
-            throw new DAOException(MENSAJE_ERROR_CONEXION, excepcion);
+            throw ManejadorErrorDAO.crearErrorConsulta(
+                    excepcion, LOGGER, MensajesDAO.mensajeErrorGuardado(ENTIDAD));
         }
 
         return registrado;
@@ -90,8 +85,8 @@ public class CursoDAO implements ICursoDAO {
             sentencia.setInt(5, curso.getIdCurso());
             actualizado = sentencia.executeUpdate() > 0;
         } catch (SQLException excepcion) {
-            LOGGER.log(Level.SEVERE, MENSAJE_ERROR_GUARDADO, excepcion);
-            throw new DAOException(MENSAJE_ERROR_CONEXION, excepcion);
+            throw ManejadorErrorDAO.crearErrorConsulta(
+                    excepcion, LOGGER, MensajesDAO.mensajeErrorGuardado(ENTIDAD));
         }
 
         return actualizado;

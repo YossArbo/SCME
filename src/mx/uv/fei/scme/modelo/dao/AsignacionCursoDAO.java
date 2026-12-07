@@ -1,8 +1,8 @@
 /*
-- Autor: Miguel Ángel Aguilar Carrillo
-- Fecha de creación: 01/12/2026
-- Fecha de modificación: 01/12/2026
-- Descripción: Consulta y guarda las inscripciones de cursos asignados a los estudiantes.
+ * Autor: Miguel Ángel Aguilar Carrillo
+ * Fecha de creación: 01/12/2026
+ * Fecha de modificación: 07/12/2026
+ * Descripción: Consulta y guarda las inscripciones de cursos asignados a los estudiantes.
  */
 
 package mx.uv.fei.scme.modelo.dao;
@@ -30,14 +30,8 @@ public class AsignacionCursoDAO implements IAsignacionCursoDAO {
             "INSERT INTO inscripcion (id_estudiante, id_curso, fecha_asignacion, periodo) "
             + "VALUES (?, ?, CURRENT_DATE, ?)";
 
-    private static final String MENSAJE_ERROR_CONSULTA =
-            "Error al consultar las asignaciones de cursos";
-    private static final String MENSAJE_ERROR_GUARDADO =
-            "Error al asignar el curso";
-    private static final String MENSAJE_ERROR_REVERSION =
-            "Error al revertir la asignación del curso";
-    private static final String MENSAJE_ERROR_CONEXION =
-            "Error de conexión con la base de datos";
+    private static final String ENTIDAD = "la asignación del curso";
+    private static final String ENTIDAD_CONSULTA = "las asignaciones de cursos";
 
     @Override
     public boolean existeAsignacion(int idEstudiante, int idCurso) throws DAOException {
@@ -52,8 +46,8 @@ public class AsignacionCursoDAO implements IAsignacionCursoDAO {
                 existe = resultado.next();
             }
         } catch (SQLException excepcion) {
-            LOGGER.log(Level.SEVERE, MENSAJE_ERROR_CONSULTA, excepcion);
-            throw new DAOException(MENSAJE_ERROR_CONEXION, excepcion);
+            throw ManejadorErrorDAO.crearErrorConsulta(
+                    excepcion, LOGGER, MensajesDAO.mensajeErrorConsulta(ENTIDAD_CONSULTA));
         }
 
         return existe;
@@ -62,40 +56,27 @@ public class AsignacionCursoDAO implements IAsignacionCursoDAO {
     @Override
     public boolean asignarCurso(List<Integer> idsEstudiantes, int idCurso, String periodo)
             throws DAOException {
-        if (idsEstudiantes == null || idsEstudiantes.isEmpty()) {
-            return false;
-        }
-
         boolean asignado = false;
-        String periodoLimpio = periodo == null ? "" : periodo.trim();
 
         try (Connection conexion = ConexionBD.obtenerConexion()) {
             conexion.setAutoCommit(false);
             try {
                 asignado = insertarAsignaciones(
-                        conexion, idsEstudiantes, idCurso, periodoLimpio);
+                        conexion, idsEstudiantes, idCurso, periodo.trim());
                 if (asignado) {
                     conexion.commit();
                 } else {
                     conexion.rollback();
                 }
             } catch (SQLException excepcion) {
-                try {
-                    conexion.rollback();
-                } catch (SQLException excepcionReversion) {
-                    LOGGER.log(Level.SEVERE, MENSAJE_ERROR_REVERSION, excepcionReversion);
-                }
+                revertirCambios(conexion);
                 throw excepcion;
             } finally {
-                try {
-                    conexion.setAutoCommit(true);
-                } catch (SQLException excepcionAutoCommit) {
-                    LOGGER.log(Level.WARNING, MENSAJE_ERROR_REVERSION, excepcionAutoCommit);
-                }
+                restaurarAutoCommit(conexion);
             }
         } catch (SQLException excepcion) {
-            LOGGER.log(Level.SEVERE, MENSAJE_ERROR_GUARDADO, excepcion);
-            throw new DAOException(MENSAJE_ERROR_CONEXION, excepcion);
+            throw ManejadorErrorDAO.crearErrorConsulta(
+                    excepcion, LOGGER, MensajesDAO.mensajeErrorGuardado(ENTIDAD));
         }
 
         return asignado;
@@ -108,10 +89,6 @@ public class AsignacionCursoDAO implements IAsignacionCursoDAO {
         try (PreparedStatement sentencia =
                 conexion.prepareStatement(INSERCION_ASIGNACION)) {
             for (Integer idEstudiante : idsEstudiantes) {
-                if (idEstudiante == null) {
-                    completas = false;
-                    break;
-                }
                 sentencia.setInt(1, idEstudiante);
                 sentencia.setInt(2, idCurso);
                 sentencia.setString(3, periodo);
@@ -123,5 +100,21 @@ public class AsignacionCursoDAO implements IAsignacionCursoDAO {
         }
 
         return completas;
+    }
+
+    private void revertirCambios(Connection conexion) {
+        try {
+            conexion.rollback();
+        } catch (SQLException excepcion) {
+            LOGGER.log(Level.SEVERE, MensajesDAO.mensajeErrorReversion(ENTIDAD), excepcion);
+        }
+    }
+
+    private void restaurarAutoCommit(Connection conexion) {
+        try {
+            conexion.setAutoCommit(true);
+        } catch (SQLException excepcion) {
+            LOGGER.log(Level.WARNING, MensajesDAO.mensajeErrorReversion(ENTIDAD), excepcion);
+        }
     }
 }

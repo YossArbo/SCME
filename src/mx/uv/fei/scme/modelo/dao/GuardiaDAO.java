@@ -47,29 +47,12 @@ public class GuardiaDAO implements IGuardiaDAO {
             "UPDATE guardia SET fecha_eliminacion = CURRENT_DATE "
             + "WHERE id_guardia = ? AND fecha_eliminacion IS NULL";
 
-    private static final String COLUMNA_ID_GUARDIA = "id_guardia";
-    private static final String COLUMNA_DIA_CUBIERTO = "dia_cubierto";
-    private static final String COLUMNA_HORA_ENTRADA = "hora_entrada";
-    private static final String COLUMNA_HORA_SALIDA = "hora_salida";
+    private static final String ENTIDAD = "registro de guardia";
+    private static final String ENTIDAD_CONSULTA = "las guardias";
+    private static final String ENTIDAD_GUARDIA = "la guardia";
 
-    private static final String MENSAJE_REGISTRO_ERROR_CONSULTA =
-            "Error al consultar las guardias";
-    private static final String MENSAJE_REGISTRO_ERROR_GUARDADO =
-            "Error al guardar la guardia";
-    private static final String MENSAJE_GUARDIA_REGISTRADA =
-           "La guardia ha sido registrada exitosamente";
-    private static final String MENSAJE_GUARDIA_ACTUALIZADA =
-            "Los datos de la guardia han sido actualizados exitosamente";
-    private static final String MENSAJE_GUARDIA_ELIMINADA =
-            "Guardia eliminada exitosamente";
-    private static final String MENSAJE_GUARDIA_NO_REGISTRADA =
-            "No fue posible registrar la guardia";
-    private static final String MENSAJE_GUARDIA_NO_ENCONTRADA =
-            "No se encontró la guardia activa indicada";
-    
     @Override
     public List<Guardia> obtenerGuardiasActivas() throws DAOException {
-        
         List<Guardia> guardias = new ArrayList<>();
 
         try (Connection conexion = ConexionBD.obtenerConexion();
@@ -79,8 +62,8 @@ public class GuardiaDAO implements IGuardiaDAO {
                 guardias.add(convertirGuardia(resultado));
             }
         } catch (SQLException excepcion) {
-             throw ManejadorErrorDAO.crearErrorConsulta(
-                    excepcion, LOGGER, MENSAJE_REGISTRO_ERROR_CONSULTA);
+            throw ManejadorErrorDAO.crearErrorConsulta(
+                    excepcion, LOGGER, MensajesDAO.mensajeErrorConsulta(ENTIDAD_CONSULTA));
         }
 
         return guardias;
@@ -88,7 +71,6 @@ public class GuardiaDAO implements IGuardiaDAO {
 
     @Override
     public Optional<Guardia> buscarPorId(int idGuardia) throws DAOException {
-        
         Optional<Guardia> guardiaEncontrada = Optional.empty();
 
         try (Connection conexion = ConexionBD.obtenerConexion();
@@ -101,7 +83,7 @@ public class GuardiaDAO implements IGuardiaDAO {
             }
         } catch (SQLException excepcion) {
             throw ManejadorErrorDAO.crearErrorConsulta(
-                    excepcion, LOGGER, MENSAJE_REGISTRO_ERROR_CONSULTA);
+                    excepcion, LOGGER, MensajesDAO.mensajeErrorConsulta(ENTIDAD_CONSULTA));
         }
 
         return guardiaEncontrada;
@@ -109,82 +91,83 @@ public class GuardiaDAO implements IGuardiaDAO {
 
     @Override
     public OperacionResultado registrarGuardia(Guardia guardia) throws DAOException {
-        
         OperacionResultado resultado;
-        
+
         try (Connection conexion = ConexionBD.obtenerConexion();
                 PreparedStatement sentencia = conexion.prepareStatement(INSERCION_GUARDIA)) {
             asignarHorario(sentencia, guardia);
             if (sentencia.executeUpdate() > 0) {
-                resultado = new OperacionResultado(false, MENSAJE_GUARDIA_REGISTRADA);
+                resultado = new OperacionResultado(false, MensajesDAO.mensajeRegistrado(ENTIDAD));
             } else {
-                resultado = new OperacionResultado(true, MENSAJE_GUARDIA_NO_REGISTRADA);
+                resultado = new OperacionResultado(
+                        true, MensajesDAO.mensajeNoRegistrado(ENTIDAD_GUARDIA));
             }
         } catch (SQLException excepcion) {
             resultado = ManejadorErrorDAO.manejarErrorEscritura(
-                    excepcion, LOGGER, MENSAJE_REGISTRO_ERROR_GUARDADO);
+                    excepcion, LOGGER, MensajesDAO.mensajeErrorGuardado(ENTIDAD_GUARDIA));
         }
+
         return resultado;
     }
 
     @Override
     public OperacionResultado actualizarGuardia(Guardia guardia) throws DAOException {
-        
         OperacionResultado resultado;
-        
+
         try (Connection conexion = ConexionBD.obtenerConexion();
                 PreparedStatement sentencia =
                         conexion.prepareStatement(ACTUALIZACION_GUARDIA)) {
             asignarHorario(sentencia, guardia);
             sentencia.setInt(4, guardia.getIdGuardia());
-           if (sentencia.executeUpdate() > 0) {
-               resultado = new OperacionResultado(false, MENSAJE_GUARDIA_ACTUALIZADA); 
-           } else {
-               resultado = new OperacionResultado(true, MENSAJE_GUARDIA_NO_ENCONTRADA);
-           }
+            if (sentencia.executeUpdate() > 0) {
+                resultado = new OperacionResultado(false, MensajesDAO.mensajeActualizado(ENTIDAD));
+            } else {
+                resultado = new OperacionResultado(
+                        true, MensajesDAO.mensajeNoEncontrado(ENTIDAD_GUARDIA));
+            }
         } catch (SQLException excepcion) {
             resultado = ManejadorErrorDAO.manejarErrorEscritura(
-                    excepcion, LOGGER, MENSAJE_REGISTRO_ERROR_GUARDADO);
+                    excepcion, LOGGER, MensajesDAO.mensajeErrorGuardado(ENTIDAD_GUARDIA));
         }
+
         return resultado;
     }
 
     @Override
     public OperacionResultado eliminarGuardia(int idGuardia) throws DAOException {
-        
         OperacionResultado resultado;
-        
+
         try (Connection conexion = ConexionBD.obtenerConexion();
                 PreparedStatement sentencia =
                         conexion.prepareStatement(ELIMINACION_GUARDIA)) {
             sentencia.setInt(1, idGuardia);
             if (sentencia.executeUpdate() > 0) {
-                resultado = new OperacionResultado(false, MENSAJE_GUARDIA_ELIMINADA);
+                resultado = new OperacionResultado(false, MensajesDAO.mensajeEliminado(ENTIDAD));
             } else {
-                resultado = new OperacionResultado(true, MENSAJE_GUARDIA_NO_ENCONTRADA);
+                resultado = new OperacionResultado(
+                        true, MensajesDAO.mensajeNoEncontrado(ENTIDAD_GUARDIA));
             }
         } catch (SQLException excepcion) {
-             resultado =  ManejadorErrorDAO.manejarErrorEscritura(
-                    excepcion, LOGGER, MENSAJE_REGISTRO_ERROR_GUARDADO);
+            resultado = ManejadorErrorDAO.manejarErrorEscritura(
+                    excepcion, LOGGER, MensajesDAO.mensajeErrorGuardado(ENTIDAD_GUARDIA));
         }
+
         return resultado;
     }
-   
+
     private void asignarHorario(PreparedStatement sentencia, Guardia guardia)
             throws SQLException {
-        
         sentencia.setDate(1, Date.valueOf(guardia.getDiaCubierto()));
         sentencia.setTime(2, Time.valueOf(guardia.getHoraEntrada()));
         sentencia.setTime(3, Time.valueOf(guardia.getHoraSalida()));
     }
 
     private Guardia convertirGuardia(ResultSet resultado) throws SQLException {
-        
         Guardia guardia = new Guardia();
-        guardia.setIdGuardia(resultado.getInt(COLUMNA_ID_GUARDIA));
-        guardia.setDiaCubierto(resultado.getDate(COLUMNA_DIA_CUBIERTO).toLocalDate());
-        guardia.setHoraEntrada(resultado.getTime(COLUMNA_HORA_ENTRADA).toLocalTime());
-        guardia.setHoraSalida(resultado.getTime(COLUMNA_HORA_SALIDA).toLocalTime());
+        guardia.setIdGuardia(resultado.getInt("id_guardia"));
+        guardia.setDiaCubierto(resultado.getDate("dia_cubierto").toLocalDate());
+        guardia.setHoraEntrada(resultado.getTime("hora_entrada").toLocalTime());
+        guardia.setHoraSalida(resultado.getTime("hora_salida").toLocalTime());
         return guardia;
     }
 }

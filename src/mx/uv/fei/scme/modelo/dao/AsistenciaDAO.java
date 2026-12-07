@@ -41,25 +41,9 @@ public class AsistenciaDAO implements IAsistenciaDAO {
             "UPDATE asistencia SET hora_salida = ?, extemporanea = extemporanea OR ? "
             + "WHERE id_asistencia = ? AND hora_salida IS NULL";
 
-    private static final String COLUMNA_ID_ASISTENCIA = "id_asistencia";
-    private static final String COLUMNA_ID_ESTUDIANTE = "id_estudiante";
-    private static final String COLUMNA_DIA_CUBIERTO = "dia_cubierto";
-    private static final String COLUMNA_HORA_ENTRADA = "hora_entrada";
-    private static final String COLUMNA_HORA_SALIDA = "hora_salida";
-    private static final String COLUMNA_EXTEMPORANEA = "extemporanea";
-
-    private static final String MENSAJE_REGISTRO_ERROR_CONSULTA =
-            "Error al consultar la asistencia";
-    private static final String MENSAJE_REGISTRO_ERROR_GUARDADO =
-            "Error al guardar la asistencia";
-     private static final String MENSAJE_ENTRADA_REGISTRADA =
-            "Entrada registrada correctamente";
-    private static final String MENSAJE_SALIDA_REGISTRADA =
-            "Salida registrada correctamente";
-    private static final String MENSAJE_ENTRADA_NO_REGISTRADA =
-            "No fue posible registrar la entrada";
-    private static final String MENSAJE_SALIDA_NO_REGISTRADA =
-            "No se encontró una entrada abierta para registrar la salida";
+    private static final String ENTIDAD = "la asistencia";
+    private static final String ENTIDAD_ENTRADA = "registro de entrada";
+    private static final String ENTIDAD_SALIDA = "registro de salida";
 
     @Override
     public Optional<Asistencia> buscarPorEstudianteYDia(int idEstudiante,
@@ -78,7 +62,7 @@ public class AsistenciaDAO implements IAsistenciaDAO {
             }
         } catch (SQLException excepcion) {
             throw ManejadorErrorDAO.crearErrorConsulta(
-                    excepcion, LOGGER, MENSAJE_REGISTRO_ERROR_CONSULTA);
+                    excepcion, LOGGER, MensajesDAO.mensajeErrorConsulta(ENTIDAD));
         }
 
         return asistenciaEncontrada;
@@ -86,9 +70,8 @@ public class AsistenciaDAO implements IAsistenciaDAO {
 
     @Override
     public OperacionResultado registrarEntrada(Asistencia asistencia) throws DAOException {
-
         OperacionResultado resultado;
-        
+
         try (Connection conexion = ConexionBD.obtenerConexion();
                 PreparedStatement sentencia =
                         conexion.prepareStatement(INSERCION_ENTRADA)) {
@@ -96,24 +79,26 @@ public class AsistenciaDAO implements IAsistenciaDAO {
             sentencia.setDate(2, Date.valueOf(asistencia.getDiaCubierto()));
             sentencia.setTime(3, Time.valueOf(asistencia.getHoraEntrada()));
             sentencia.setBoolean(4, asistencia.isExtemporanea());
-            
+
             if (sentencia.executeUpdate() > 0) {
-                resultado = new OperacionResultado(false, MENSAJE_ENTRADA_REGISTRADA);
+                resultado = new OperacionResultado(
+                        false, MensajesDAO.mensajeRegistrado(ENTIDAD_ENTRADA));
             } else {
-                resultado = new OperacionResultado(true, MENSAJE_ENTRADA_NO_REGISTRADA);
+                resultado = new OperacionResultado(
+                        true, MensajesDAO.mensajeNoRegistrado(ENTIDAD_ENTRADA));
             }
         } catch (SQLException excepcion) {
             resultado = ManejadorErrorDAO.manejarErrorEscritura(
-                    excepcion, LOGGER, MENSAJE_REGISTRO_ERROR_GUARDADO);
+                    excepcion, LOGGER, MensajesDAO.mensajeErrorGuardado(ENTIDAD));
         }
+
         return resultado;
     }
 
     @Override
     public OperacionResultado registrarSalida(Asistencia asistencia) throws DAOException {
-
         OperacionResultado resultado;
-        
+
         try (Connection conexion = ConexionBD.obtenerConexion();
                 PreparedStatement sentencia =
                         conexion.prepareStatement(ACTUALIZACION_SALIDA)) {
@@ -121,28 +106,31 @@ public class AsistenciaDAO implements IAsistenciaDAO {
             sentencia.setBoolean(2, asistencia.isExtemporanea());
             sentencia.setInt(3, asistencia.getIdAsistencia());
             if (sentencia.executeUpdate() > 0) {
-                resultado = new OperacionResultado(false, MENSAJE_SALIDA_REGISTRADA);
+                resultado = new OperacionResultado(
+                        false, MensajesDAO.mensajeRegistrado(ENTIDAD_SALIDA));
             } else {
-                resultado = new OperacionResultado(true, MENSAJE_SALIDA_NO_REGISTRADA);
+                resultado = new OperacionResultado(
+                        true, MensajesDAO.mensajeNoEncontrado("una entrada abierta"));
             }
         } catch (SQLException excepcion) {
             resultado = ManejadorErrorDAO.manejarErrorEscritura(
-                   excepcion, LOGGER, MENSAJE_REGISTRO_ERROR_GUARDADO);
+                    excepcion, LOGGER, MensajesDAO.mensajeErrorGuardado(ENTIDAD));
         }
+
         return resultado;
     }
 
     private Asistencia convertirAsistencia(ResultSet resultado) throws SQLException {
         Asistencia asistencia = new Asistencia();
-        asistencia.setIdAsistencia(resultado.getInt(COLUMNA_ID_ASISTENCIA));
-        asistencia.setIdEstudiante(resultado.getInt(COLUMNA_ID_ESTUDIANTE));
-        asistencia.setDiaCubierto(resultado.getDate(COLUMNA_DIA_CUBIERTO).toLocalDate());
-        asistencia.setHoraEntrada(resultado.getTime(COLUMNA_HORA_ENTRADA).toLocalTime());
-        Time horaSalida = resultado.getTime(COLUMNA_HORA_SALIDA);
+        asistencia.setIdAsistencia(resultado.getInt("id_asistencia"));
+        asistencia.setIdEstudiante(resultado.getInt("id_estudiante"));
+        asistencia.setDiaCubierto(resultado.getDate("dia_cubierto").toLocalDate());
+        asistencia.setHoraEntrada(resultado.getTime("hora_entrada").toLocalTime());
+        Time horaSalida = resultado.getTime("hora_salida");
         if (horaSalida != null) {
             asistencia.setHoraSalida(horaSalida.toLocalTime());
         }
-        asistencia.setExtemporanea(resultado.getBoolean(COLUMNA_EXTEMPORANEA));
+        asistencia.setExtemporanea(resultado.getBoolean("extemporanea"));
         return asistencia;
     }
 }

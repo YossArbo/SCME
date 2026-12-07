@@ -36,19 +36,11 @@ public class AutenticacionDAO implements IAutenticacionDAO {
             + "WHERE c.nombre_usuario = ? AND c.contrasenia = ? "
             + "AND p.fecha_eliminacion IS NULL";
 
-    private static final String COLUMNA_ID_USUARIO = "id_usuario";
-    private static final String COLUMNA_NOMBRE = "nombre";
-    private static final String COLUMNA_APELLIDOS = "apellidos";
-    private static final String COLUMNA_NOMBRE_USUARIO = "nombre_usuario";
-    private static final String COLUMNA_NO_PERSONAL = "no_personal";
-    private static final String COLUMNA_ROL = "rol";
-
-    private static final String MENSAJE_REGISTRO_ERROR = "Error al consultar las credenciales";
+    private static final String ENTIDAD_CONSULTA = "las credenciales";
 
     @Override
     public Optional<Personal> buscarPorCredenciales(String nombreUsuario,
             String contraseniaCifrada) throws DAOException {
-        
         Optional<Personal> personalEncontrado = Optional.empty();
 
         try (Connection conexion = ConexionBD.obtenerConexion();
@@ -63,20 +55,20 @@ public class AutenticacionDAO implements IAutenticacionDAO {
             }
         } catch (SQLException excepcion) {
             throw ManejadorErrorDAO.crearErrorConsulta(
-                    excepcion, LOGGER, MENSAJE_REGISTRO_ERROR);
+                    excepcion, LOGGER, MensajesDAO.mensajeErrorConsulta(ENTIDAD_CONSULTA));
         }
-        
+
         return personalEncontrado;
     }
 
     private Personal convertirPersonal(ResultSet resultado) throws SQLException {
         Personal personal = new Personal();
-        personal.setIdUsuario(resultado.getInt(COLUMNA_ID_USUARIO));
-        personal.setNombre(resultado.getString(COLUMNA_NOMBRE));
-        personal.setApellidos(resultado.getString(COLUMNA_APELLIDOS));
-        personal.setNombreUsuario(resultado.getString(COLUMNA_NOMBRE_USUARIO));
-        personal.setNoPersonal(resultado.getString(COLUMNA_NO_PERSONAL));
-        personal.setRol(Rol.valueOf(resultado.getString(COLUMNA_ROL)));
+        personal.setIdUsuario(resultado.getInt("id_usuario"));
+        personal.setNombre(resultado.getString("nombre"));
+        personal.setApellidos(resultado.getString("apellidos"));
+        personal.setNombreUsuario(resultado.getString("nombre_usuario"));
+        personal.setNoPersonal(resultado.getString("no_personal"));
+        personal.setRol(Rol.valueOf(resultado.getString("rol")));
         return personal;
     }
 }

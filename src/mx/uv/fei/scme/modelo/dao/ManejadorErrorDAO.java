@@ -22,8 +22,6 @@ import mx.uv.fei.scme.excepciones.DAOException;
 public final class ManejadorErrorDAO {
 
     private static final String ESTADO_ERROR_NEGOCIO = "45000";
-    private static final String MENSAJE_ERROR_CONEXION =
-            "Error de conexión con la base de datos";
 
     private ManejadorErrorDAO() {
     }
@@ -39,6 +37,6 @@ public final class ManejadorErrorDAO {
     public static DAOException crearErrorConsulta(
             SQLException excepcion, Logger logger, String mensajeRegistro) {
         logger.log(Level.SEVERE, mensajeRegistro, excepcion);
-        return new DAOException(MENSAJE_ERROR_CONEXION, excepcion);
+        return new DAOException(MensajesDAO.ERROR_CONEXION, excepcion);
     }
 }

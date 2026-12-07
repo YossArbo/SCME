@@ -6,7 +6,7 @@
 /*
  * Autor: Heli Yosseline Arroyo Bonilla
  * Fecha de creación: 28/11/2026
- * Fecha de modificación: 01/12/2026
+ * Fecha de modificación: 07/12/2026
  * Descripción: Operaciones comunes de cifrado, validación y alertas para el usuario.
  */
 
@@ -15,6 +15,9 @@ package mx.uv.fei.scme.utilidad;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+import java.sql.Types;
 import java.util.List;
 import javafx.scene.control.Alert;
 
@@ -85,5 +88,29 @@ public final class Utilidades {
 
     public static boolean esListaValida(List<?> elementos) {
         return elementos != null && !elementos.isEmpty();
+    }
+
+    public static String escaparComodines(String texto) {
+        return texto.replace("\\", "\\\\")
+                .replace("%", "\\%")
+                .replace("_", "\\_");
+    }
+
+    public static void asignarEnteroOpcional(PreparedStatement sentencia, int indice,
+            Integer valor) throws SQLException {
+        if (valor == null || valor <= 0) {
+            sentencia.setNull(indice, Types.INTEGER);
+        } else {
+            sentencia.setInt(indice, valor);
+        }
+    }
+
+    public static void asignarTextoOpcional(PreparedStatement sentencia, int indice,
+            String valor) throws SQLException {
+        if (valor == null) {
+            sentencia.setNull(indice, Types.VARCHAR);
+        } else {
+            sentencia.setString(indice, valor);
+        }
     }
 }

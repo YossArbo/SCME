@@ -1,27 +1,28 @@
 /*
  * Autor: Miguel Ángel Aguilar Carrillo
  * Fecha de creación: 01/12/2026
- * Fecha de modificación: 01/12/2026
+ * Fecha de modificación: 07/12/2026
  * Descripción: Consulta y guarda en la base de datos la información de los estudiantes.
  */
 
 package mx.uv.fei.scme.modelo.dao;
 
+import java.sql.CallableStatement;
 import java.sql.Connection;
 import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.sql.Types;
 import java.util.ArrayList;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import java.util.List;
+import java.util.logging.Logger;
 import mx.uv.fei.scme.dominio.contrato.IEstudianteDAO;
 import mx.uv.fei.scme.dominio.pojo.Estudiante;
+import mx.uv.fei.scme.dominio.pojo.OperacionResultado;
 import mx.uv.fei.scme.excepciones.DAOException;
 import mx.uv.fei.scme.modelo.ConexionBD;
+import mx.uv.fei.scme.utilidad.Utilidades;
 
 public class EstudianteDAO implements IEstudianteDAO {
 
@@ -32,21 +33,6 @@ public class EstudianteDAO implements IEstudianteDAO {
             + "LEFT JOIN estudiante e ON e.id_usuario = u.id_usuario "
             + "WHERE (e.matricula = ? OR u.correo = ? OR u.telefono = ?) "
             + "AND u.id_usuario <> ?";
-    private static final String CONSULTA_PERIODO_RECIENTE =
-            "SELECT id_periodo FROM periodo ORDER BY fechaFin DESC LIMIT 1";
-    private static final String INSERCION_USUARIO =
-            "INSERT INTO usuario (nombre, apellidos, correo, telefono) VALUES (?, ?, ?, ?)";
-    private static final String INSERCION_ESTUDIANTE =
-            "INSERT INTO estudiante (id_usuario, matricula, id_tutor, id_horario) "
-            + "VALUES (?, ?, ?, ?)";
-    private static final String INSERCION_PRACTICA =
-            "INSERT INTO practica (id_estudiante, id_area, id_periodo) VALUES (?, ?, ?)";
-    private static final String ACTUALIZACION_USUARIO =
-            "UPDATE usuario SET nombre = ?, apellidos = ?, correo = ?, telefono = ? "
-            + "WHERE id_usuario = ?";
-    private static final String ACTUALIZACION_ESTUDIANTE =
-            "UPDATE estudiante SET matricula = ?, fecha_inactivacion = ?, "
-            + "id_tutor = ?, id_horario = ? WHERE id_usuario = ?";
     private static final String CONSULTA_ACTIVOS =
             "SELECT u.id_usuario, u.nombre, u.apellidos, e.matricula "
             + "FROM estudiante e "
@@ -66,23 +52,13 @@ public class EstudianteDAO implements IEstudianteDAO {
             + "WHERE e.fecha_inactivacion IS NULL AND (e.matricula LIKE ? "
             + "OR CONCAT(u.nombre, ' ', u.apellidos) LIKE ?) "
             + "ORDER BY u.apellidos, u.nombre";
-    
-    private static final String COLUMNA_ID_PERIODO = "id_periodo";
-    private static final String COLUMNA_ID_USUARIO = "id_usuario";
-    private static final String COLUMNA_NOMBRE = "nombre";
-    private static final String COLUMNA_APELLIDOS = "apellidos";
-    private static final String COLUMNA_MATRICULA = "matricula";
+    private static final String LLAMADA_REGISTRAR_ESTUDIANTE =
+            "{CALL sp_registrar_estudiante(?, ?, ?, ?, ?, ?, ?, ?, ?)}";
+    private static final String LLAMADA_ACTUALIZAR_ESTUDIANTE =
+            "{CALL sp_actualizar_estudiante(?, ?, ?, ?, ?, ?, ?, ?, ?)}";
 
-    private static final String MENSAJE_ERROR_CONSULTA =
-            "Error al consultar los estudiantes";
-    private static final String MENSAJE_ERROR_GUARDADO =
-            "Error al guardar el estudiante";
-    private static final String MENSAJE_ERROR_REVERSION =
-            "Error al revertir el registro del estudiante";
-    private static final String MENSAJE_SIN_IDENTIFICADOR =
-            "No se obtuvo el identificador del usuario";
-    private static final String MENSAJE_ERROR_CONEXION =
-            "Error de conexión con la base de datos";
+    private static final String ENTIDAD = "estudiante";
+    private static final String ENTIDAD_CONSULTA = "los estudiantes";
 
     @Override
     public boolean existeDatoRegistrado(Estudiante estudiante) throws DAOException {
@@ -99,66 +75,73 @@ public class EstudianteDAO implements IEstudianteDAO {
                 existe = resultado.next();
             }
         } catch (SQLException excepcion) {
-            LOGGER.log(Level.SEVERE, MENSAJE_ERROR_CONSULTA, excepcion);
-            throw new DAOException(MENSAJE_ERROR_CONEXION, excepcion);
+            throw ManejadorErrorDAO.crearErrorConsulta(
+                    excepcion, LOGGER, MensajesDAO.mensajeErrorConsulta(ENTIDAD_CONSULTA));
         }
 
         return existe;
     }
 
     @Override
-    public boolean registrarEstudiante(Estudiante estudiante) throws DAOException {
-        boolean registrado = false;
+    public OperacionResultado registrarEstudiante(Estudiante estudiante) throws DAOException {
+        OperacionResultado resultado;
 
-        try (Connection conexion = ConexionBD.obtenerConexion()) {
-            conexion.setAutoCommit(false);
-            try {
-                int idUsuario = insertarUsuario(conexion, estudiante);
-                estudiante.setIdUsuario(idUsuario);
-                insertarEstudiante(conexion, estudiante);
-                insertarPracticaInicial(conexion, estudiante);
-                conexion.commit();
-                registrado = true;
-            } catch (SQLException excepcion) {
-                revertirCambios(conexion);
-                throw excepcion;
-            }
+        try (Connection conexion = ConexionBD.obtenerConexion();
+                CallableStatement sentencia =
+                        conexion.prepareCall(LLAMADA_REGISTRAR_ESTUDIANTE)) {
+            sentencia.setString(1, estudiante.getNombre().trim());
+            sentencia.setString(2, estudiante.getApellidos().trim());
+            sentencia.setString(3, estudiante.getCorreo().trim());
+            sentencia.setString(4, estudiante.getTelefono().trim());
+            sentencia.setString(5, estudiante.getMatricula().trim());
+            Utilidades.asignarEnteroOpcional(sentencia, 6, estudiante.getIdTutor());
+            Utilidades.asignarEnteroOpcional(sentencia, 7, estudiante.getIdHorario());
+            Utilidades.asignarEnteroOpcional(sentencia, 8, estudiante.getIdArea());
+            sentencia.registerOutParameter(9, Types.INTEGER);
+
+            sentencia.execute();
+            estudiante.setIdUsuario(sentencia.getInt(9));
+            resultado = new OperacionResultado(false, MensajesDAO.mensajeRegistrado(ENTIDAD));
         } catch (SQLException excepcion) {
-            LOGGER.log(Level.SEVERE, MENSAJE_ERROR_GUARDADO, excepcion);
-            throw new DAOException(MENSAJE_ERROR_CONEXION, excepcion);
+            resultado = ManejadorErrorDAO.manejarErrorEscritura(
+                    excepcion, LOGGER, MensajesDAO.mensajeErrorGuardado(ENTIDAD));
         }
 
-        return registrado;
+        return resultado;
     }
 
     @Override
-    public boolean actualizarEstudiante(Estudiante estudiante) throws DAOException {
-        boolean actualizado = false;
+    public OperacionResultado actualizarEstudiante(Estudiante estudiante) throws DAOException {
+        OperacionResultado resultado;
 
-        try (Connection conexion = ConexionBD.obtenerConexion()) {
-            conexion.setAutoCommit(false);
-            try {
-                boolean usuarioActualizado = actualizarUsuario(conexion, estudiante);
-                boolean estudianteActualizado = actualizarDatosEstudiante(conexion, estudiante);
-                actualizado = usuarioActualizado && estudianteActualizado;
-                if (actualizado) {
-                    conexion.commit();
-                } else {
-                    conexion.rollback();
-                }
-            } catch (SQLException excepcion) {
-                revertirCambios(conexion);
-                throw excepcion;
+        try (Connection conexion = ConexionBD.obtenerConexion();
+                CallableStatement sentencia =
+                        conexion.prepareCall(LLAMADA_ACTUALIZAR_ESTUDIANTE)) {
+            sentencia.setInt(1, estudiante.getIdUsuario());
+            sentencia.setString(2, estudiante.getNombre().trim());
+            sentencia.setString(3, estudiante.getApellidos().trim());
+            sentencia.setString(4, estudiante.getCorreo().trim());
+            sentencia.setString(5, estudiante.getTelefono().trim());
+            sentencia.setString(6, estudiante.getMatricula().trim());
+            if (estudiante.getFechaInactivacion() == null) {
+                sentencia.setNull(7, Types.DATE);
+            } else {
+                sentencia.setDate(7, Date.valueOf(estudiante.getFechaInactivacion()));
             }
+            Utilidades.asignarEnteroOpcional(sentencia, 8, estudiante.getIdTutor());
+            Utilidades.asignarEnteroOpcional(sentencia, 9, estudiante.getIdHorario());
+
+            sentencia.execute();
+            resultado = new OperacionResultado(false, MensajesDAO.mensajeActualizado(ENTIDAD));
         } catch (SQLException excepcion) {
-            LOGGER.log(Level.SEVERE, MENSAJE_ERROR_GUARDADO, excepcion);
-            throw new DAOException(MENSAJE_ERROR_CONEXION, excepcion);
+            resultado = ManejadorErrorDAO.manejarErrorEscritura(
+                    excepcion, LOGGER, MensajesDAO.mensajeErrorGuardado(ENTIDAD));
         }
 
-        return actualizado;
+        return resultado;
     }
-    
-     @Override
+
+    @Override
     public List<Estudiante> obtenerEstudiantesActivos() throws DAOException {
         return consultarEstudiantes(CONSULTA_ACTIVOS);
     }
@@ -171,7 +154,7 @@ public class EstudianteDAO implements IEstudianteDAO {
     @Override
     public List<Estudiante> buscarPorMatriculaONombre(String criterio) throws DAOException {
         List<Estudiante> estudiantes = new ArrayList<>();
-        String patron = "%" + escaparComodines(criterio.trim()) + "%";
+        String patron = "%" + Utilidades.escaparComodines(criterio.trim()) + "%";
 
         try (Connection conexion = ConexionBD.obtenerConexion();
                 PreparedStatement sentencia =
@@ -184,8 +167,8 @@ public class EstudianteDAO implements IEstudianteDAO {
                 }
             }
         } catch (SQLException excepcion) {
-            LOGGER.log(Level.SEVERE, MENSAJE_ERROR_CONSULTA, excepcion);
-            throw new DAOException(MENSAJE_ERROR_CONEXION, excepcion);
+            throw ManejadorErrorDAO.crearErrorConsulta(
+                    excepcion, LOGGER, MensajesDAO.mensajeErrorConsulta(ENTIDAD_CONSULTA));
         }
 
         return estudiantes;
@@ -201,132 +184,19 @@ public class EstudianteDAO implements IEstudianteDAO {
                 estudiantes.add(convertirEstudiante(resultado));
             }
         } catch (SQLException excepcion) {
-            LOGGER.log(Level.SEVERE, MENSAJE_ERROR_CONSULTA, excepcion);
-            throw new DAOException(MENSAJE_ERROR_CONEXION, excepcion);
+            throw ManejadorErrorDAO.crearErrorConsulta(
+                    excepcion, LOGGER, MensajesDAO.mensajeErrorConsulta(ENTIDAD_CONSULTA));
         }
 
         return estudiantes;
     }
 
-    // Evita que los símbolos escritos por el usuario funcionen como comodines.
-    private String escaparComodines(String texto) {
-        return texto.replace("\\", "\\\\")
-                .replace("%", "\\%")
-                .replace("_", "\\_");
-    }
-
     private Estudiante convertirEstudiante(ResultSet resultado) throws SQLException {
         Estudiante estudiante = new Estudiante();
-        estudiante.setIdUsuario(resultado.getInt(COLUMNA_ID_USUARIO));
-        estudiante.setNombre(resultado.getString(COLUMNA_NOMBRE));
-        estudiante.setApellidos(resultado.getString(COLUMNA_APELLIDOS));
-        estudiante.setMatricula(resultado.getString(COLUMNA_MATRICULA));
+        estudiante.setIdUsuario(resultado.getInt("id_usuario"));
+        estudiante.setNombre(resultado.getString("nombre"));
+        estudiante.setApellidos(resultado.getString("apellidos"));
+        estudiante.setMatricula(resultado.getString("matricula"));
         return estudiante;
-    }
-
-    private int insertarUsuario(Connection conexion, Estudiante estudiante)
-            throws SQLException {
-        try (PreparedStatement sentencia = conexion.prepareStatement(
-                INSERCION_USUARIO, Statement.RETURN_GENERATED_KEYS)) {
-            sentencia.setString(1, estudiante.getNombre().trim());
-            sentencia.setString(2, estudiante.getApellidos().trim());
-            sentencia.setString(3, estudiante.getCorreo().trim());
-            sentencia.setString(4, estudiante.getTelefono().trim());
-            sentencia.executeUpdate();
-            try (ResultSet llaves = sentencia.getGeneratedKeys()) {
-                if (llaves.next()) {
-                    return llaves.getInt(1);
-                }
-            }
-        }
-        throw new SQLException(MENSAJE_SIN_IDENTIFICADOR);
-    }
-
-    private void insertarEstudiante(Connection conexion, Estudiante estudiante)
-            throws SQLException {
-        try (PreparedStatement sentencia =
-                conexion.prepareStatement(INSERCION_ESTUDIANTE)) {
-            sentencia.setInt(1, estudiante.getIdUsuario());
-            sentencia.setString(2, estudiante.getMatricula().trim());
-            asignarEnteroOpcional(sentencia, 3, estudiante.getIdTutor());
-            asignarEnteroOpcional(sentencia, 4, estudiante.getIdHorario());
-            sentencia.executeUpdate();
-        }
-    }
-
-    private void insertarPracticaInicial(Connection conexion, Estudiante estudiante)
-            throws SQLException {
-        if (estudiante.getIdArea() == null || estudiante.getIdArea() <= 0) {
-            return;
-        }
-        Integer idPeriodo = obtenerPeriodoReciente(conexion);
-        if (idPeriodo == null) {
-            return;
-        }
-        try (PreparedStatement sentencia =
-                conexion.prepareStatement(INSERCION_PRACTICA)) {
-            sentencia.setInt(1, estudiante.getIdUsuario());
-            sentencia.setInt(2, estudiante.getIdArea());
-            sentencia.setInt(3, idPeriodo);
-            sentencia.executeUpdate();
-        }
-    }
-
-    private Integer obtenerPeriodoReciente(Connection conexion) throws SQLException {
-        try (PreparedStatement sentencia =
-                conexion.prepareStatement(CONSULTA_PERIODO_RECIENTE);
-                ResultSet resultado = sentencia.executeQuery()) {
-            if (resultado.next()) {
-                return resultado.getInt(COLUMNA_ID_PERIODO);
-            }
-        }
-        return null;
-    }
-
-    private boolean actualizarUsuario(Connection conexion, Estudiante estudiante)
-            throws SQLException {
-        try (PreparedStatement sentencia =
-                conexion.prepareStatement(ACTUALIZACION_USUARIO)) {
-            sentencia.setString(1, estudiante.getNombre().trim());
-            sentencia.setString(2, estudiante.getApellidos().trim());
-            sentencia.setString(3, estudiante.getCorreo().trim());
-            sentencia.setString(4, estudiante.getTelefono().trim());
-            sentencia.setInt(5, estudiante.getIdUsuario());
-            return sentencia.executeUpdate() > 0;
-        }
-    }
-
-    private boolean actualizarDatosEstudiante(Connection conexion, Estudiante estudiante)
-            throws SQLException {
-        try (PreparedStatement sentencia =
-                conexion.prepareStatement(ACTUALIZACION_ESTUDIANTE)) {
-            sentencia.setString(1, estudiante.getMatricula().trim());
-            if (estudiante.getFechaInactivacion() == null) {
-                sentencia.setNull(2, Types.DATE);
-            } else {
-                sentencia.setDate(2, Date.valueOf(estudiante.getFechaInactivacion()));
-            }
-            asignarEnteroOpcional(sentencia, 3, estudiante.getIdTutor());
-            asignarEnteroOpcional(sentencia, 4, estudiante.getIdHorario());
-            sentencia.setInt(5, estudiante.getIdUsuario());
-            return sentencia.executeUpdate() > 0;
-        }
-    }
-
-    private void asignarEnteroOpcional(PreparedStatement sentencia, int indice, Integer valor)
-            throws SQLException {
-        if (valor == null || valor <= 0) {
-            sentencia.setNull(indice, Types.INTEGER);
-        } else {
-            sentencia.setInt(indice, valor);
-        }
-    }
-
-    private void revertirCambios(Connection conexion) {
-        try {
-            conexion.rollback();
-        } catch (SQLException excepcion) {
-            LOGGER.log(Level.SEVERE, MENSAJE_ERROR_REVERSION, excepcion);
-        }
     }
 }

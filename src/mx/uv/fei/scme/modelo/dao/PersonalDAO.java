@@ -26,6 +26,7 @@ import mx.uv.fei.scme.dominio.pojo.Personal;
 import mx.uv.fei.scme.dominio.pojo.Rol;
 import mx.uv.fei.scme.excepciones.DAOException;
 import mx.uv.fei.scme.modelo.ConexionBD;
+import mx.uv.fei.scme.utilidad.Utilidades;
 
 public class PersonalDAO implements IPersonalDAO {
 
@@ -42,25 +43,10 @@ public class PersonalDAO implements IPersonalDAO {
             "{CALL sp_registrar_personal(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)}";
     private static final String LLAMADA_ACTUALIZAR_PERSONAL =
             "{CALL sp_actualizar_personal(?, ?, ?, ?, ?, ?, ?, ?, ?)}";
-    
-    private static final String COLUMNA_ID_USUARIO = "id_usuario";
-    private static final String COLUMNA_NOMBRE = "nombre";
-    private static final String COLUMNA_APELLIDOS = "apellidos";
-    private static final String COLUMNA_CORREO = "correo";
-    private static final String COLUMNA_TELEFONO = "telefono";
-    private static final String COLUMNA_NO_PERSONAL = "no_personal";
-    private static final String COLUMNA_ROL = "rol";
-    private static final String COLUMNA_ESPECIALIDAD = "especialidad";
-    
-     private static final String MENSAJE_REGISTRO_ERROR_CONSULTA =
-            "Error al consultar el personal";
-    private static final String MENSAJE_REGISTRO_ERROR_GUARDADO =
-            "Error al guardar el personal";
-    private static final String MENSAJE_PERSONAL_REGISTRADO =
-            "El personal fue registrado exitosamente";
-    private static final String MENSAJE_PERSONAL_ACTUALIZADO =
-            "Personal modificado con éxito";
-    
+
+    private static final String ENTIDAD = "personal";
+    private static final String ENTIDAD_CONSULTA = "el personal";
+
     @Override
     public boolean existeNombreUsuario(String nombreUsuario) throws DAOException {
         boolean existe = false;
@@ -74,12 +60,12 @@ public class PersonalDAO implements IPersonalDAO {
             }
         } catch (SQLException excepcion) {
             throw ManejadorErrorDAO.crearErrorConsulta(
-                    excepcion, LOGGER, MENSAJE_REGISTRO_ERROR_CONSULTA);
+                    excepcion, LOGGER, MensajesDAO.mensajeErrorConsulta(ENTIDAD_CONSULTA));
         }
 
         return existe;
     }
-    
+
     @Override
     public Optional<Personal> buscarPorId(int idUsuario) throws DAOException {
         Optional<Personal> personalEncontrado = Optional.empty();
@@ -95,7 +81,7 @@ public class PersonalDAO implements IPersonalDAO {
             }
         } catch (SQLException excepcion) {
             throw ManejadorErrorDAO.crearErrorConsulta(
-                    excepcion, LOGGER, MENSAJE_REGISTRO_ERROR_CONSULTA);
+                    excepcion, LOGGER, MensajesDAO.mensajeErrorConsulta(ENTIDAD_CONSULTA));
         }
 
         return personalEncontrado;
@@ -103,11 +89,10 @@ public class PersonalDAO implements IPersonalDAO {
 
     @Override
     public OperacionResultado registrarPersonal(Personal personal) throws DAOException {
-
         OperacionResultado resultado;
-        
+
         try (Connection conexion = ConexionBD.obtenerConexion();
-                CallableStatement sentencia = 
+                CallableStatement sentencia =
                         conexion.prepareCall(LLAMADA_REGISTRAR_PERSONAL)) {
             sentencia.setString(1, personal.getNombre());
             sentencia.setString(2, personal.getApellidos());
@@ -115,27 +100,26 @@ public class PersonalDAO implements IPersonalDAO {
             sentencia.setString(4, personal.getTelefono());
             sentencia.setString(5, personal.getNoPersonal());
             sentencia.setString(6, personal.getRol().name());
-            asignarTextoOpcional(sentencia, 7, personal.getEspecialidad());
-            asignarTextoOpcional(sentencia, 8, personal.getNombreUsuario());
-            asignarTextoOpcional(sentencia, 9, personal.getContrasenia());
+            Utilidades.asignarTextoOpcional(sentencia, 7, personal.getEspecialidad());
+            Utilidades.asignarTextoOpcional(sentencia, 8, personal.getNombreUsuario());
+            Utilidades.asignarTextoOpcional(sentencia, 9, personal.getContrasenia());
             sentencia.registerOutParameter(10, Types.INTEGER);
-            
+
             sentencia.execute();
             personal.setIdUsuario(sentencia.getInt(10));
-            resultado = new OperacionResultado(false, MENSAJE_PERSONAL_REGISTRADO);
+            resultado = new OperacionResultado(false, MensajesDAO.mensajeRegistrado(ENTIDAD));
         } catch (SQLException excepcion) {
             resultado = ManejadorErrorDAO.manejarErrorEscritura(
-                    excepcion, LOGGER, MENSAJE_REGISTRO_ERROR_GUARDADO);
+                    excepcion, LOGGER, MensajesDAO.mensajeErrorGuardado(ENTIDAD_CONSULTA));
         }
-        
+
         return resultado;
     }
-    
+
     @Override
     public OperacionResultado actualizarPersonal(Personal personal) throws DAOException {
-        
         OperacionResultado resultado;
-        
+
         try (Connection conexion = ConexionBD.obtenerConexion();
                 CallableStatement sentencia =
                         conexion.prepareCall(LLAMADA_ACTUALIZAR_PERSONAL)) {
@@ -146,7 +130,7 @@ public class PersonalDAO implements IPersonalDAO {
             sentencia.setString(5, personal.getTelefono());
             sentencia.setString(6, personal.getNoPersonal());
             sentencia.setString(7, personal.getRol().name());
-            asignarTextoOpcional(sentencia, 8, personal.getEspecialidad());
+            Utilidades.asignarTextoOpcional(sentencia, 8, personal.getEspecialidad());
             if (personal.getFechaEliminacion() == null) {
                 sentencia.setNull(9, Types.DATE);
             } else {
@@ -154,34 +138,25 @@ public class PersonalDAO implements IPersonalDAO {
             }
 
             sentencia.execute();
-            resultado = new OperacionResultado(false, MENSAJE_PERSONAL_ACTUALIZADO);
+            resultado = new OperacionResultado(false, MensajesDAO.mensajeActualizado(ENTIDAD));
         } catch (SQLException excepcion) {
             resultado = ManejadorErrorDAO.manejarErrorEscritura(
-                    excepcion, LOGGER, MENSAJE_REGISTRO_ERROR_GUARDADO);
+                    excepcion, LOGGER, MensajesDAO.mensajeErrorGuardado(ENTIDAD_CONSULTA));
         }
-        
+
         return resultado;
     }
 
-    private void asignarTextoOpcional(CallableStatement sentencia, int indice, String valor)
-            throws SQLException {
-        if (valor == null) {
-            sentencia.setNull(indice, Types.VARCHAR);
-        } else {
-            sentencia.setString(indice, valor);
-        }
-    }
-    
     private Personal convertirPersonal(ResultSet resultado) throws SQLException {
         Personal personal = new Personal();
-        personal.setIdUsuario(resultado.getInt(COLUMNA_ID_USUARIO));
-        personal.setNombre(resultado.getString(COLUMNA_NOMBRE));
-        personal.setApellidos(resultado.getString(COLUMNA_APELLIDOS));
-        personal.setCorreo(resultado.getString(COLUMNA_CORREO));
-        personal.setTelefono(resultado.getString(COLUMNA_TELEFONO));
-        personal.setNoPersonal(resultado.getString(COLUMNA_NO_PERSONAL));
-        personal.setRol(Rol.valueOf(resultado.getString(COLUMNA_ROL)));
-        personal.setEspecialidad(resultado.getString(COLUMNA_ESPECIALIDAD));
+        personal.setIdUsuario(resultado.getInt("id_usuario"));
+        personal.setNombre(resultado.getString("nombre"));
+        personal.setApellidos(resultado.getString("apellidos"));
+        personal.setCorreo(resultado.getString("correo"));
+        personal.setTelefono(resultado.getString("telefono"));
+        personal.setNoPersonal(resultado.getString("no_personal"));
+        personal.setRol(Rol.valueOf(resultado.getString("rol")));
+        personal.setEspecialidad(resultado.getString("especialidad"));
         return personal;
     }
 }

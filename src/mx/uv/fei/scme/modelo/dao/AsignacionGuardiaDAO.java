@@ -16,7 +16,6 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Types;
 import java.util.List;
 import java.util.logging.Logger;
 import mx.uv.fei.scme.dominio.contrato.IAsignacionGuardiaDAO;
@@ -36,18 +35,12 @@ public class AsignacionGuardiaDAO implements IAsignacionGuardiaDAO {
     private static final String LLAMADA_ASIGNAR_GUARDIA =
             "{CALL sp_asignar_guardia(?, ?)}";
 
-    private static final String COLUMNA_TOTAL = "total";
-
-    private static final String MENSAJE_REGISTRO_ERROR_CONSULTA =
-            "Error al consultar las guardias asignadas";
-    private static final String MENSAJE_REGISTRO_ERROR_GUARDADO =
-            "Error al asignar la guardia";
-     private static final String MENSAJE_GUARDIA_ASIGNADA =
-            "La guardia ha sido asignada exitosamente";
+    private static final String ENTIDAD = "asignación de guardia";
+    private static final String ENTIDAD_CONSULTA = "las guardias asignadas";
+    private static final String ENTIDAD_GUARDIA = "la guardia";
 
     @Override
     public int contarGuardiasAsignadas(int idEstudiante) throws DAOException {
-        
         int total = 0;
 
         try (Connection conexion = ConexionBD.obtenerConexion();
@@ -56,12 +49,12 @@ public class AsignacionGuardiaDAO implements IAsignacionGuardiaDAO {
             sentencia.setInt(1, idEstudiante);
             try (ResultSet resultado = sentencia.executeQuery()) {
                 if (resultado.next()) {
-                    total = resultado.getInt(COLUMNA_TOTAL);
+                    total = resultado.getInt("total");
                 }
             }
         } catch (SQLException excepcion) {
             throw ManejadorErrorDAO.crearErrorConsulta(
-                    excepcion, LOGGER, MENSAJE_REGISTRO_ERROR_CONSULTA);
+                    excepcion, LOGGER, MensajesDAO.mensajeErrorConsulta(ENTIDAD_CONSULTA));
         }
 
         return total;
@@ -70,24 +63,20 @@ public class AsignacionGuardiaDAO implements IAsignacionGuardiaDAO {
     @Override
     public OperacionResultado asignarGuardia(List<Integer> idsEstudiantes, int idGuardia)
             throws DAOException {
-        
-        OperacionResultado  resultado;
-        
+        OperacionResultado resultado;
+
         try (Connection conexion = ConexionBD.obtenerConexion();
                 CallableStatement sentencia = conexion.prepareCall(LLAMADA_ASIGNAR_GUARDIA)) {
-            if (idsEstudiantes == null || idsEstudiantes.isEmpty()) {
-                sentencia.setNull(1, Types.VARCHAR);
-            } else {
-                sentencia.setString(1, idsEstudiantes.toString());
-            }
+            sentencia.setString(1, idsEstudiantes.toString());
             sentencia.setInt(2, idGuardia);
-            
+
             sentencia.execute();
-            resultado = new OperacionResultado(false, MENSAJE_GUARDIA_ASIGNADA);
+            resultado = new OperacionResultado(false, MensajesDAO.mensajeRegistrado(ENTIDAD));
         } catch (SQLException excepcion) {
             resultado = ManejadorErrorDAO.manejarErrorEscritura(
-                    excepcion, LOGGER, MENSAJE_REGISTRO_ERROR_GUARDADO);
+                    excepcion, LOGGER, MensajesDAO.mensajeErrorGuardado(ENTIDAD_GUARDIA));
         }
+
         return resultado;
     }
 

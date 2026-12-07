@@ -13,7 +13,6 @@ package mx.uv.fei.scme.modelo.dao;
 
 import java.sql.CallableStatement;
 import java.sql.Connection;
-import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -42,7 +41,7 @@ public class PersonalDAO implements IPersonalDAO {
     private static final String LLAMADA_REGISTRAR_PERSONAL =
             "{CALL sp_registrar_personal(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)}";
     private static final String LLAMADA_ACTUALIZAR_PERSONAL =
-            "{CALL sp_actualizar_personal(?, ?, ?, ?, ?, ?, ?, ?, ?)}";
+            "{CALL sp_actualizar_personal(?, ?, ?, ?, ?, ?, ?, ?)}";
 
     private static final String ENTIDAD = "personal";
     private static final String ENTIDAD_CONSULTA = "el personal";
@@ -131,11 +130,6 @@ public class PersonalDAO implements IPersonalDAO {
             sentencia.setString(6, personal.getNoPersonal());
             sentencia.setString(7, personal.getRol().name());
             Utilidades.asignarTextoOpcional(sentencia, 8, personal.getEspecialidad());
-            if (personal.getFechaEliminacion() == null) {
-                sentencia.setNull(9, Types.DATE);
-            } else {
-                sentencia.setDate(9, Date.valueOf(personal.getFechaEliminacion()));
-            }
 
             sentencia.execute();
             resultado = new OperacionResultado(false, MensajesDAO.mensajeActualizado(ENTIDAD));

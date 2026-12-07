@@ -1,90 +1,193 @@
-CREATE DATABASE  IF NOT EXISTS `scme_db` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci */ /*!80016 DEFAULT ENCRYPTION='N' */;
-USE `scme_db`;
--- MySQL dump 10.13  Distrib 8.0.46, for Win64 (x86_64)
---
--- Host: 127.0.0.1    Database: scme_db
--- ------------------------------------------------------
--- Server version	8.0.46
+SET NAMES utf8mb4;
 
-/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
-/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
-/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
-/*!50503 SET NAMES utf8 */;
-/*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
-/*!40103 SET TIME_ZONE='+00:00' */;
-/*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
-/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
-/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
-/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+DROP DATABASE IF EXISTS scme_db;
 
---
--- Table structure for table `area`
---
+CREATE DATABASE scme_db
+    CHARACTER SET utf8mb4
+    COLLATE utf8mb4_0900_ai_ci;
 
-DROP TABLE IF EXISTS `area`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `area` (
-  `id_area` int NOT NULL AUTO_INCREMENT,
-  `codigo` varchar(10) NOT NULL,
-  `nombre` varchar(60) NOT NULL,
-  `cupo` int NOT NULL,
-  PRIMARY KEY (`id_area`),
-  UNIQUE KEY `uq_area_codigo` (`codigo`),
-  UNIQUE KEY `uq_area_nombre` (`nombre`),
-  CONSTRAINT `chk_area_cupo` CHECK ((`cupo` > 0))
+USE scme_db;
+
+CREATE TABLE usuario (
+    id_usuario INT NOT NULL AUTO_INCREMENT,
+    nombre VARCHAR(60) NOT NULL,
+    apellidos VARCHAR(80) NOT NULL,
+    correo VARCHAR(100) NOT NULL,
+    telefono VARCHAR(15) NOT NULL,
+    PRIMARY KEY (id_usuario),
+    UNIQUE KEY uq_usuario_correo (correo),
+    UNIQUE KEY uq_usuario_telefono (telefono)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
 
---
--- Dumping data for table `area`
---
-
-LOCK TABLES `area` WRITE;
-/*!40000 ALTER TABLE `area` DISABLE KEYS */;
-/*!40000 ALTER TABLE `area` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `asistencia`
---
-
-DROP TABLE IF EXISTS `asistencia`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `asistencia` (
-  `id_asistencia` int NOT NULL AUTO_INCREMENT,
-  `id_estudiante` int NOT NULL,
-  `dia_cubierto` date NOT NULL,
-  `hora_entrada` time NOT NULL,
-  `hora_salida` time DEFAULT NULL,
-  `extemporanea` tinyint NOT NULL DEFAULT '0',
-  PRIMARY KEY (`id_asistencia`),
-  UNIQUE KEY `uq_asistencia_estudiante_dia` (`id_estudiante`,`dia_cubierto`),
-  CONSTRAINT `fk_asistencia_estudiante` FOREIGN KEY (`id_estudiante`) REFERENCES `estudiante` (`id_usuario`),
-  CONSTRAINT `chk_asistencia_extemporanea` CHECK ((`extemporanea` in (0,1))),
-  CONSTRAINT `chk_asistencia_horas` CHECK (((`hora_salida` is null) or (`hora_salida` > `hora_entrada`)))
+CREATE TABLE cuenta (
+    id_usuario INT NOT NULL,
+    nombre_usuario VARCHAR(45) NOT NULL,
+    contrasenia VARCHAR(255) NOT NULL,
+    PRIMARY KEY (id_usuario),
+    UNIQUE KEY uq_cuenta_nombre_usuario (nombre_usuario),
+    CONSTRAINT fk_cuenta_usuario FOREIGN KEY (id_usuario) REFERENCES usuario (id_usuario)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
 
---
--- Dumping data for table `asistencia`
---
+CREATE TABLE personal (
+    id_usuario INT NOT NULL,
+    no_personal VARCHAR(20) NOT NULL,
+    rol VARCHAR(15) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_as_cs NOT NULL,
+    especialidad VARCHAR(60) DEFAULT NULL,
+    fecha_eliminacion DATE DEFAULT NULL,
+    PRIMARY KEY (id_usuario),
+    UNIQUE KEY uq_personal_no_personal (no_personal),
+    CONSTRAINT fk_personal_usuario FOREIGN KEY (id_usuario) REFERENCES usuario (id_usuario),
+    CONSTRAINT chk_personal_especialidad CHECK (
+        (rol IN ('DOCENTE', 'TUTOR') AND especialidad IS NOT NULL)
+        OR (rol IN ('COORDINADORA', 'ADMINISTRATIVO') AND especialidad IS NULL)
+    ),
+    CONSTRAINT chk_personal_rol CHECK (
+        rol IN ('DOCENTE', 'TUTOR', 'COORDINADORA', 'ADMINISTRATIVO')
+    )
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
-LOCK TABLES `asistencia` WRITE;
-/*!40000 ALTER TABLE `asistencia` DISABLE KEYS */;
-/*!40000 ALTER TABLE `asistencia` ENABLE KEYS */;
-UNLOCK TABLES;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
+CREATE TABLE horario (
+    id_horario INT NOT NULL AUTO_INCREMENT,
+    PRIMARY KEY (id_horario)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE horario_dia (
+    id_horario INT NOT NULL,
+    dia_semana VARCHAR(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_as_cs NOT NULL,
+    hora_entrada TIME NOT NULL,
+    hora_salida TIME NOT NULL,
+    PRIMARY KEY (id_horario, dia_semana),
+    CONSTRAINT fk_horario_dia_horario FOREIGN KEY (id_horario) REFERENCES horario (id_horario),
+    CONSTRAINT chk_horario_dia_horas CHECK (hora_salida > hora_entrada),
+    CONSTRAINT chk_horario_dia_semana CHECK (
+        dia_semana IN ('LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 'SABADO', 'DOMINGO')
+    )
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE estudiante (
+    id_usuario INT NOT NULL,
+    matricula VARCHAR(12) NOT NULL,
+    fecha_inactivacion DATE DEFAULT NULL,
+    id_tutor INT DEFAULT NULL,
+    id_horario INT DEFAULT NULL,
+    PRIMARY KEY (id_usuario),
+    UNIQUE KEY uq_estudiante_matricula (matricula),
+    KEY fk_estudiante_tutor (id_tutor),
+    KEY fk_estudiante_horario (id_horario),
+    CONSTRAINT fk_estudiante_horario FOREIGN KEY (id_horario) REFERENCES horario (id_horario),
+    CONSTRAINT fk_estudiante_tutor FOREIGN KEY (id_tutor) REFERENCES personal (id_usuario),
+    CONSTRAINT fk_estudiante_usuario FOREIGN KEY (id_usuario) REFERENCES usuario (id_usuario)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE periodo (
+    id_periodo INT NOT NULL AUTO_INCREMENT,
+    nombre VARCHAR(45) NOT NULL,
+    fecha_inicio DATE NOT NULL,
+    fecha_fin DATE NOT NULL,
+    PRIMARY KEY (id_periodo),
+    UNIQUE KEY uq_periodo_nombre (nombre),
+    CONSTRAINT chk_periodo_fechas CHECK (fecha_fin > fecha_inicio)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE area (
+    id_area INT NOT NULL AUTO_INCREMENT,
+    codigo VARCHAR(10) NOT NULL,
+    nombre VARCHAR(60) NOT NULL,
+    cupo INT NOT NULL,
+    PRIMARY KEY (id_area),
+    UNIQUE KEY uq_area_codigo (codigo),
+    UNIQUE KEY uq_area_nombre (nombre),
+    CONSTRAINT chk_area_cupo CHECK (cupo > 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE practica (
+    id_estudiante INT NOT NULL,
+    id_area INT NOT NULL,
+    calificacion INT DEFAULT NULL,
+    id_periodo INT NOT NULL,
+    PRIMARY KEY (id_estudiante, id_area),
+    KEY fk_practica_area (id_area),
+    KEY fk_practica_periodo (id_periodo),
+    CONSTRAINT fk_practica_area FOREIGN KEY (id_area) REFERENCES area (id_area),
+    CONSTRAINT fk_practica_estudiante FOREIGN KEY (id_estudiante) REFERENCES estudiante (id_usuario),
+    CONSTRAINT fk_practica_periodo FOREIGN KEY (id_periodo) REFERENCES periodo (id_periodo),
+    CONSTRAINT chk_practica_calificacion CHECK (calificacion >= 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE curso (
+    id_curso INT NOT NULL AUTO_INCREMENT,
+    codigo VARCHAR(20) NOT NULL,
+    nombre VARCHAR(80) NOT NULL,
+    descripcion VARCHAR(255) NOT NULL,
+    cupo INT NOT NULL,
+    PRIMARY KEY (id_curso),
+    UNIQUE KEY uq_curso_codigo (codigo),
+    CONSTRAINT chk_curso_cupo CHECK (cupo > 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE inscripcion (
+    id_inscripcion INT NOT NULL AUTO_INCREMENT,
+    id_estudiante INT NOT NULL,
+    id_curso INT NOT NULL,
+    fecha_asignacion DATE NOT NULL,
+    periodo VARCHAR(20) NOT NULL,
+    PRIMARY KEY (id_inscripcion),
+    UNIQUE KEY uq_inscripcion_estudiante_curso (id_estudiante, id_curso),
+    KEY fk_inscripcion_curso (id_curso),
+    CONSTRAINT fk_inscripcion_curso FOREIGN KEY (id_curso) REFERENCES curso (id_curso),
+    CONSTRAINT fk_inscripcion_estudiante FOREIGN KEY (id_estudiante) REFERENCES estudiante (id_usuario)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE constancia (
+    id_inscripcion INT NOT NULL,
+    estado VARCHAR(15) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_as_cs NOT NULL DEFAULT 'NO_ACREDITADA',
+    folio VARCHAR(30) DEFAULT NULL,
+    periodo VARCHAR(20) NOT NULL,
+    PRIMARY KEY (id_inscripcion),
+    UNIQUE KEY uq_constancia_folio (folio),
+    CONSTRAINT fk_constancia_inscripcion FOREIGN KEY (id_inscripcion) REFERENCES inscripcion (id_inscripcion),
+    CONSTRAINT chk_constancia_estado CHECK (estado IN ('NO_ACREDITADA', 'ACREDITADA'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE asistencia (
+    id_asistencia INT NOT NULL AUTO_INCREMENT,
+    id_estudiante INT NOT NULL,
+    dia_cubierto DATE NOT NULL,
+    hora_entrada TIME NOT NULL,
+    hora_salida TIME DEFAULT NULL,
+    extemporanea TINYINT NOT NULL DEFAULT '0',
+    PRIMARY KEY (id_asistencia),
+    UNIQUE KEY uq_asistencia_estudiante_dia (id_estudiante, dia_cubierto),
+    CONSTRAINT fk_asistencia_estudiante FOREIGN KEY (id_estudiante) REFERENCES estudiante (id_usuario),
+    CONSTRAINT chk_asistencia_extemporanea CHECK (extemporanea IN (0, 1)),
+    CONSTRAINT chk_asistencia_horas CHECK (hora_salida IS NULL OR hora_salida > hora_entrada)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE guardia (
+    id_guardia INT NOT NULL AUTO_INCREMENT,
+    dia_cubierto DATE NOT NULL,
+    hora_entrada TIME NOT NULL,
+    hora_salida TIME NOT NULL,
+    fecha_eliminacion DATE DEFAULT NULL,
+    PRIMARY KEY (id_guardia),
+    CONSTRAINT chk_guardia_horas CHECK (hora_salida > hora_entrada)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE estudiante_guardia (
+    id_estudiante INT NOT NULL,
+    id_guardia INT NOT NULL,
+    PRIMARY KEY (id_estudiante, id_guardia),
+    KEY fk_estudiante_guardia_guardia (id_guardia),
+    CONSTRAINT fk_estudiante_guardia_estudiante FOREIGN KEY (id_estudiante) REFERENCES estudiante (id_usuario),
+    CONSTRAINT fk_estudiante_guardia_guardia FOREIGN KEY (id_guardia) REFERENCES guardia (id_guardia)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `tgr_validarAsistenciaEstudianteActivo` BEFORE INSERT ON `asistencia` FOR EACH ROW BEGIN
+
+CREATE TRIGGER tgr_validarAsistenciaEstudianteActivo
+BEFORE INSERT ON asistencia
+FOR EACH ROW
+BEGIN
     IF EXISTS (
         SELECT 1
         FROM estudiante
@@ -94,136 +197,12 @@ DELIMITER ;;
         SIGNAL SQLSTATE '45000'
             SET MESSAGE_TEXT = 'No se puede registrar asistencia a un estudiante inactivo';
     END IF;
-END */;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
+END ;;
 
---
--- Table structure for table `constancia`
---
-
-DROP TABLE IF EXISTS `constancia`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `constancia` (
-  `id_inscripcion` int NOT NULL,
-  `estado` varchar(15) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_as_cs NOT NULL DEFAULT 'NO_ACREDITADA',
-  `folio` varchar(30) DEFAULT NULL,
-  `periodo` varchar(20) NOT NULL,
-  PRIMARY KEY (`id_inscripcion`),
-  UNIQUE KEY `uq_constancia_folio` (`folio`),
-  CONSTRAINT `fk_constancia_inscripcion` FOREIGN KEY (`id_inscripcion`) REFERENCES `inscripcion` (`id_inscripcion`),
-  CONSTRAINT `chk_constancia_estado` CHECK ((`estado` in (_utf8mb4'NO_ACREDITADA',_utf8mb4'ACREDITADA')))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `constancia`
---
-
-LOCK TABLES `constancia` WRITE;
-/*!40000 ALTER TABLE `constancia` DISABLE KEYS */;
-/*!40000 ALTER TABLE `constancia` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `cuenta`
---
-
-DROP TABLE IF EXISTS `cuenta`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `cuenta` (
-  `id_usuario` int NOT NULL,
-  `nombre_usuario` varchar(45) NOT NULL,
-  `contrasenia` varchar(255) NOT NULL,
-  PRIMARY KEY (`id_usuario`),
-  UNIQUE KEY `uq_cuenta_nombre_usuario` (`nombre_usuario`),
-  CONSTRAINT `fk_cuenta_usuario` FOREIGN KEY (`id_usuario`) REFERENCES `usuario` (`id_usuario`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `cuenta`
---
-
-LOCK TABLES `cuenta` WRITE;
-/*!40000 ALTER TABLE `cuenta` DISABLE KEYS */;
-/*!40000 ALTER TABLE `cuenta` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `curso`
---
-
-DROP TABLE IF EXISTS `curso`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `curso` (
-  `id_curso` int NOT NULL AUTO_INCREMENT,
-  `codigo` varchar(20) NOT NULL,
-  `nombre` varchar(80) NOT NULL,
-  `descripcion` varchar(255) NOT NULL,
-  `cupo` int NOT NULL,
-  PRIMARY KEY (`id_curso`),
-  UNIQUE KEY `uq_curso_codigo` (`codigo`),
-  CONSTRAINT `chk_curso_cupo` CHECK ((`cupo` > 0))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `curso`
---
-
-LOCK TABLES `curso` WRITE;
-/*!40000 ALTER TABLE `curso` DISABLE KEYS */;
-/*!40000 ALTER TABLE `curso` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `estudiante`
---
-
-DROP TABLE IF EXISTS `estudiante`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `estudiante` (
-  `id_usuario` int NOT NULL,
-  `matricula` varchar(12) NOT NULL,
-  `fecha_inactivacion` date DEFAULT NULL,
-  `id_tutor` int DEFAULT NULL,
-  `id_horario` int DEFAULT NULL,
-  PRIMARY KEY (`id_usuario`),
-  UNIQUE KEY `uq_estudiante_matricula` (`matricula`),
-  KEY `fk_estudiante_tutor` (`id_tutor`),
-  KEY `fk_estudiante_horario` (`id_horario`),
-  CONSTRAINT `fk_estudiante_horario` FOREIGN KEY (`id_horario`) REFERENCES `horario` (`id_horario`),
-  CONSTRAINT `fk_estudiante_tutor` FOREIGN KEY (`id_tutor`) REFERENCES `personal` (`id_usuario`),
-  CONSTRAINT `fk_estudiante_usuario` FOREIGN KEY (`id_usuario`) REFERENCES `usuario` (`id_usuario`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `estudiante`
---
-
-LOCK TABLES `estudiante` WRITE;
-/*!40000 ALTER TABLE `estudiante` DISABLE KEYS */;
-/*!40000 ALTER TABLE `estudiante` ENABLE KEYS */;
-UNLOCK TABLES;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
-DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `tgr_validarEstudianteInsert` BEFORE INSERT ON `estudiante` FOR EACH ROW BEGIN
+CREATE TRIGGER tgr_validarEstudianteInsert
+BEFORE INSERT ON estudiante
+FOR EACH ROW
+BEGIN
     IF NEW.id_tutor IS NOT NULL AND NOT EXISTS (
         SELECT 1
         FROM personal
@@ -239,24 +218,13 @@ DELIMITER ;;
         SIGNAL SQLSTATE '45000'
             SET MESSAGE_TEXT = 'No se puede asignar un horario a un estudiante inactivo';
     END IF;
-END */;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
-DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `tgr_validarEstudianteUpdate` BEFORE UPDATE ON `estudiante` FOR EACH ROW BEGIN
-    -- Solo se valida el tutor cuando cambia, para no bloquear otras actualizaciones
-    -- de un estudiante cuyo tutor ya fue dado de baja.
+END ;;
+
+CREATE TRIGGER tgr_validarEstudianteUpdate
+BEFORE UPDATE ON estudiante
+FOR EACH ROW
+BEGIN
+    -- Solo valida el tutor cuando cambia, para permitir actualizar estudiantes cuyo tutor fue dado de baja.
     IF NEW.id_tutor IS NOT NULL
        AND NOT (NEW.id_tutor <=> OLD.id_tutor)
        AND NOT EXISTS (
@@ -270,56 +238,19 @@ DELIMITER ;;
             SET MESSAGE_TEXT = 'El tutor asignado debe ser personal activo con rol TUTOR';
     END IF;
 
-    -- Permite inactivar a un estudiante que ya conservaba su horario previo,
-    -- pero impide asignarle o cambiarle horario estando inactivo.
+    -- Permite inactivar conservando horario previo, pero impide asignar o cambiar horario estando inactivo.
     IF NEW.fecha_inactivacion IS NOT NULL
        AND NEW.id_horario IS NOT NULL
        AND (OLD.id_horario IS NULL OR NEW.id_horario <> OLD.id_horario) THEN
         SIGNAL SQLSTATE '45000'
             SET MESSAGE_TEXT = 'No se puede asignar ni cambiar el horario a un estudiante inactivo';
     END IF;
-END */;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
+END ;;
 
---
--- Table structure for table `estudiante_guardia`
---
-
-DROP TABLE IF EXISTS `estudiante_guardia`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `estudiante_guardia` (
-  `id_estudiante` int NOT NULL,
-  `id_guardia` int NOT NULL,
-  PRIMARY KEY (`id_estudiante`,`id_guardia`),
-  KEY `fk_estudiante_guardia_guardia` (`id_guardia`),
-  CONSTRAINT `fk_estudiante_guardia_estudiante` FOREIGN KEY (`id_estudiante`) REFERENCES `estudiante` (`id_usuario`),
-  CONSTRAINT `fk_estudiante_guardia_guardia` FOREIGN KEY (`id_guardia`) REFERENCES `guardia` (`id_guardia`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `estudiante_guardia`
---
-
-LOCK TABLES `estudiante_guardia` WRITE;
-/*!40000 ALTER TABLE `estudiante_guardia` DISABLE KEYS */;
-/*!40000 ALTER TABLE `estudiante_guardia` ENABLE KEYS */;
-UNLOCK TABLES;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
-DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `tgr_validarAsignacionGuardia` BEFORE INSERT ON `estudiante_guardia` FOR EACH ROW BEGIN
+CREATE TRIGGER tgr_validarAsignacionGuardia
+BEFORE INSERT ON estudiante_guardia
+FOR EACH ROW
+BEGIN
     IF EXISTS (
         SELECT 1
         FROM guardia
@@ -339,49 +270,12 @@ DELIMITER ;;
         SIGNAL SQLSTATE '45000'
             SET MESSAGE_TEXT = 'No se puede asignar una guardia a un estudiante inactivo';
     END IF;
-END */;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
+END ;;
 
---
--- Table structure for table `guardia`
---
-
-DROP TABLE IF EXISTS `guardia`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `guardia` (
-  `id_guardia` int NOT NULL AUTO_INCREMENT,
-  `dia_cubierto` date NOT NULL,
-  `hora_entrada` time NOT NULL,
-  `hora_salida` time NOT NULL,
-  `fecha_eliminacion` date DEFAULT NULL,
-  PRIMARY KEY (`id_guardia`),
-  CONSTRAINT `chk_guardia_horas` CHECK ((`hora_salida` > `hora_entrada`))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `guardia`
---
-
-LOCK TABLES `guardia` WRITE;
-/*!40000 ALTER TABLE `guardia` DISABLE KEYS */;
-/*!40000 ALTER TABLE `guardia` ENABLE KEYS */;
-UNLOCK TABLES;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
-DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `tgr_validarTraslapeGuardiaInsert` BEFORE INSERT ON `guardia` FOR EACH ROW BEGIN
+CREATE TRIGGER tgr_validarTraslapeGuardiaInsert
+BEFORE INSERT ON guardia
+FOR EACH ROW
+BEGIN
     IF NEW.fecha_eliminacion IS NULL AND EXISTS (
         SELECT 1
         FROM guardia
@@ -393,22 +287,12 @@ DELIMITER ;;
         SIGNAL SQLSTATE '45000'
             SET MESSAGE_TEXT = 'Ya existe una guardia registrada con ese horario';
     END IF;
-END */;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
-DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `tgr_validarTraslapeGuardiaUpdate` BEFORE UPDATE ON `guardia` FOR EACH ROW BEGIN
+END ;;
+
+CREATE TRIGGER tgr_validarTraslapeGuardiaUpdate
+BEFORE UPDATE ON guardia
+FOR EACH ROW
+BEGIN
     IF NEW.fecha_eliminacion IS NULL AND EXISTS (
         SELECT 1
         FROM guardia
@@ -421,279 +305,31 @@ DELIMITER ;;
         SIGNAL SQLSTATE '45000'
             SET MESSAGE_TEXT = 'Ya existe una guardia registrada con ese horario';
     END IF;
-END */;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
-DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `tgr_evitarEliminacionGuardia` BEFORE DELETE ON `guardia` FOR EACH ROW SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT = 'Las guardias deben darse de baja de forma lógica con fecha_eliminacion' */;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
+END ;;
 
---
--- Table structure for table `horario`
---
+CREATE TRIGGER tgr_evitarEliminacionGuardia
+BEFORE DELETE ON guardia
+FOR EACH ROW
+SIGNAL SQLSTATE '45000'
+    SET MESSAGE_TEXT = 'Las guardias deben darse de baja de forma lógica con fecha_eliminacion' ;;
 
-DROP TABLE IF EXISTS `horario`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `horario` (
-  `id_horario` int NOT NULL AUTO_INCREMENT,
-  PRIMARY KEY (`id_horario`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `horario`
---
-
-LOCK TABLES `horario` WRITE;
-/*!40000 ALTER TABLE `horario` DISABLE KEYS */;
-/*!40000 ALTER TABLE `horario` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `horario_dia`
---
-
-DROP TABLE IF EXISTS `horario_dia`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `horario_dia` (
-  `id_horario` int NOT NULL,
-  `dia_semana` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_as_cs NOT NULL,
-  `hora_entrada` time NOT NULL,
-  `hora_salida` time NOT NULL,
-  PRIMARY KEY (`id_horario`,`dia_semana`),
-  CONSTRAINT `fk_horario_dia_horario` FOREIGN KEY (`id_horario`) REFERENCES `horario` (`id_horario`),
-  CONSTRAINT `chk_horario_dia_horas` CHECK ((`hora_salida` > `hora_entrada`)),
-  CONSTRAINT `chk_horario_dia_semana` CHECK ((`dia_semana` in (_utf8mb4'LUNES',_utf8mb4'MARTES',_utf8mb4'MIERCOLES',_utf8mb4'JUEVES',_utf8mb4'VIERNES',_utf8mb4'SABADO',_utf8mb4'DOMINGO')))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `horario_dia`
---
-
-LOCK TABLES `horario_dia` WRITE;
-/*!40000 ALTER TABLE `horario_dia` DISABLE KEYS */;
-/*!40000 ALTER TABLE `horario_dia` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `inscripcion`
---
-
-DROP TABLE IF EXISTS `inscripcion`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `inscripcion` (
-  `id_inscripcion` int NOT NULL AUTO_INCREMENT,
-  `id_estudiante` int NOT NULL,
-  `id_curso` int NOT NULL,
-  `fecha_asignacion` date NOT NULL,
-  `periodo` varchar(20) NOT NULL,
-  PRIMARY KEY (`id_inscripcion`),
-  UNIQUE KEY `uq_inscripcion_estudiante_curso` (`id_estudiante`,`id_curso`),
-  KEY `fk_inscripcion_curso` (`id_curso`),
-  CONSTRAINT `fk_inscripcion_curso` FOREIGN KEY (`id_curso`) REFERENCES `curso` (`id_curso`),
-  CONSTRAINT `fk_inscripcion_estudiante` FOREIGN KEY (`id_estudiante`) REFERENCES `estudiante` (`id_usuario`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `inscripcion`
---
-
-LOCK TABLES `inscripcion` WRITE;
-/*!40000 ALTER TABLE `inscripcion` DISABLE KEYS */;
-/*!40000 ALTER TABLE `inscripcion` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `periodo`
---
-
-DROP TABLE IF EXISTS `periodo`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `periodo` (
-  `id_periodo` int NOT NULL AUTO_INCREMENT,
-  `nombre` varchar(45) NOT NULL,
-  `fecha_inicio` date NOT NULL,
-  `fecha_fin` date NOT NULL,
-  PRIMARY KEY (`id_periodo`),
-  UNIQUE KEY `uq_periodo_nombre` (`nombre`),
-  CONSTRAINT `chk_periodo_fechas` CHECK ((`fecha_fin` > `fecha_inicio`))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `periodo`
---
-
-LOCK TABLES `periodo` WRITE;
-/*!40000 ALTER TABLE `periodo` DISABLE KEYS */;
-/*!40000 ALTER TABLE `periodo` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `personal`
---
-
-DROP TABLE IF EXISTS `personal`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `personal` (
-  `id_usuario` int NOT NULL,
-  `no_personal` varchar(20) NOT NULL,
-  `rol` varchar(15) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_as_cs NOT NULL,
-  `especialidad` varchar(60) DEFAULT NULL,
-  `fecha_eliminacion` date DEFAULT NULL,
-  PRIMARY KEY (`id_usuario`),
-  UNIQUE KEY `uq_personal_no_personal` (`no_personal`),
-  CONSTRAINT `fk_personal_usuario` FOREIGN KEY (`id_usuario`) REFERENCES `usuario` (`id_usuario`),
-  CONSTRAINT `chk_personal_especialidad` CHECK ((((`rol` in (_utf8mb4'DOCENTE',_utf8mb4'TUTOR')) and (`especialidad` is not null)) or ((`rol` in (_utf8mb4'COORDINADORA',_utf8mb4'ADMINISTRATIVO')) and (`especialidad` is null)))),
-  CONSTRAINT `chk_personal_rol` CHECK ((`rol` in (_utf8mb4'DOCENTE',_utf8mb4'TUTOR',_utf8mb4'COORDINADORA',_utf8mb4'ADMINISTRATIVO')))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `personal`
---
-
-LOCK TABLES `personal` WRITE;
-/*!40000 ALTER TABLE `personal` DISABLE KEYS */;
-/*!40000 ALTER TABLE `personal` ENABLE KEYS */;
-UNLOCK TABLES;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
-DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `tgr_validarCambioRolPersonal` BEFORE UPDATE ON `personal` FOR EACH ROW BEGIN
+CREATE TRIGGER tgr_validarCambioRolPersonal
+BEFORE UPDATE ON personal
+FOR EACH ROW
+BEGIN
     IF OLD.rol <> NEW.rol AND NOT (OLD.rol = 'DOCENTE' AND NEW.rol = 'TUTOR') THEN
         SIGNAL SQLSTATE '45000'
             SET MESSAGE_TEXT = 'Solo se permite cambiar el rol de DOCENTE a TUTOR; otros cambios requieren baja lógica y nuevo registro';
     END IF;
-END */;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
-DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `tgr_evitarEliminacionPersonal` BEFORE DELETE ON `personal` FOR EACH ROW SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT = 'El personal debe darse de baja de forma lógica con fecha_eliminacion' */;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
+END ;;
 
---
--- Table structure for table `practica`
---
+CREATE TRIGGER tgr_evitarEliminacionPersonal
+BEFORE DELETE ON personal
+FOR EACH ROW
+SIGNAL SQLSTATE '45000'
+    SET MESSAGE_TEXT = 'El personal debe darse de baja de forma lógica con fecha_eliminacion' ;;
 
-DROP TABLE IF EXISTS `practica`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `practica` (
-  `id_estudiante` int NOT NULL,
-  `id_area` int NOT NULL,
-  `calificacion` int DEFAULT NULL,
-  `id_periodo` int NOT NULL,
-  PRIMARY KEY (`id_estudiante`,`id_area`),
-  KEY `fk_practica_area` (`id_area`),
-  KEY `fk_practica_periodo` (`id_periodo`),
-  CONSTRAINT `fk_practica_area` FOREIGN KEY (`id_area`) REFERENCES `area` (`id_area`),
-  CONSTRAINT `fk_practica_estudiante` FOREIGN KEY (`id_estudiante`) REFERENCES `estudiante` (`id_usuario`),
-  CONSTRAINT `fk_practica_periodo` FOREIGN KEY (`id_periodo`) REFERENCES `periodo` (`id_periodo`),
-  CONSTRAINT `chk_practica_calificacion` CHECK ((`calificacion` >= 0))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `practica`
---
-
-LOCK TABLES `practica` WRITE;
-/*!40000 ALTER TABLE `practica` DISABLE KEYS */;
-/*!40000 ALTER TABLE `practica` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `usuario`
---
-
-DROP TABLE IF EXISTS `usuario`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `usuario` (
-  `id_usuario` int NOT NULL AUTO_INCREMENT,
-  `nombre` varchar(60) NOT NULL,
-  `apellidos` varchar(80) NOT NULL,
-  `correo` varchar(100) NOT NULL,
-  `telefono` varchar(15) NOT NULL,
-  PRIMARY KEY (`id_usuario`),
-  UNIQUE KEY `uq_usuario_correo` (`correo`),
-  UNIQUE KEY `uq_usuario_telefono` (`telefono`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `usuario`
---
-
-LOCK TABLES `usuario` WRITE;
-/*!40000 ALTER TABLE `usuario` DISABLE KEYS */;
-/*!40000 ALTER TABLE `usuario` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Dumping events for database 'scme_db'
---
-
---
--- Dumping routines for database 'scme_db'
---
-/*!50003 DROP PROCEDURE IF EXISTS `sp_actualizar_estudiante` */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
-DELIMITER ;;
-CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_actualizar_estudiante`(
+CREATE PROCEDURE sp_actualizar_estudiante(
     IN p_id_usuario         INT,
     IN p_nombre             VARCHAR(60),
     IN p_apellidos          VARCHAR(80),
@@ -745,30 +381,16 @@ BEGIN
 
     COMMIT;
 END ;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 DROP PROCEDURE IF EXISTS `sp_actualizar_personal` */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
-DELIMITER ;;
-CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_actualizar_personal`(
-    IN p_id_usuario        INT,
-    IN p_nombre            VARCHAR(60),
-    IN p_apellidos         VARCHAR(80),
-    IN p_correo            VARCHAR(100),
-    IN p_telefono          VARCHAR(15),
-    IN p_no_personal       VARCHAR(20),
-    IN p_rol               VARCHAR(15),
-    IN p_especialidad      VARCHAR(60)
+
+CREATE PROCEDURE sp_actualizar_personal(
+    IN p_id_usuario   INT,
+    IN p_nombre       VARCHAR(60),
+    IN p_apellidos    VARCHAR(80),
+    IN p_correo       VARCHAR(100),
+    IN p_telefono     VARCHAR(15),
+    IN p_no_personal  VARCHAR(20),
+    IN p_rol          VARCHAR(15),
+    IN p_especialidad VARCHAR(60)
 )
 BEGIN
     DECLARE EXIT HANDLER FOR 1062
@@ -811,22 +433,55 @@ BEGIN
 
     COMMIT;
 END ;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 DROP PROCEDURE IF EXISTS `sp_asignar_guardia` */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
-DELIMITER ;;
-CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_asignar_guardia`(
+
+CREATE PROCEDURE sp_asignar_curso(
+    IN p_ids_estudiantes JSON,
+    IN p_id_curso        INT,
+    IN p_periodo         VARCHAR(20)
+)
+BEGIN
+    DECLARE EXIT HANDLER FOR 1062
+    BEGIN
+        ROLLBACK;
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'El curso seleccionado ya se encuentra asignado al estudiante';
+    END;
+
+    DECLARE EXIT HANDLER FOR 1452
+    BEGIN
+        ROLLBACK;
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Uno de los estudiantes seleccionados no existe';
+    END;
+
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        RESIGNAL;
+    END;
+
+    START TRANSACTION;
+
+    IF NOT EXISTS (
+        SELECT 1
+        FROM curso
+        WHERE id_curso = p_id_curso
+    ) THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'El curso seleccionado no existe';
+    END IF;
+
+    INSERT INTO inscripcion (id_estudiante, id_curso, fecha_asignacion, periodo)
+    SELECT jt.id_estudiante, p_id_curso, CURRENT_DATE, p_periodo
+    FROM JSON_TABLE(
+        p_ids_estudiantes,
+        '$[*]' COLUMNS (id_estudiante INT PATH '$')
+    ) AS jt;
+
+    COMMIT;
+END ;;
+
+CREATE PROCEDURE sp_asignar_guardia(
     IN p_ids_estudiantes JSON,
     IN p_id_guardia      INT
 )
@@ -851,11 +506,6 @@ BEGIN
         RESIGNAL;
     END;
 
-    IF p_ids_estudiantes IS NULL OR JSON_LENGTH(p_ids_estudiantes) = 0 THEN
-        SIGNAL SQLSTATE '45000'
-            SET MESSAGE_TEXT = 'Por favor, seleccione al menos un estudiante y una guardia para continuar';
-    END IF;
-
     START TRANSACTION;
 
     IF NOT EXISTS (
@@ -877,22 +527,8 @@ BEGIN
 
     COMMIT;
 END ;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 DROP PROCEDURE IF EXISTS `sp_eliminar_personal` */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
-DELIMITER ;;
-CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_eliminar_personal`(
+
+CREATE PROCEDURE sp_eliminar_personal(
     IN p_id_usuario INT
 )
 BEGIN
@@ -920,22 +556,8 @@ BEGIN
 
     COMMIT;
 END ;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 DROP PROCEDURE IF EXISTS `sp_registrar_estudiante` */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
-DELIMITER ;;
-CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_registrar_estudiante`(
+
+CREATE PROCEDURE sp_registrar_estudiante(
     IN  p_nombre     VARCHAR(60),
     IN  p_apellidos  VARCHAR(80),
     IN  p_correo     VARCHAR(100),
@@ -991,22 +613,8 @@ BEGIN
 
     COMMIT;
 END ;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 DROP PROCEDURE IF EXISTS `sp_registrar_horario` */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
-DELIMITER ;;
-CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_registrar_horario`(
+
+CREATE PROCEDURE sp_registrar_horario(
     IN  p_dias       JSON,
     OUT p_id_horario INT
 )
@@ -1023,26 +631,6 @@ BEGIN
         ROLLBACK;
         RESIGNAL;
     END;
-
-    IF p_dias IS NULL OR JSON_LENGTH(p_dias) = 0 THEN
-        SIGNAL SQLSTATE '45000'
-            SET MESSAGE_TEXT = 'Por favor, complete correctamente todos los campos obligatorios';
-    END IF;
-
-    IF EXISTS (
-        SELECT 1
-        FROM JSON_TABLE(
-            p_dias,
-            '$[*]' COLUMNS (
-                hora_entrada TIME PATH '$.horaEntrada',
-                hora_salida  TIME PATH '$.horaSalida'
-            )
-        ) AS jt
-        WHERE jt.hora_salida <= jt.hora_entrada
-    ) THEN
-        SIGNAL SQLSTATE '45000'
-            SET MESSAGE_TEXT = 'Por favor, complete correctamente todos los campos obligatorios';
-    END IF;
 
     START TRANSACTION;
 
@@ -1062,22 +650,8 @@ BEGIN
 
     COMMIT;
 END ;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 DROP PROCEDURE IF EXISTS `sp_registrar_personal` */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
-DELIMITER ;;
-CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_registrar_personal`(
+
+CREATE PROCEDURE sp_registrar_personal(
     IN  p_nombre         VARCHAR(60),
     IN  p_apellidos      VARCHAR(80),
     IN  p_correo         VARCHAR(100),
@@ -1103,11 +677,6 @@ BEGIN
         RESIGNAL;
     END;
 
-    IF p_rol = 'TUTOR' THEN
-        SIGNAL SQLSTATE '45000'
-            SET MESSAGE_TEXT = 'El personal debe registrarse inicialmente como DOCENTE antes de asignarle el rol TUTOR';
-    END IF;
-
     START TRANSACTION;
 
     INSERT INTO usuario (nombre, apellidos, correo, telefono)
@@ -1125,19 +694,5 @@ BEGIN
 
     COMMIT;
 END ;;
+
 DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
-
-/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
-/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
-/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
-/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
-/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
-/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
-/*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
-
--- Dump completed on 2026-12-06 22:22:52

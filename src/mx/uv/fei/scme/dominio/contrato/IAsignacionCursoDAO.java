@@ -1,13 +1,14 @@
 /*
  * Autor: Miguel Ángel Aguilar Carrillo
  * Fecha de creación: 30/12/2026
- * Fecha de modificación: 01/12/2026
+ * Fecha de modificación: 07/12/2026
  * Descripción: Operaciones de acceso a datos para asignar cursos a los estudiantes.
  */
 
 package mx.uv.fei.scme.dominio.contrato;
 
 import java.util.List;
+import mx.uv.fei.scme.dominio.pojo.OperacionResultado;
 import mx.uv.fei.scme.excepciones.DAOException;
 
 public interface IAsignacionCursoDAO {
@@ -28,9 +29,9 @@ public interface IAsignacionCursoDAO {
      * @param idsEstudiantes identificadores de los estudiantes seleccionados
      * @param idCurso identificador del curso
      * @param periodo periodo escolar de la inscripción
-     * @return verdadero si se guardaron todas las asignaciones
-     * @throws DAOException si no es posible guardar en la base de datos
+     * @return resultado de la operación (éxito o error de validación en la base de datos)
+     * @throws DAOException si ocurre un error de conexión con la base de datos
      */
-    boolean asignarCurso(List<Integer> idsEstudiantes, int idCurso, String periodo)
+    OperacionResultado asignarCurso(List<Integer> idsEstudiantes, int idCurso, String periodo)
             throws DAOException;
 }

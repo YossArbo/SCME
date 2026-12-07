@@ -5,29 +5,20 @@
 /*
  * Autor: Heli Yosseline Arroyo Bonilla
  * Fecha de creación: 30/11/2026
- * Fecha de modificación: 30/11/2026
+ * Fecha de modificación: 6/12/2026
  * Descripción: Operaciones de acceso a datos para asignar guardias a los estudiantes.
  */
 
 package mx.uv.fei.scme.dominio.contrato;
 
 import java.util.List;
+import mx.uv.fei.scme.dominio.pojo.OperacionResultado;
 import mx.uv.fei.scme.excepciones.DAOException;
 
 public interface IAsignacionGuardiaDAO {
 
     /**
-     * Comprueba si el estudiante ya tiene asignada la guardia.
-     *
-     * @param idEstudiante identificador del estudiante
-     * @param idGuardia identificador de la guardia
-     * @return verdadero si la asignación ya existe
-     * @throws DAOException si no es posible consultar la base de datos
-     */
-    boolean existeAsignacion(int idEstudiante, int idGuardia) throws DAOException;
-
-    /**
-     * Cuenta las guardias no eliminadas que tiene asignadas un estudiante.
+     * Cuenta las guardias activas que tiene asignadas un estudiante.
      *
      * @param idEstudiante identificador del estudiante
      * @return el número de guardias asignadas
@@ -40,8 +31,9 @@ public interface IAsignacionGuardiaDAO {
      *
      * @param idsEstudiantes identificadores de los estudiantes seleccionados
      * @param idGuardia identificador de la guardia
-     * @return verdadero si se guardaron todas las asignaciones
+     * @return resultado de la operación (éxito o error de validación de la BD)
      * @throws DAOException si no es posible guardar en la base de datos
      */
-    boolean asignarGuardia(List<Integer> idsEstudiantes, int idGuardia) throws DAOException;
+    OperacionResultado asignarGuardia(List<Integer> idsEstudiantes, int idGuardia) 
+            throws DAOException;
 }

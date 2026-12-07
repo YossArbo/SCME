@@ -6,8 +6,8 @@
 /*
  * Autor: Heli Yosseline Arroyo Bonilla
  * Fecha de creación: 01/12/2026
- * Fecha de modificación: 01/12/2026
- * Descripción: Horario de lunes a viernes que cubre un estudiante.
+ * Fecha de modificación: 06/12/2026
+ * Descripción: Representa un día y su rango de horas dentro de un horario reutilizable.
  */
 
 package mx.uv.fei.scme.dominio.pojo;
@@ -17,15 +17,14 @@ import java.time.LocalTime;
 public class Horario {
 
     private int idHorario;
-    private Turno turno;
+    private String diaSemana;
     private LocalTime horaEntrada;
     private LocalTime horaSalida;
 
     public Horario() {}
 
-    public Horario(int idHorario, Turno turno, LocalTime horaEntrada, LocalTime horaSalida) {
-        this.idHorario = idHorario;
-        this.turno = turno;
+    public Horario(String diaSemana, LocalTime horaEntrada, LocalTime horaSalida) {
+        this.diaSemana = diaSemana;
         this.horaEntrada = horaEntrada;
         this.horaSalida = horaSalida;
     }
@@ -38,12 +37,12 @@ public class Horario {
         this.idHorario = idHorario;
     }
 
-    public Turno getTurno() {
-        return turno;
+    public String getDiaSemana() {
+        return diaSemana;
     }
 
-    public void setTurno(Turno turno) {
-        this.turno = turno;
+    public void setDiaSemana(String diaSemana) {
+        this.diaSemana = diaSemana;
     }
 
     public LocalTime getHoraEntrada() {

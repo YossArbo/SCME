@@ -5,8 +5,8 @@
 /*
  * Autor: Heli Yosseline Arroyo Bonilla
  * Fecha de creación: 30/11/2026
- * Fecha de modificación: 30/11/2026
- * Descripción: Operaciones de acceso a datos de las asistencias.
+ * Fecha de modificación: 06/12/2026
+ * Descripción: Operaciones de acceso a datos para consultar y registrar asistencias.
  */
 
 package mx.uv.fei.scme.dominio.contrato;
@@ -14,6 +14,7 @@ package mx.uv.fei.scme.dominio.contrato;
 import java.time.LocalDate;
 import java.util.Optional;
 import mx.uv.fei.scme.dominio.pojo.Asistencia;
+import mx.uv.fei.scme.dominio.pojo.OperacionResultado;
 import mx.uv.fei.scme.excepciones.DAOException;
 
 public interface IAsistenciaDAO {
@@ -22,9 +23,9 @@ public interface IAsistenciaDAO {
      * Busca la asistencia de un estudiante en un día.
      *
      * @param idEstudiante identificador del estudiante
-     * @param diaCubierto día de la asistencia
-     * @return la asistencia encontrada o un valor vacío si no existe
-     * @throws DAOException si no es posible consultar la base de datos
+     * @param diaCubierto fecha de la asistencia a consultar
+     * @return la asistencia encontrada o un valor vacío si no existe un registro ese día
+     * @throws DAOException si no es posible consultar la base de datos (error de conexión)
      */
     Optional<Asistencia> buscarPorEstudianteYDia(int idEstudiante, LocalDate diaCubierto)
             throws DAOException;
@@ -32,18 +33,18 @@ public interface IAsistenciaDAO {
     /**
      * Guarda una asistencia nueva con su hora de entrada.
      *
-     * @param asistencia estudiante, día, hora de entrada y marca de extemporánea
-     * @return verdadero si la entrada se guardó
-     * @throws DAOException si no es posible guardar en la base de datos
+     * @param asistencia datos de la asistencia (entrada y si es extemporánea)
+     * @return resultado de la operación (éxito o error de validación de la BD)
+     * @throws DAOException si no es posible guardar en la base de datos (error de conexión)
      */
-    boolean registrarEntrada(Asistencia asistencia) throws DAOException;
+    OperacionResultado registrarEntrada(Asistencia asistencia) throws DAOException;
 
     /**
-     * Agrega la hora de salida a una asistencia que todavía no la tiene.
+     * Registra la hora de salida de una asistencia abierta (sin salida previa).
      *
      * @param asistencia identificador, hora de salida y marca de extemporánea
-     * @return verdadero si la salida se guardó
-     * @throws DAOException si no es posible guardar en la base de datos
+     * @return resultado de la operación (éxito o error si ya tenía salida registrada)
+     * @throws DAOException si no es posible guardar en la base de datos (error de conexión)
      */
-    boolean registrarSalida(Asistencia asistencia) throws DAOException;
+    OperacionResultado registrarSalida(Asistencia asistencia) throws DAOException;
 }

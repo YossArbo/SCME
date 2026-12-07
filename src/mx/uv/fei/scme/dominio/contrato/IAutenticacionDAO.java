@@ -3,9 +3,9 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 /*
- * Autor: heyoa
+ * Autor: Heli Yosseline Arroyo Bonilla
  * Fecha de creación: 30/11/2026
- * Fecha de modificación: 30/11/2026
+ * Fecha de modificación: 06/12/2026
  * Descripción: Operaciones de acceso a datos para el inicio de sesión.
  */
 
@@ -18,7 +18,7 @@ import mx.uv.fei.scme.excepciones.DAOException;
 public interface IAutenticacionDAO {
 
     /**
-     * Busca al personal activo que tiene las credenciales indicadas.
+     * Busca un integrante del personal activo cuyas credenciales coincidan con las proporcionadas.
      *
      * @param nombreUsuario nombre de usuario de la cuenta
      * @param contraseniaCifrada contraseña cifrada con SHA-256

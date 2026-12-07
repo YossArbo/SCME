@@ -3,9 +3,9 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 /*
- * Autor: heyoa
+ * Autor: Heli Yosseline Arroyo Bonilla
  * Fecha de creación: 01/12/2026
- * Fecha de modificación: 01/12/2026
+ * Fecha de modificación: 06/12/2026
  * Descripción: Consulta y guarda en la base de datos las asistencias de los estudiantes.
  */
 
@@ -19,10 +19,10 @@ import java.sql.SQLException;
 import java.sql.Time;
 import java.time.LocalDate;
 import java.util.Optional;
-import java.util.logging.Level;
 import java.util.logging.Logger;
 import mx.uv.fei.scme.dominio.contrato.IAsistenciaDAO;
 import mx.uv.fei.scme.dominio.pojo.Asistencia;
+import mx.uv.fei.scme.dominio.pojo.OperacionResultado;
 import mx.uv.fei.scme.excepciones.DAOException;
 import mx.uv.fei.scme.modelo.ConexionBD;
 
@@ -52,8 +52,14 @@ public class AsistenciaDAO implements IAsistenciaDAO {
             "Error al consultar la asistencia";
     private static final String MENSAJE_REGISTRO_ERROR_GUARDADO =
             "Error al guardar la asistencia";
-    private static final String MENSAJE_ERROR_CONEXION =
-            "Error de conexión con la base de datos";
+     private static final String MENSAJE_ENTRADA_REGISTRADA =
+            "Entrada registrada correctamente";
+    private static final String MENSAJE_SALIDA_REGISTRADA =
+            "Salida registrada correctamente";
+    private static final String MENSAJE_ENTRADA_NO_REGISTRADA =
+            "No fue posible registrar la entrada";
+    private static final String MENSAJE_SALIDA_NO_REGISTRADA =
+            "No se encontró una entrada abierta para registrar la salida";
 
     @Override
     public Optional<Asistencia> buscarPorEstudianteYDia(int idEstudiante,
@@ -71,17 +77,18 @@ public class AsistenciaDAO implements IAsistenciaDAO {
                 }
             }
         } catch (SQLException excepcion) {
-            LOGGER.log(Level.SEVERE, MENSAJE_REGISTRO_ERROR_CONSULTA, excepcion);
-            throw new DAOException(MENSAJE_ERROR_CONEXION, excepcion);
+            throw ManejadorErrorDAO.crearErrorConsulta(
+                    excepcion, LOGGER, MENSAJE_REGISTRO_ERROR_CONSULTA);
         }
 
         return asistenciaEncontrada;
     }
 
     @Override
-    public boolean registrarEntrada(Asistencia asistencia) throws DAOException {
-        boolean registrada = false;
+    public OperacionResultado registrarEntrada(Asistencia asistencia) throws DAOException {
 
+        OperacionResultado resultado;
+        
         try (Connection conexion = ConexionBD.obtenerConexion();
                 PreparedStatement sentencia =
                         conexion.prepareStatement(INSERCION_ENTRADA)) {
@@ -89,32 +96,40 @@ public class AsistenciaDAO implements IAsistenciaDAO {
             sentencia.setDate(2, Date.valueOf(asistencia.getDiaCubierto()));
             sentencia.setTime(3, Time.valueOf(asistencia.getHoraEntrada()));
             sentencia.setBoolean(4, asistencia.isExtemporanea());
-            registrada = sentencia.executeUpdate() > 0;
+            
+            if (sentencia.executeUpdate() > 0) {
+                resultado = new OperacionResultado(false, MENSAJE_ENTRADA_REGISTRADA);
+            } else {
+                resultado = new OperacionResultado(true, MENSAJE_ENTRADA_NO_REGISTRADA);
+            }
         } catch (SQLException excepcion) {
-            LOGGER.log(Level.SEVERE, MENSAJE_REGISTRO_ERROR_GUARDADO, excepcion);
-            throw new DAOException(MENSAJE_ERROR_CONEXION, excepcion);
+            resultado = ManejadorErrorDAO.manejarErrorEscritura(
+                    excepcion, LOGGER, MENSAJE_REGISTRO_ERROR_GUARDADO);
         }
-
-        return registrada;
+        return resultado;
     }
 
     @Override
-    public boolean registrarSalida(Asistencia asistencia) throws DAOException {
-        boolean registrada = false;
+    public OperacionResultado registrarSalida(Asistencia asistencia) throws DAOException {
 
+        OperacionResultado resultado;
+        
         try (Connection conexion = ConexionBD.obtenerConexion();
                 PreparedStatement sentencia =
                         conexion.prepareStatement(ACTUALIZACION_SALIDA)) {
             sentencia.setTime(1, Time.valueOf(asistencia.getHoraSalida()));
             sentencia.setBoolean(2, asistencia.isExtemporanea());
             sentencia.setInt(3, asistencia.getIdAsistencia());
-            registrada = sentencia.executeUpdate() > 0;
+            if (sentencia.executeUpdate() > 0) {
+                resultado = new OperacionResultado(false, MENSAJE_SALIDA_REGISTRADA);
+            } else {
+                resultado = new OperacionResultado(true, MENSAJE_SALIDA_NO_REGISTRADA);
+            }
         } catch (SQLException excepcion) {
-            LOGGER.log(Level.SEVERE, MENSAJE_REGISTRO_ERROR_GUARDADO, excepcion);
-            throw new DAOException(MENSAJE_ERROR_CONEXION, excepcion);
+            resultado = ManejadorErrorDAO.manejarErrorEscritura(
+                   excepcion, LOGGER, MENSAJE_REGISTRO_ERROR_GUARDADO);
         }
-
-        return registrada;
+        return resultado;
     }
 
     private Asistencia convertirAsistencia(ResultSet resultado) throws SQLException {

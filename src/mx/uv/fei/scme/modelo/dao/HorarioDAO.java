@@ -6,111 +6,82 @@
 /*
  * Autor: Heli Yosseline Arroyo Bonilla
  * Fecha de creación: 01/12/2026
- * Fecha de modificación: 01/12/2026
- * Descripción: Guarda en la base de datos los horarios de los estudiantes.
+ * Fecha de modificación: 06/12/2026
+ * Descripción: Guarda en la base de datos los horarios de los estudiantes junto con el detalle
+ * de sus días de la semana y rangos horas.
  */
 
 package mx.uv.fei.scme.modelo.dao;
 
+import java.sql.CallableStatement;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.sql.Time;
-import java.util.logging.Level;
+import java.sql.Types;
+import java.util.List;
 import java.util.logging.Logger;
 import mx.uv.fei.scme.dominio.contrato.IHorarioDAO;
 import mx.uv.fei.scme.dominio.pojo.Horario;
+import mx.uv.fei.scme.dominio.pojo.OperacionResultado;
 import mx.uv.fei.scme.excepciones.DAOException;
 import mx.uv.fei.scme.modelo.ConexionBD;
 
 public class HorarioDAO implements IHorarioDAO {
 
     private static final Logger LOGGER = Logger.getLogger(HorarioDAO.class.getName());
-
-    private static final String INSERCION_HORARIO =
-            "INSERT INTO horario (turno, hora_entrada, hora_salida) VALUES (?, ?, ?)";
-    private static final String ASIGNACION_HORARIO =
-            "UPDATE estudiante SET id_horario = ? WHERE id_usuario = ? "
-            + "AND id_horario IS NULL AND fecha_inactivacion IS NULL";
-
+    
+    private static final String LLAMADA_REGISTRAR_HORARIO =
+            "{CALL sp_registrar_horario(?, ?)}";    
+    
     private static final String MENSAJE_REGISTRO_ERROR_GUARDADO =
             "Error al registrar el horario";
-    private static final String MENSAJE_REGISTRO_ERROR_REVERSION =
-            "Error al revertir el registro del horario";
-    private static final String MENSAJE_SIN_IDENTIFICADOR =
-            "No se obtuvo el identificador del horario";
-    private static final String MENSAJE_ERROR_CONEXION =
-            "Error de conexión con la base de datos";
+    private static final String MENSAJE_HORARIO_REGISTRADO =
+            "El horario ha sido registrado exitosamente";
    
     @Override
-    public boolean registrarHorario(Horario horario, int idEstudiante) throws DAOException {
+    public OperacionResultado registrarHorario(List<Horario> diasHorario) throws DAOException {
         
-        boolean registrado = false;
-
-        try (Connection conexion = ConexionBD.obtenerConexion()) {
-            // El horario solo se guarda si se puede asignar al estudiante.
-            conexion.setAutoCommit(false);
-            try {
-                int idHorario = insertarHorario(conexion, horario);
-                if (asignarHorario(conexion, idHorario, idEstudiante)) {
-                    conexion.commit();
-                    horario.setIdHorario(idHorario);
-                    registrado = true;
-                } else {
-                    conexion.rollback();
-                }
-            } catch (SQLException excepcion) {
-                revertirCambios(conexion);
-                throw excepcion;
+        OperacionResultado resultado;
+        
+        try (Connection conexion = ConexionBD.obtenerConexion();
+                CallableStatement sentencia = conexion.prepareCall(LLAMADA_REGISTRAR_HORARIO)) {
+            if (diasHorario == null) {
+                sentencia.setNull(1, Types.VARCHAR);
+            } else {
+                sentencia.setString(1, construirJsonDias(diasHorario));
             }
-        } catch (SQLException excepcion) {
-            LOGGER.log(Level.SEVERE, MENSAJE_REGISTRO_ERROR_GUARDADO, excepcion);
-            throw new DAOException(MENSAJE_ERROR_CONEXION, excepcion);
-        }
+            sentencia.registerOutParameter(2, Types.INTEGER);
 
-        return registrado;
-    }
-
-    private int insertarHorario(Connection conexion, Horario horario) throws SQLException {
-        int idHorario;
-
-        try (PreparedStatement sentencia = conexion.prepareStatement(
-                INSERCION_HORARIO, Statement.RETURN_GENERATED_KEYS)) {
-            sentencia.setString(1, horario.getTurno().name());
-            sentencia.setTime(2, Time.valueOf(horario.getHoraEntrada()));
-            sentencia.setTime(3, Time.valueOf(horario.getHoraSalida()));
-            sentencia.executeUpdate();
-            try (ResultSet claves = sentencia.getGeneratedKeys()) {
-                if (!claves.next()) {
-                    throw new SQLException(MENSAJE_SIN_IDENTIFICADOR);
-                }
-                idHorario = claves.getInt(1);
+            sentencia.execute();
+            int idHorarioGenerado = sentencia.getInt(2);
+            for (Horario dia : diasHorario) {
+                dia.setIdHorario(idHorarioGenerado);
             }
-        }
-
-        return idHorario;
-    }
-
-    private boolean asignarHorario(Connection conexion, int idHorario, int idEstudiante)
-            throws SQLException {
-        boolean asignado;
-
-        try (PreparedStatement sentencia = conexion.prepareStatement(ASIGNACION_HORARIO)) {
-            sentencia.setInt(1, idHorario);
-            sentencia.setInt(2, idEstudiante);
-            asignado = sentencia.executeUpdate() > 0;
-        }
-
-        return asignado;
-    }
-
-    private void revertirCambios(Connection conexion) {
-        try {
-            conexion.rollback();
+            resultado = new OperacionResultado(false, MENSAJE_HORARIO_REGISTRADO);
         } catch (SQLException excepcion) {
-            LOGGER.log(Level.SEVERE, MENSAJE_REGISTRO_ERROR_REVERSION, excepcion);
+            resultado = ManejadorErrorDAO.manejarErrorEscritura(
+                    excepcion, LOGGER, MENSAJE_REGISTRO_ERROR_GUARDADO);
         }
+        
+        return resultado;
+    }
+    
+    private String construirJsonDias(List<Horario> diasHorario) {
+        StringBuilder json = new StringBuilder("[");
+        for (int indice = 0; indice < diasHorario.size(); indice++) {
+            Horario dia = diasHorario.get(indice);
+            if (indice > 0) {
+                json.append(",");
+            }
+            json.append("{\"dia\":\"")
+                    .append(dia.getDiaSemana())
+                    .append("\",\"horaEntrada\":\"")
+                    .append(Time.valueOf(dia.getHoraEntrada()))
+                    .append("\",\"horaSalida\":\"")
+                    .append(Time.valueOf(dia.getHoraSalida()))
+                    .append("\"}");
+        }
+        json.append("]");
+        return json.toString();
     }
 }

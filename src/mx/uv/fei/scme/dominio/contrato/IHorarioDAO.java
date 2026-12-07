@@ -6,24 +6,26 @@
 /*
  * Autor: Heli Yosseline Arroyo Bonilla
  * Fecha de creación: 01/12/2026
- * Fecha de modificación: 01/12/2026
- * Descripción: Operaciones sobre los horarios de los estudiantes.
+ * Fecha de modificación: 06/12/2026
+ * Descripción: Operaciones de acceso a datos para registrar horarios de estudiantes 
+ * con sus dias de la semana y rangos de horas.
  */
 
 package mx.uv.fei.scme.dominio.contrato;
 
+import java.util.List;
 import mx.uv.fei.scme.dominio.pojo.Horario;
+import mx.uv.fei.scme.dominio.pojo.OperacionResultado;
 import mx.uv.fei.scme.excepciones.DAOException;
 
 public interface IHorarioDAO {
 
     /**
-     * Registra un horario y lo asigna a un estudiante activo que no tiene horario.
+     * Registra un horario junto con sus dias de la semana y horas de entrada y salida
      *
-     * @param horario turno y horas que se desean registrar
-     * @param idEstudiante identificador del estudiante
-     * @return falso si el estudiante no existe, está inactivo o ya tiene horario
-     * @throws DAOException si no es posible guardar en la base de datos
+     * @param diasHorario  lista de días con su hora de entrada y hora de salida
+     * @return resultado de la operación (éxito o error de validación de la BD)
+     * @throws DAOException si no es posible guardar en la base de datos por error de conexión.
      */
-    boolean registrarHorario(Horario horario, int idEstudiante) throws DAOException;
+    OperacionResultado registrarHorario(List<Horario> diasHorario) throws DAOException;
 }

@@ -5,7 +5,7 @@
 /*
  * Autor: Heli Yosseline Arroyo Bonilla
  * Fecha de creación: 29/11/2026
- * Fecha de modificación: 01/12/2026
+ * Fecha de modificación: 05/12/2026
  * Descripción: Consulta en la base de datos las cuentas de acceso del personal.
  */
 
@@ -16,7 +16,6 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Optional;
-import java.util.logging.Level;
 import java.util.logging.Logger;
 import mx.uv.fei.scme.dominio.contrato.IAutenticacionDAO;
 import mx.uv.fei.scme.dominio.pojo.Personal;
@@ -45,12 +44,11 @@ public class AutenticacionDAO implements IAutenticacionDAO {
     private static final String COLUMNA_ROL = "rol";
 
     private static final String MENSAJE_REGISTRO_ERROR = "Error al consultar las credenciales";
-    private static final String MENSAJE_ERROR_CONEXION =
-            "Error de conexión con la base de datos";
 
     @Override
     public Optional<Personal> buscarPorCredenciales(String nombreUsuario,
             String contraseniaCifrada) throws DAOException {
+        
         Optional<Personal> personalEncontrado = Optional.empty();
 
         try (Connection conexion = ConexionBD.obtenerConexion();
@@ -64,10 +62,10 @@ public class AutenticacionDAO implements IAutenticacionDAO {
                 }
             }
         } catch (SQLException excepcion) {
-            LOGGER.log(Level.SEVERE, MENSAJE_REGISTRO_ERROR, excepcion);
-            throw new DAOException(MENSAJE_ERROR_CONEXION, excepcion);
+            throw ManejadorErrorDAO.crearErrorConsulta(
+                    excepcion, LOGGER, MENSAJE_REGISTRO_ERROR);
         }
-
+        
         return personalEncontrado;
     }
 

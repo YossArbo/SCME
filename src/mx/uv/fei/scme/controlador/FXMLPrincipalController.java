@@ -27,14 +27,14 @@ import mx.uv.fei.scme.utilidad.Utilidades;
 
 public class FXMLPrincipalController {
     
-    private static final String RUTA_VENTANA_REGISTRAR_PERSONAL =
+private static final String RUTA_REGISTRAR_PERSONAL =
             "/mx/uv/fei/scme/vista/FXMLRegistrarPersonal.fxml";
-    private static final String RUTA_VENTANA_SELECCIONAR_PERSONAL =
+    private static final String RUTA_SELECCIONAR_PERSONAL =
             "/mx/uv/fei/scme/vista/FXMLSeleccionarPersonal.fxml";
-    private static final String RUTA_VENTANA_ASISTENCIA_EXTEMPORANEA =
+    private static final String RUTA_ASISTENCIA_EXTEMPORANEA =
             "/mx/uv/fei/scme/vista/FXMLRegistrarAsistenciaExtemporanea.fxml";
-
-    private static final String FORMATO_USUARIO = "%s %s - %s";
+    private static final String RUTA_REGISTRAR_GUARDIA =
+            "/mx/uv/fei/scme/vista/FXMLRegistrarGuardia.fxml";
     private static final String RUTA_AUTENTICACION =
             "/mx/uv/fei/scme/vista/FXMLAutenticacion.fxml";
     private static final String RUTA_REGISTRAR_ESTUDIANTE =
@@ -50,7 +50,13 @@ public class FXMLPrincipalController {
     private static final String RUTA_ESTATUS_ASISTENCIA =
             "/mx/uv/fei/scme/vista/FXMLEstatusAsistencia.fxml";
 
+    private static final String FORMATO_USUARIO = "%s %s - %s";
     private static final String TITULO_AUTENTICACION = "Inicio de sesión";
+    private static final String TITULO_REGISTRAR_PERSONAL = "Registrar Personal";
+    private static final String TITULO_ACTUALIZAR_PERSONAL = "Actualizar Personal";
+    private static final String TITULO_ASISTENCIA_EXTEMPORANEA =
+            "Registrar Asistencia Extemporánea";
+    private static final String TITULO_REGISTRAR_GUARDIA = "Registrar Guardia";
     private static final String TITULO_REGISTRAR_ESTUDIANTE = "Registrar Estudiante";
     private static final String TITULO_REGISTRAR_AREA = "Registrar Área";
     private static final String TITULO_REGISTRAR_CURSO = "Registrar Curso";
@@ -71,6 +77,67 @@ public class FXMLPrincipalController {
         if (personal != null) {
             lbUsuario.setText(String.format(FORMATO_USUARIO, personal.getNombre(),
                     personal.getApellidos(), personal.getRol()));
+        }
+    }
+    
+    @FXML
+    private void clicBtnRegistrarPersonal(ActionEvent evento) {
+        try {
+            FXMLLoader cargador = new FXMLLoader(getClass().getResource(RUTA_REGISTRAR_PERSONAL));
+            Parent vista = cargador.load();
+            FXMLRegistrarPersonalController controlador = cargador.getController();
+            mostrarVentanaModal(vista, TITULO_REGISTRAR_PERSONAL);
+            notificarResultado(TITULO_REGISTRAR_PERSONAL, controlador.getMensajeNotificacion());
+        } catch (IOException excepcion) {
+            Utilidades.mostrarAlertaSimple(TITULO_ERROR, MENSAJE_ERROR_VENTANA,
+                    Alert.AlertType.ERROR);
+        }
+    }
+    
+    @FXML
+    private void clicBtnActualizarPersonal(ActionEvent evento) {
+        try {
+            FXMLLoader cargador =
+                    new FXMLLoader(getClass().getResource(RUTA_SELECCIONAR_PERSONAL));
+            Parent vista = cargador.load();
+            FXMLSeleccionarPersonalController controlador = cargador.getController();
+            controlador.inicializarInformacion(personalSesion);
+            mostrarVentanaModal(vista, TITULO_ACTUALIZAR_PERSONAL);
+        } catch (IOException excepcion) {
+            Utilidades.mostrarAlertaSimple(TITULO_ERROR, MENSAJE_ERROR_VENTANA,
+                    Alert.AlertType.ERROR);
+        }
+    }
+    
+    @FXML
+    private void clicBtnRegistrarAsistenciaExtemporanea(ActionEvent evento) {
+        try {
+            FXMLLoader cargador =
+                    new FXMLLoader(getClass().getResource(RUTA_ASISTENCIA_EXTEMPORANEA));
+            Parent vista = cargador.load();
+            FXMLRegistrarAsistenciaExtemporaneaController controlador = cargador.getController();
+            if (controlador.inicializarInformacion()) {
+                mostrarVentanaModal(vista, TITULO_ASISTENCIA_EXTEMPORANEA);
+                notificarResultado(TITULO_ASISTENCIA_EXTEMPORANEA,
+                        controlador.getMensajeNotificacion());
+            }
+        } catch (IOException excepcion) {
+            Utilidades.mostrarAlertaSimple(TITULO_ERROR, MENSAJE_ERROR_VENTANA,
+                    Alert.AlertType.ERROR);
+        }
+    }
+    
+    @FXML
+    private void clicBtnRegistrarGuardia(ActionEvent evento) {
+        try {
+            FXMLLoader cargador = new FXMLLoader(getClass().getResource(RUTA_REGISTRAR_GUARDIA));
+            Parent vista = cargador.load();
+            FXMLRegistrarGuardiaController controlador = cargador.getController();
+            mostrarVentanaModal(vista, TITULO_REGISTRAR_GUARDIA);
+            notificarResultado(TITULO_REGISTRAR_GUARDIA, controlador.getMensajeNotificacion());
+        } catch (IOException excepcion) {
+            Utilidades.mostrarAlertaSimple(TITULO_ERROR, MENSAJE_ERROR_VENTANA,
+                    Alert.AlertType.ERROR);
         }
     }
 
@@ -123,15 +190,25 @@ public class FXMLPrincipalController {
     private void abrirVentanaModal(String rutaFxml, String titulo) {
         try {
             Parent vista = FXMLLoader.load(getClass().getResource(rutaFxml));
-            Stage escenario = new Stage();
-            escenario.setScene(new Scene(vista));
-            escenario.setTitle(titulo);
-            escenario.initModality(Modality.APPLICATION_MODAL);
-            escenario.setResizable(false);
-            escenario.showAndWait();
+            mostrarVentanaModal(vista, titulo);
         } catch (IOException excepcion) {
             Utilidades.mostrarAlertaSimple(TITULO_ERROR, MENSAJE_ERROR_VENTANA,
                     Alert.AlertType.ERROR);
+        }
+    }
+    
+    private void mostrarVentanaModal(Parent vista, String titulo) {
+        Stage escenario = new Stage();
+        escenario.setScene(new Scene(vista));
+        escenario.setTitle(titulo);
+        escenario.initModality(Modality.APPLICATION_MODAL);
+        escenario.setResizable(false);
+        escenario.showAndWait();
+    }
+    
+    private void notificarResultado(String titulo, String mensaje) {
+        if (mensaje != null) {
+            Utilidades.mostrarAlertaSimple(titulo, mensaje, Alert.AlertType.INFORMATION);
         }
     }
 }

@@ -5,8 +5,9 @@
 /*
  * Autor: Heli Yosseline Arroyo Bonilla
  * Fecha de creación: 30/11/2026
- * Fecha de modificación: 06/12/2026
- * Descripción: Consulta, guarda y da de baja en la base de datos la información del personal actualizada.
+ * Fecha de modificación: 10/12/2026
+ * Descripción: Consulta, guarda y da de baja en la base de datos la información
+ * del personal actualizada.
  */
 
 package mx.uv.fei.scme.modelo.dao;

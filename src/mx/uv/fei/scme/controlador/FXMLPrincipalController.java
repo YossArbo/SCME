@@ -6,7 +6,7 @@
 /*
  * Autor: Heli Yosseline Arroyo Bonilla
  * Fecha de creación: 01/12/2026
- * Fecha de modificación: 07/12/2026
+ * Fecha de modificación: 10/12/2026
  * Descripción: Controlador de la ventana principal que se muestra al iniciar sesión.
  */
 
@@ -14,13 +14,7 @@ package mx.uv.fei.scme.controlador;
 
 import java.io.IOException;
 import javafx.event.ActionEvent;
-import java.io.IOException;
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
-import javafx.scene.control.Alert;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -29,7 +23,6 @@ import javafx.scene.control.Label;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import mx.uv.fei.scme.dominio.pojo.Personal;
-import mx.uv.fei.scme.utilidad.Utilidades;
 import mx.uv.fei.scme.utilidad.Utilidades;
 
 public class FXMLPrincipalController {

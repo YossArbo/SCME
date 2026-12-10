@@ -5,7 +5,7 @@
 /*
  * Autor: Heli Yosseline Arroyo Bonilla
  * Fecha de creación: 07/12/2026
- * Fecha de modificación: 07/12/2026
+ * Fecha de modificación: 10/12/2026
  * Descripción: Reglas de negocio para consultar y registrar asistencias diarias y extemporáneas.
  */
 
@@ -80,24 +80,27 @@ public class AsistenciaServiceDM {
 
     public OperacionResultado registrarEntrada(Estudiante estudiante, LocalTime horaEntrada,
             boolean extemporanea) throws DAOException {
+        
+        OperacionResultado resultado;
+
         if (estudiante == null || !Utilidades.esEnteroPositivo(estudiante.getIdUsuario())) {
-            return new OperacionResultado(true, MENSAJE_SELECCIONE_ESTUDIANTE);
-        }
+            resultado = new OperacionResultado(true, MENSAJE_SELECCIONE_ESTUDIANTE);
+        } else if (horaEntrada == null) {
+            resultado = new OperacionResultado(true, MENSAJE_CAMPOS_INVALIDOS);
+        } else if (consultarAsistenciaHoy(estudiante.getIdUsuario()).isPresent()) {
+            resultado = new OperacionResultado(true, MENSAJE_ENTRADA_EXISTENTE);
+        } else {
+            Asistencia asistencia = new Asistencia();
+            asistencia.setIdEstudiante(estudiante.getIdUsuario());
+            asistencia.setDiaCubierto(LocalDate.now());
+            asistencia.setHoraEntrada(horaEntrada);
+            asistencia.setExtemporanea(extemporanea);
 
-        if (consultarAsistenciaHoy(estudiante.getIdUsuario()).isPresent()) {
-            return new OperacionResultado(true, MENSAJE_ENTRADA_EXISTENTE);
-        }
-
-        Asistencia asistencia = new Asistencia();
-        asistencia.setIdEstudiante(estudiante.getIdUsuario());
-        asistencia.setDiaCubierto(LocalDate.now());
-        asistencia.setHoraEntrada(horaEntrada);
-        asistencia.setExtemporanea(extemporanea);
-
-        OperacionResultado resultado = asistenciaDAO.registrarEntrada(asistencia);
-        if (!resultado.isError()) {
-            resultado = new OperacionResultado(
-                    false, MENSAJE_ENTRADA_GUARDADA + horaEntrada.format(FORMATO_HORA));
+            resultado = asistenciaDAO.registrarEntrada(asistencia);
+            if (!resultado.isError()) {
+                resultado = new OperacionResultado(
+                        false, MENSAJE_ENTRADA_GUARDADA + horaEntrada.format(FORMATO_HORA));
+            }
         }
 
         return resultado;
@@ -105,23 +108,29 @@ public class AsistenciaServiceDM {
 
     public OperacionResultado registrarSalida(Asistencia asistencia, LocalTime horaSalida,
             boolean extemporanea) throws DAOException {
+        
+        OperacionResultado resultado;
+
         if (asistencia == null || asistencia.getHoraSalida() != null) {
-            return new OperacionResultado(true, MENSAJE_SIN_ENTRADA_ABIERTA);
-        }
-
-        asistencia.setHoraSalida(horaSalida);
-        asistencia.setExtemporanea(extemporanea);
-
-        OperacionResultado resultado = asistenciaDAO.registrarSalida(asistencia);
-        if (!resultado.isError()) {
-            resultado = new OperacionResultado(
-                    false, MENSAJE_SALIDA_GUARDADA + horaSalida.format(FORMATO_HORA));
+            resultado = new OperacionResultado(true, MENSAJE_SIN_ENTRADA_ABIERTA);
+        } else if (horaSalida == null || asistencia.getHoraEntrada() == null
+                || !horaSalida.isAfter(asistencia.getHoraEntrada())) {
+            resultado = new OperacionResultado(true, MENSAJE_CAMPOS_INVALIDOS);
+        } else {
+            Asistencia registroSalida =
+                    crearCopiaParaSalida(asistencia, horaSalida, extemporanea);
+            resultado = asistenciaDAO.registrarSalida(registroSalida);
+            if (!resultado.isError()) {
+                resultado = new OperacionResultado(
+                        false, MENSAJE_SALIDA_GUARDADA + horaSalida.format(FORMATO_HORA));
+            }
         }
 
         return resultado;
     }
 
     public List<Estudiante> buscarEstudiantes(String criterio) throws DAOException {
+        
         List<Estudiante> estudiantes;
 
         if (Utilidades.esTextoVacio(criterio)) {
@@ -155,6 +164,7 @@ public class AsistenciaServiceDM {
 
     public OperacionResultado registrarSalidaExtemporanea(int idEstudiante, LocalDate dia,
             LocalTime hora) throws DAOException {
+        
         OperacionResultado resultado;
 
         if (!sonDatosValidos(idEstudiante, dia, hora)) {
@@ -165,14 +175,14 @@ public class AsistenciaServiceDM {
             if (!existente.isPresent()) {
                 resultado = new OperacionResultado(true, MENSAJE_SALIDA_SIN_ENTRADA);
             } else {
-                resultado = registrarSalida(existente.get(), hora);
+                resultado = guardarSalidaExtemporanea(existente.get(), hora);
             }
         }
 
         return resultado;
     }
 
-    private OperacionResultado registrarSalida(Asistencia asistencia, LocalTime hora)
+    private OperacionResultado guardarSalidaExtemporanea(Asistencia asistencia, LocalTime hora)
             throws DAOException {
         OperacionResultado resultado;
 
@@ -187,6 +197,18 @@ public class AsistenciaServiceDM {
         }
 
         return resultado;
+    }
+    
+    private Asistencia crearCopiaParaSalida(Asistencia origen, LocalTime horaSalida,
+            boolean extemporanea) {
+        Asistencia copia = new Asistencia();
+        copia.setIdAsistencia(origen.getIdAsistencia());
+        copia.setIdEstudiante(origen.getIdEstudiante());
+        copia.setDiaCubierto(origen.getDiaCubierto());
+        copia.setHoraEntrada(origen.getHoraEntrada());
+        copia.setHoraSalida(horaSalida);
+        copia.setExtemporanea(extemporanea);
+        return copia;
     }
 
     private OperacionResultado confirmarRegistro(OperacionResultado resultado) {

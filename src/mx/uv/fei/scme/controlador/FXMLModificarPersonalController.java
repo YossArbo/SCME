@@ -6,17 +6,14 @@
 /*
  * Autor: Heli Yosseline Arroyo Bonilla
  * Fecha de creación: 06/12/2026
- * Fecha de modificación: 06/12/2026
+ * Fecha de modificación: 10/12/2026
  * Descripción: Controlador de la ventana para actualizar o eliminar personal (CU-06).
  */
 
 package mx.uv.fei.scme.controlador;
 
-import java.net.URL;
-import java.util.ResourceBundle;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.fxml.Initializable;
 import javafx.scene.control.Alert;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
@@ -27,14 +24,8 @@ import mx.uv.fei.scme.dominio.pojo.OperacionResultado;
 import mx.uv.fei.scme.dominio.pojo.Personal;
 import mx.uv.fei.scme.dominio.pojo.Rol;
 import mx.uv.fei.scme.excepciones.DAOException;
-import mx.uv.fei.scme.modelo.dao.PersonalDAO;
 import mx.uv.fei.scme.utilidad.Utilidades;
 
-/**
- * FXML Controller class
- *
- * @author heyoa
- */
 public class FXMLModificarPersonalController {
     
     private static final int LONGITUD_MAXIMA_NO_PERSONAL = 20;
@@ -101,6 +92,7 @@ public class FXMLModificarPersonalController {
     private Rol rolOriginal;
     private Rol rolSesion;
     private String mensajeNotificacion;
+    private final PersonalServiceDM personalDM = new PersonalServiceDM();
     
 public void inicializarInformacion(Personal personal, Rol rolSesion) {
         this.idUsuario = personal.getIdUsuario();
@@ -208,7 +200,6 @@ public void inicializarInformacion(Personal personal, Rol rolSesion) {
     }
     
     private void actualizarPersonal() {
-        PersonalServiceDM personalDM = new PersonalServiceDM(new PersonalDAO());
 
         try {
             OperacionResultado resultado = personalDM.actualizarPersonal(
@@ -228,7 +219,6 @@ public void inicializarInformacion(Personal personal, Rol rolSesion) {
     }
     
     private void eliminarPersonal() {
-        PersonalServiceDM personalDM = new PersonalServiceDM(new PersonalDAO());
 
         try {
             OperacionResultado resultado = personalDM.eliminarPersonal(idUsuario);

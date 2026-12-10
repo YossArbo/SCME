@@ -6,7 +6,7 @@
 /*
  * Autor: Heli Yosseline Arroyo Bonilla
  * Fecha de creación: 06/12/2026
- * Fecha de modificación: 07/12/2026
+ * Fecha de modificación: 10/12/2026
  * Descripción: Reglas de negocio para registrar, actualizar y eliminar personal.
  */
 
@@ -22,11 +22,19 @@ import mx.uv.fei.scme.dominio.pojo.OperacionResultado;
 import mx.uv.fei.scme.dominio.pojo.Personal;
 import mx.uv.fei.scme.dominio.pojo.Rol;
 import mx.uv.fei.scme.excepciones.DAOException;
+import mx.uv.fei.scme.modelo.dao.PersonalDAO;
 import mx.uv.fei.scme.utilidad.Cifrado;
 import mx.uv.fei.scme.utilidad.Utilidades;
 
 public class PersonalServiceDM {
 
+    private static final int LONGITUD_MAXIMA_NO_PERSONAL = 20;
+    private static final int LONGITUD_MAXIMA_NOMBRE = 60;
+    private static final int LONGITUD_MAXIMA_APELLIDOS = 80;
+    private static final int LONGITUD_MAXIMA_TELEFONO = 10;
+    private static final int LONGITUD_MAXIMA_CORREO = 100;
+    private static final int LONGITUD_MAXIMA_ESPECIALIDAD = 60;
+    
     private static final String MENSAJE_CAMPOS_INVALIDOS =
             "Por favor, complete correctamente todos los campos obligatorios";
     private static final String MENSAJE_PERSONAL_REGISTRADO =
@@ -34,7 +42,7 @@ public class PersonalServiceDM {
     private static final String MENSAJE_PERSONAL_ACTUALIZADO = "Personal modificado con éxito";
     private static final String MENSAJE_PERSONAL_ELIMINADO = "Personal eliminado exitosamente";
     private static final String MENSAJE_SOLO_COORDINADORA =
-            "Solo la coordinadora puede asignar el rol de TUTOR";
+            "Solo la coordinadora puede asignar el rol de TUTOR a un docente";
     private static final String MENSAJE_SIN_NOMBRE_USUARIO =
             "No fue posible generar un nombre de usuario disponible";
     private static final String MENSAJE_CONTRATO_NULO = "El contrato es obligatorio";
@@ -55,6 +63,11 @@ public class PersonalServiceDM {
     private final IPersonalDAO personalDAO;
     private final SecureRandom generadorAleatorio = new SecureRandom();
 
+    
+    public PersonalServiceDM() {
+        this (new PersonalDAO()); 
+    }
+    
     public PersonalServiceDM(IPersonalDAO personalDAO) {
         if (personalDAO == null) {
             throw new IllegalArgumentException(MENSAJE_CONTRATO_NULO);
@@ -67,6 +80,7 @@ public class PersonalServiceDM {
     }
 
     public Optional<Personal> consultarPersonal(int idUsuario) throws DAOException {
+        
         Optional<Personal> personal = Optional.empty();
 
         if (Utilidades.esEnteroPositivo(idUsuario)) {
@@ -77,6 +91,7 @@ public class PersonalServiceDM {
     }
 
     public OperacionResultado registrarPersonal(Personal personal) throws DAOException {
+        
         OperacionResultado resultado;
 
         if (!esRegistrable(personal)) {
@@ -151,24 +166,45 @@ public class PersonalServiceDM {
     }
 
     private boolean esRegistrable(Personal personal) {
-        return personal != null
-                && Utilidades.sonTextosValidos(personal.getNoPersonal(), personal.getNombre(),
-                        personal.getApellidos(), personal.getCorreo(), personal.getTelefono())
+        return sonDatosBasicosValidos(personal)
                 && (personal.getRol() == Rol.DOCENTE || personal.getRol() == Rol.ADMINISTRATIVO)
-                && (personal.getRol() != Rol.DOCENTE
-                        || !Utilidades.esTextoVacio(personal.getEspecialidad()));
+                && esEspecialidadValida(personal);
     }
 
     private boolean esActualizable(Personal personal) {
-        return personal != null
+        return sonDatosBasicosValidos(personal)
                 && Utilidades.esEnteroPositivo(personal.getIdUsuario())
-                && Utilidades.sonTextosValidos(personal.getNoPersonal(), personal.getNombre(),
-                        personal.getApellidos(), personal.getCorreo(), personal.getTelefono())
                 && personal.getRol() != null
-                && (!requiereEspecialidad(personal.getRol())
-                        || !Utilidades.esTextoVacio(personal.getEspecialidad()));
+                && esEspecialidadValida(personal);
     }
+    
+    private boolean sonDatosBasicosValidos(Personal personal) {
+        if (personal == null) {
+            return false;
+        }
+        boolean noPersonalValido = Utilidades.esNumeroPersonalValido(personal.getNoPersonal())
+                && personal.getNoPersonal().trim().length() <= LONGITUD_MAXIMA_NO_PERSONAL;
+        boolean nombreValido = Utilidades.esNombreValido(personal.getNombre())
+                && personal.getNombre().trim().length() <= LONGITUD_MAXIMA_NOMBRE;
+        boolean apellidosValidos = Utilidades.esNombreValido(personal.getApellidos())
+                && personal.getApellidos().trim().length() <= LONGITUD_MAXIMA_APELLIDOS;
+        boolean telefonoValido = Utilidades.esTelefonoValido(personal.getTelefono())
+                && personal.getTelefono().trim().length() <= LONGITUD_MAXIMA_TELEFONO;
+        boolean correoValido = Utilidades.esCorreoValido(personal.getCorreo())
+                && personal.getCorreo().trim().length() <= LONGITUD_MAXIMA_CORREO;
 
+        return noPersonalValido && nombreValido && apellidosValidos
+                && telefonoValido && correoValido;
+    }
+    
+    private boolean esEspecialidadValida(Personal personal) {
+        if (!requiereEspecialidad(personal.getRol())) {
+            return true;
+        }
+        return Utilidades.esNombreValido(personal.getEspecialidad())
+                && personal.getEspecialidad().trim().length() <= LONGITUD_MAXIMA_ESPECIALIDAD;
+    }
+    
     private boolean requiereEspecialidad(Rol rol) {
         return rol == Rol.DOCENTE || rol == Rol.TUTOR;
     }
@@ -176,7 +212,7 @@ public class PersonalServiceDM {
     private boolean esAsignacionTutorNoAutorizada(Personal personal, Rol rolOriginal,
             Rol rolSesion) {
         return personal.getRol() == Rol.TUTOR && rolOriginal != Rol.TUTOR
-                && rolSesion != Rol.COORDINADORA;
+                && (rolOriginal != Rol.DOCENTE || rolSesion != Rol.COORDINADORA);
     }
 
     // Usuario: inicial del nombre + primer apellido, en minúsculas y sin acentos.
@@ -212,7 +248,7 @@ public class PersonalServiceDM {
     }
 
     private String quitarAcentos(String texto) {
-        return Normalizer.normalize(texto, Normalizer.Form.NFD)
+    return Normalizer.normalize(texto, Normalizer.Form.NFD)
                 .replaceAll(PATRON_MARCAS_DIACRITICAS, "");
     }
 

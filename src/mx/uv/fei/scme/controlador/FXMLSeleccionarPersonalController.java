@@ -6,7 +6,7 @@
 /*
  * Autor: Heli Yosseline Arroyo Bonilla
  * Fecha de creación: 06/12/2026
- * Fecha de modificación: 07/12/2026
+ * Fecha de modificación: 10/12/2026
  * Descripción: Controlador de la ventana que permite elegir al personal que se desea
  * actualizar (CU-06).
  */
@@ -34,7 +34,6 @@ import javafx.stage.Stage;
 import mx.uv.fei.scme.dominio.PersonalServiceDM;
 import mx.uv.fei.scme.dominio.pojo.Personal;
 import mx.uv.fei.scme.excepciones.DAOException;
-import mx.uv.fei.scme.modelo.dao.PersonalDAO;
 import mx.uv.fei.scme.utilidad.Utilidades;
 
 public class FXMLSeleccionarPersonalController implements Initializable {
@@ -56,38 +55,39 @@ public class FXMLSeleccionarPersonalController implements Initializable {
     private TableView<Personal> tvPersonal;
 
     @FXML
-    private TableColumn<Personal, String> tcNoPersonal;
+    private TableColumn<Personal, String> colNoPersonal;
 
     @FXML
-    private TableColumn<Personal, String> tcNombre;
+    private TableColumn<Personal, String> colNombre;
 
     @FXML
-    private TableColumn<Personal, String> tcApellidos;
+    private TableColumn<Personal, String> colApellidos;
 
     @FXML
-    private TableColumn<Personal, String> tcCorreo;
+    private TableColumn<Personal, String> colCorreo;
 
     @FXML
-    private TableColumn<Personal, String> tcTelefono;
+    private TableColumn<Personal, String> colTelefono;
 
     @FXML
-    private TableColumn<Personal, String> tcRol;
+    private TableColumn<Personal, String> colRol;
 
     private Personal personalSesion;
+    private final PersonalServiceDM personalDM = new PersonalServiceDM();
 
     @Override
     public void initialize(URL ubicacion, ResourceBundle recursos) {
-        tcNoPersonal.setCellValueFactory(
+        colNoPersonal.setCellValueFactory(
                 datos -> new SimpleStringProperty(datos.getValue().getNoPersonal()));
-        tcNombre.setCellValueFactory(
+        colNombre.setCellValueFactory(
                 datos -> new SimpleStringProperty(datos.getValue().getNombre()));
-        tcApellidos.setCellValueFactory(
+        colApellidos.setCellValueFactory(
                 datos -> new SimpleStringProperty(datos.getValue().getApellidos()));
-        tcCorreo.setCellValueFactory(
+        colCorreo.setCellValueFactory(
                 datos -> new SimpleStringProperty(datos.getValue().getCorreo()));
-        tcTelefono.setCellValueFactory(
+        colTelefono.setCellValueFactory(
                 datos -> new SimpleStringProperty(datos.getValue().getTelefono()));
-        tcRol.setCellValueFactory(datos -> new SimpleStringProperty(
+        colRol.setCellValueFactory(datos -> new SimpleStringProperty(
                 Utilidades.formatearRol(datos.getValue().getRol())));
     }
 
@@ -114,7 +114,6 @@ public class FXMLSeleccionarPersonalController implements Initializable {
     }
 
     private void cargarPersonal() {
-        PersonalServiceDM personalDM = new PersonalServiceDM(new PersonalDAO());
 
         try {
             List<Personal> personalActivo = personalDM.consultarPersonalActivo();
@@ -126,7 +125,6 @@ public class FXMLSeleccionarPersonalController implements Initializable {
     }
 
     private void recuperarPersonal(int idUsuario) {
-        PersonalServiceDM personalDM = new PersonalServiceDM(new PersonalDAO());
 
         try {
             Optional<Personal> personal = personalDM.consultarPersonal(idUsuario);

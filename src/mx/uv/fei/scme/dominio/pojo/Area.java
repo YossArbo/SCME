@@ -1,7 +1,7 @@
 /*
  * Autor: Miguel Ángel Aguilar Carrillo
- * Fecha de creación: 29/12/2026
- * Fecha de modificación: 01/12/2026
+ * Fecha de creación: 30/11/2026
+ * Fecha de modificación: 10/12/2026
  * Descripción: Área clínica disponible para asignación de estudiantes y cursos.
  */
 

@@ -6,7 +6,7 @@
 /*
  * Autor: Heli Yosseline Arroyo Bonilla
  * Fecha de creación: 06/12/2026
- * Fecha de modificación: 06/12/2026
+ * Fecha de modificación: 10/12/2026
  * Descripción: Controlador de la ventana para registrar personal (CU-05).
  */
 
@@ -28,14 +28,8 @@ import mx.uv.fei.scme.dominio.pojo.OperacionResultado;
 import mx.uv.fei.scme.dominio.pojo.Personal;
 import mx.uv.fei.scme.dominio.pojo.Rol;
 import mx.uv.fei.scme.excepciones.DAOException;
-import mx.uv.fei.scme.modelo.dao.PersonalDAO;
 import mx.uv.fei.scme.utilidad.Utilidades;
 
-/**
- * FXML Controller class
- *
- * @author heyoa
- */
 public class FXMLRegistrarPersonalController implements Initializable {
     
     private static final int LONGITUD_MAXIMA_NO_PERSONAL = 20;
@@ -99,6 +93,8 @@ public class FXMLRegistrarPersonalController implements Initializable {
     private Label lbErrorEspecialidad;
     
     private String mensajeNotificacion;
+    
+    private final PersonalServiceDM personalDM = new PersonalServiceDM();
    
     /**
      * Initializes the controller class.
@@ -202,7 +198,6 @@ public class FXMLRegistrarPersonalController implements Initializable {
     }
 
     private void registrarPersonal() {
-        PersonalServiceDM personalDM = new PersonalServiceDM(new PersonalDAO());
 
         try {
             OperacionResultado resultado = personalDM.registrarPersonal(construirPersonal());

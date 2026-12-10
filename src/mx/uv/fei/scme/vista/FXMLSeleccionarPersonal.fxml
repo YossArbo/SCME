@@ -26,12 +26,12 @@
                textFill="#5f6b7a" />
         <TableView fx:id="tvPersonal" VBox.vgrow="ALWAYS">
             <columns>
-                <TableColumn fx:id="tcNoPersonal" prefWidth="110.0" text="No. de personal" />
-                <TableColumn fx:id="tcNombre" prefWidth="120.0" text="Nombre" />
-                <TableColumn fx:id="tcApellidos" prefWidth="150.0" text="Apellidos" />
-                <TableColumn fx:id="tcCorreo" prefWidth="270.0" text="Correo" />
-                <TableColumn fx:id="tcTelefono" prefWidth="110.0" text="Teléfono" />
-                <TableColumn fx:id="tcRol" prefWidth="110.0" text="Rol" />
+                <TableColumn fx:id="colNoPersonal" prefWidth="110.0" text="No. de personal" />
+                <TableColumn fx:id="colNombre" prefWidth="120.0" text="Nombre" />
+                <TableColumn fx:id="colApellidos" prefWidth="150.0" text="Apellidos" />
+                <TableColumn fx:id="colCorreo" prefWidth="270.0" text="Correo" />
+                <TableColumn fx:id="colTelefono" prefWidth="110.0" text="Teléfono" />
+                <TableColumn fx:id="colRol" prefWidth="110.0" text="Rol" />
             </columns>
             <columnResizePolicy>
                 <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />

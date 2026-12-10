@@ -5,7 +5,7 @@
 /*
  * Autor: Heli Yosseline Arroyo Bonilla
  * Fecha de creación: 07/12/2026
- * Fecha de modificación: 07/12/2026
+ * Fecha de modificación: 10/12/2026
  * Descripción: Controlador de la ventana para registrar la asistencia extemporánea de un
  * estudiante (CU-19).
  */
@@ -35,8 +35,6 @@ import mx.uv.fei.scme.dominio.AsistenciaServiceDM;
 import mx.uv.fei.scme.dominio.pojo.Estudiante;
 import mx.uv.fei.scme.dominio.pojo.OperacionResultado;
 import mx.uv.fei.scme.excepciones.DAOException;
-import mx.uv.fei.scme.modelo.dao.AsistenciaDAO;
-import mx.uv.fei.scme.modelo.dao.EstudianteDAO;
 import mx.uv.fei.scme.utilidad.Utilidades;
 
 public class FXMLRegistrarAsistenciaExtemporaneaController implements Initializable {
@@ -66,13 +64,13 @@ public class FXMLRegistrarAsistenciaExtemporaneaController implements Initializa
     private TableView<Estudiante> tvEstudiantes;
 
     @FXML
-    private TableColumn<Estudiante, String> tcMatricula;
+    private TableColumn<Estudiante, String> colMatricula;
 
     @FXML
-    private TableColumn<Estudiante, String> tcNombre;
+    private TableColumn<Estudiante, String> colNombre;
 
     @FXML
-    private TableColumn<Estudiante, String> tcApellidos;
+    private TableColumn<Estudiante, String> colApellidos;
 
     @FXML
     private DatePicker dpDia;
@@ -99,6 +97,7 @@ public class FXMLRegistrarAsistenciaExtemporaneaController implements Initializa
     private Label lbErrorHora;
 
     private String mensajeNotificacion;
+    private final AsistenciaServiceDM asistenciaDM = new AsistenciaServiceDM();
 
     @Override
     public void initialize(URL ubicacion, ResourceBundle recursos) {
@@ -139,11 +138,11 @@ public class FXMLRegistrarAsistenciaExtemporaneaController implements Initializa
     }
 
     private void configurarTabla() {
-        tcMatricula.setCellValueFactory(
+        colMatricula.setCellValueFactory(
                 datos -> new SimpleStringProperty(datos.getValue().getMatricula()));
-        tcNombre.setCellValueFactory(
+        colNombre.setCellValueFactory(
                 datos -> new SimpleStringProperty(datos.getValue().getNombre()));
-        tcApellidos.setCellValueFactory(
+        colApellidos.setCellValueFactory(
                 datos -> new SimpleStringProperty(datos.getValue().getApellidos()));
         tvEstudiantes.setPlaceholder(new Label(TEXTO_SIN_RESULTADOS));
     }
@@ -181,8 +180,6 @@ public class FXMLRegistrarAsistenciaExtemporaneaController implements Initializa
 
     private boolean cargarEstudiantes() {
         boolean cargados = true;
-        AsistenciaServiceDM asistenciaDM =
-                new AsistenciaServiceDM(new AsistenciaDAO(), new EstudianteDAO());
 
         try {
             tvEstudiantes.setItems(FXCollections.observableArrayList(
@@ -211,8 +208,7 @@ public class FXMLRegistrarAsistenciaExtemporaneaController implements Initializa
     }
 
     private void registrarAsistencia() {
-        AsistenciaServiceDM asistenciaDM =
-                new AsistenciaServiceDM(new AsistenciaDAO(), new EstudianteDAO());
+        
         int idEstudiante = tvEstudiantes.getSelectionModel().getSelectedItem().getIdUsuario();
         LocalTime hora = LocalTime.of(cbHora.getValue(), cbMinuto.getValue());
 

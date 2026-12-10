@@ -5,8 +5,9 @@
 /*
  * Autor: Heli Yosseline Arroyo Bonilla
  * Fecha de creación: 30/11/2026
- * Fecha de modificación: 6/12/2026
- * Descripción: Operaciones de acceso a datos para registrar y actualizar (incluye eliminar) personal.
+ * Fecha de modificación: 10/12/2026
+ * Descripción: Operaciones de acceso a datos para registrar y actualizar 
+ * (incluye eliminar) personal.
  */
 
 package mx.uv.fei.scme.dominio.contrato;

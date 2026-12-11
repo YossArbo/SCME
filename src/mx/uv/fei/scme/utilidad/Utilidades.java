@@ -12,12 +12,9 @@ import java.sql.SQLException;
 import java.sql.Types;
 import java.util.List;
 import java.util.Locale;
-import java.util.Optional;
 import java.util.function.Function;
 import java.util.regex.Pattern;
 import javafx.scene.control.Alert;
-import javafx.scene.control.ButtonBar;
-import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
@@ -29,7 +26,6 @@ import mx.uv.fei.scme.dominio.pojo.Rol;
 public final class Utilidades {
 
     public static final String MENSAJE_OPERACION_CANCELADA = "Operación cancelada";
-
     private static final String MENSAJE_CAMPO_OBLIGATORIO = "Campo obligatorio";
     private static final String MENSAJE_CAMPO_EXTENSO = "Excede la longitud permitida";
     private static final String MENSAJE_FORMATO_INVALIDO = "Formato incorrecto";
@@ -51,24 +47,13 @@ public final class Utilidades {
 
     public static void mostrarAlertaSimple(String titulo, String contenido,
             Alert.AlertType tipo) {
-        Alert alerta = new Alert(tipo);
-        alerta.setTitle(titulo);
-        alerta.setHeaderText(null);
-        alerta.setContentText(contenido);
-        alerta.showAndWait();
-    }
-
-    public static boolean mostrarAlertaConfirmacion(String titulo, String contenido) {
-        ButtonType botonConfirmar =
-                new ButtonType("Confirmar", ButtonBar.ButtonData.OK_DONE);
-        ButtonType botonCancelar =
-                new ButtonType("Cancelar", ButtonBar.ButtonData.CANCEL_CLOSE);
-        Alert alerta = new Alert(Alert.AlertType.CONFIRMATION, contenido,
-                botonConfirmar, botonCancelar);
-        alerta.setTitle(titulo);
-        alerta.setHeaderText(null);
-        Optional<ButtonType> respuesta = alerta.showAndWait();
-        return respuesta.isPresent() && respuesta.get() == botonConfirmar;
+        if (tipo != Alert.AlertType.INFORMATION) {
+            Notificador.mostrarError(contenido);
+        } else if (MENSAJE_OPERACION_CANCELADA.equals(contenido)) {
+            Notificador.mostrarInformacion(contenido);
+        } else {
+            Notificador.mostrarExito(contenido);
+        }
     }
 
     public static boolean validarCampo(String texto, int longitudMaxima,

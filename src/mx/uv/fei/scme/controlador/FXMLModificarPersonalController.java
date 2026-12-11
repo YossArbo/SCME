@@ -1,12 +1,7 @@
 /*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/javafx/FXMLController.java to edit this template
- */
-
-/*
  * Autor: Heli Yosseline Arroyo Bonilla
  * Fecha de creación: 06/12/2026
- * Fecha de modificación: 10/12/2026
+ * Fecha de modificación: 11/12/2026
  * Descripción: Controlador de la ventana para actualizar o eliminar personal (CU-06).
  */
 
@@ -15,6 +10,7 @@ package mx.uv.fei.scme.controlador;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
@@ -24,17 +20,18 @@ import mx.uv.fei.scme.dominio.pojo.OperacionResultado;
 import mx.uv.fei.scme.dominio.pojo.Personal;
 import mx.uv.fei.scme.dominio.pojo.Rol;
 import mx.uv.fei.scme.excepciones.DAOException;
+import mx.uv.fei.scme.utilidad.Notificador;
 import mx.uv.fei.scme.utilidad.Utilidades;
 
 public class FXMLModificarPersonalController {
-    
+
     private static final int LONGITUD_MAXIMA_NO_PERSONAL = 20;
     private static final int LONGITUD_MAXIMA_NOMBRE = 60;
     private static final int LONGITUD_MAXIMA_APELLIDOS = 80;
     private static final int LONGITUD_MAXIMA_TELEFONO = 10;
     private static final int LONGITUD_MAXIMA_CORREO = 100;
     private static final int LONGITUD_MAXIMA_ESPECIALIDAD = 60;
-    
+
     private static final String TITULO_ACTUALIZACION = "Actualizar personal";
     private static final String TITULO_ELIMINACION = "Eliminar personal";
     private static final String MENSAJE_CAMPOS_INVALIDOS =
@@ -46,7 +43,7 @@ public class FXMLModificarPersonalController {
             "No aplica para personal administrativo";
     private static final String TEXTO_ESPECIALIDAD_EJEMPLO = "Ej. Pediatría";
     private static final String PATRON_ESPACIOS = "\\s+";
-    
+
     @FXML
     private TextField tfNoPersonal;
 
@@ -69,6 +66,9 @@ public class FXMLModificarPersonalController {
     private CheckBox chkTutor;
 
     @FXML
+    private Button btnEliminar;
+
+    @FXML
     private Label lbErrorNoPersonal;
 
     @FXML
@@ -85,17 +85,19 @@ public class FXMLModificarPersonalController {
 
     @FXML
     private Label lbErrorEspecialidad;
-    
+
     private int idUsuario;
+    private int idUsuarioSesion;
     private Rol rolOriginal;
     private Rol rolSesion;
     private String mensajeNotificacion;
     private final PersonalServiceDM personalDM = new PersonalServiceDM();
-    
-public void inicializarInformacion(Personal personal, Rol rolSesion) {
+
+    public void inicializarInformacion(Personal personal, Personal personalSesion) {
         this.idUsuario = personal.getIdUsuario();
+        this.idUsuarioSesion = personalSesion.getIdUsuario();
         this.rolOriginal = personal.getRol();
-        this.rolSesion = rolSesion;
+        this.rolSesion = personalSesion.getRol();
 
         tfNoPersonal.setText(personal.getNoPersonal());
         tfNombre.setText(personal.getNombre());
@@ -104,6 +106,7 @@ public void inicializarInformacion(Personal personal, Rol rolSesion) {
         tfCorreo.setText(personal.getCorreo());
         configurarEspecialidad(personal);
         configurarCasillaTutor();
+        btnEliminar.setDisable(idUsuario == idUsuarioSesion || rolOriginal == Rol.COORDINADORA);
     }
 
     public String getMensajeNotificacion() {
@@ -122,12 +125,7 @@ public void inicializarInformacion(Personal personal, Rol rolSesion) {
 
     @FXML
     private void clicBtnEliminar(ActionEvent evento) {
-        boolean confirmada = Utilidades.mostrarAlertaConfirmacion(TITULO_ELIMINACION,
-                MENSAJE_CONFIRMAR_ELIMINACION);
-
-        if (confirmada) {
-            eliminarPersonal();
-        }
+        Notificador.pedirConfirmacion(MENSAJE_CONFIRMAR_ELIMINACION, this::eliminarPersonal);
     }
 
     @FXML
@@ -135,7 +133,7 @@ public void inicializarInformacion(Personal personal, Rol rolSesion) {
         mensajeNotificacion = Utilidades.MENSAJE_OPERACION_CANCELADA;
         cerrarVentana();
     }
-    
+
     private void configurarEspecialidad(Personal personal) {
         boolean aplicaEspecialidad = personal.getRol() == Rol.DOCENTE
                 || personal.getRol() == Rol.TUTOR;
@@ -149,14 +147,14 @@ public void inicializarInformacion(Personal personal, Rol rolSesion) {
         }
         tfEspecialidad.setDisable(!aplicaEspecialidad);
     }
-    
+
     /* Solo la coordinadora puede asignar el rol TUTOR, y solo a un DOCENTE.
-        Un TUTOR conserva el rol.*/
+       Un TUTOR conserva el rol. */
     private void configurarCasillaTutor() {
         chkTutor.setSelected(rolOriginal == Rol.TUTOR);
         chkTutor.setDisable(!(rolOriginal == Rol.DOCENTE && rolSesion == Rol.COORDINADORA));
     }
-    
+
     private boolean validarFormulario() {
         boolean esNoPersonalValido = Utilidades.validarCampo(tfNoPersonal.getText(),
                 LONGITUD_MAXIMA_NO_PERSONAL,
@@ -178,7 +176,7 @@ public void inicializarInformacion(Personal personal, Rol rolSesion) {
         return esNoPersonalValido && esNombreValido && sonApellidosValidos
                 && esTelefonoValido && esCorreoValido && esEspecialidadValida;
     }
-    
+
     private boolean validarEspecialidad() {
         boolean esValida = true;
 
@@ -192,13 +190,12 @@ public void inicializarInformacion(Personal personal, Rol rolSesion) {
 
         return esValida;
     }
-    
+
     private String obtenerTelefono() {
         return tfTelefono.getText().replaceAll(PATRON_ESPACIOS, "");
     }
-    
-    private void actualizarPersonal() {
 
+    private void actualizarPersonal() {
         try {
             OperacionResultado resultado = personalDM.actualizarPersonal(
                     construirPersonal(), rolOriginal, rolSesion);
@@ -215,11 +212,11 @@ public void inicializarInformacion(Personal personal, Rol rolSesion) {
             cerrarVentana();
         }
     }
-    
-    private void eliminarPersonal() {
 
+    private void eliminarPersonal() {
         try {
-            OperacionResultado resultado = personalDM.eliminarPersonal(idUsuario);
+            OperacionResultado resultado =
+                    personalDM.eliminarPersonal(idUsuario, idUsuarioSesion, rolOriginal);
             if (resultado.isError()) {
                 Utilidades.mostrarAlertaSimple(TITULO_ELIMINACION, resultado.getMensaje(),
                         Alert.AlertType.WARNING);
@@ -233,7 +230,7 @@ public void inicializarInformacion(Personal personal, Rol rolSesion) {
             cerrarVentana();
         }
     }
-    
+
     private Personal construirPersonal() {
         Personal personal = new Personal();
         personal.setIdUsuario(idUsuario);
@@ -248,8 +245,8 @@ public void inicializarInformacion(Personal personal, Rol rolSesion) {
         }
         return personal;
     }
-    
-        private void cerrarVentana() {
+
+    private void cerrarVentana() {
         ((Stage) tfNombre.getScene().getWindow()).close();
     }
 }

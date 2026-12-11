@@ -29,6 +29,7 @@ import javafx.stage.Stage;
 import mx.uv.fei.scme.dominio.ConstanciaServiceDM;
 import mx.uv.fei.scme.dominio.pojo.Constancia;
 import mx.uv.fei.scme.excepciones.DAOException;
+import mx.uv.fei.scme.utilidad.Notificador;
 import mx.uv.fei.scme.utilidad.Utilidades;
 
 public class FXMLValidarConstanciaController implements Initializable {
@@ -148,6 +149,7 @@ public class FXMLValidarConstanciaController implements Initializable {
             escenario.setTitle(TITULO_REVISION);
             escenario.initModality(Modality.APPLICATION_MODAL);
             escenario.setResizable(false);
+            Notificador.ocultar();
             escenario.showAndWait();
 
             if (controlador.getMensajeNotificacion() != null) {

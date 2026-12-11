@@ -1,12 +1,7 @@
 /*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/javafx/FXMLController.java to edit this template
- */
-
-/*
  * Autor: Heli Yosseline Arroyo Bonilla
  * Fecha de creación: 06/12/2026
- * Fecha de modificación: 10/12/2026
+ * Fecha de modificación: 11/12/2026
  * Descripción: Controlador de la ventana que permite elegir al personal que se desea
  * actualizar (CU-06).
  */
@@ -147,7 +142,7 @@ public class FXMLSeleccionarPersonalController implements Initializable {
                     new FXMLLoader(getClass().getResource(RUTA_VENTANA_MODIFICAR));
             Parent vista = cargador.load();
             FXMLModificarPersonalController controlador = cargador.getController();
-            controlador.inicializarInformacion(personal, personalSesion.getRol());
+            controlador.inicializarInformacion(personal, personalSesion);
 
             Stage escenario = new Stage();
             escenario.setScene(new Scene(vista));

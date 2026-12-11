@@ -1,9 +1,4 @@
 /*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
-
-/*
  * Autor: Heli Yosseline Arroyo Bonilla
  * Fecha de creación: 01/12/2026
  * Fecha de modificación: 10/12/2026
@@ -14,6 +9,7 @@ package mx.uv.fei.scme.controlador;
 
 import java.io.IOException;
 import java.time.LocalTime;
+import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -22,7 +18,6 @@ import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.layout.HBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import mx.uv.fei.scme.dominio.AsistenciaServiceDM;
@@ -30,11 +25,12 @@ import mx.uv.fei.scme.dominio.pojo.Estudiante;
 import mx.uv.fei.scme.dominio.pojo.OperacionResultado;
 import mx.uv.fei.scme.dominio.pojo.Personal;
 import mx.uv.fei.scme.excepciones.DAOException;
+import mx.uv.fei.scme.utilidad.Notificador;
 import mx.uv.fei.scme.utilidad.Utilidades;
 
 public class FXMLPrincipalController {
     
-private static final String RUTA_REGISTRAR_PERSONAL =
+    private static final String RUTA_REGISTRAR_PERSONAL =
             "/mx/uv/fei/scme/vista/FXMLRegistrarPersonal.fxml";
     private static final String RUTA_SELECCIONAR_PERSONAL =
             "/mx/uv/fei/scme/vista/FXMLSeleccionarPersonal.fxml";
@@ -56,6 +52,12 @@ private static final String RUTA_REGISTRAR_PERSONAL =
             "/mx/uv/fei/scme/vista/FXMLValidarConstancia.fxml";
     private static final String RUTA_ESTATUS_ASISTENCIA =
             "/mx/uv/fei/scme/vista/FXMLEstatusAsistencia.fxml";
+   private static final String RUTA_SELECCIONAR_GUARDIA =
+            "/mx/uv/fei/scme/vista/FXMLSeleccionarGuardia.fxml";
+    private static final String RUTA_ASIGNAR_GUARDIA =
+            "/mx/uv/fei/scme/vista/FXMLAsignarGuardia.fxml";
+        private static final String RUTA_REGISTRAR_HORARIO =
+            "/mx/uv/fei/scme/vista/FXMLRegistrarHorario.fxml";
 
     private static final String FORMATO_USUARIO = "%s %s - %s";
     private static final String TITULO_AUTENTICACION = "Inicio de sesión";
@@ -64,26 +66,23 @@ private static final String RUTA_REGISTRAR_PERSONAL =
     private static final String TITULO_ASISTENCIA_EXTEMPORANEA =
             "Registrar Asistencia Extemporánea";
     private static final String TITULO_REGISTRAR_GUARDIA = "Registrar Guardia";
+    private static final String TITULO_ACTUALIZAR_GUARDIA = "Actualizar Guardia";
+    private static final String TITULO_ASIGNAR_GUARDIA = "Asignar Guardia";
+    private static final String TITULO_REGISTRAR_HORARIO = "Registrar Horario";
+
+
     private static final String TITULO_REGISTRAR_ESTUDIANTE = "Registrar Estudiante";
     private static final String TITULO_REGISTRAR_AREA = "Registrar Área";
     private static final String TITULO_REGISTRAR_CURSO = "Registrar Curso";
     private static final String TITULO_ASIGNAR_CURSO = "Asignar Curso";
     private static final String TITULO_VALIDAR_CONSTANCIA = "Validar Constancias";
     private static final String TITULO_ESTATUS_ASISTENCIA = "Estatus de Asistencia";
+    private static final String BOTON_REGISTRAR_SALIDA = "Registrar salida";
     private static final String MENSAJE_ERROR_VENTANA =
             "No fue posible abrir la ventana solicitada";
 
     @FXML
     private Label lbUsuario;
-
-    @FXML
-    private HBox hbBannerNotificacion;
-
-    @FXML
-    private Label lbBannerNotificacion;
-
-    @FXML
-    private Button btnBannerRegistrarSalida;
 
     @FXML
     private Button btnRegistrarPersonal;
@@ -110,7 +109,16 @@ private static final String RUTA_REGISTRAR_PERSONAL =
     private Button btnEstatusAsistencia;
 
     @FXML
+    private Button btnRegistrarHorario;
+
+    @FXML
     private Button btnRegistrarGuardia;
+
+    @FXML
+    private Button btnActualizarGuardia;
+
+    @FXML
+    private Button btnAsignarGuardia;
 
     @FXML
     private Button btnValidarConstancias;
@@ -136,7 +144,7 @@ private static final String RUTA_REGISTRAR_PERSONAL =
         if (estudiante != null) {
             lbUsuario.setText(String.format(FORMATO_USUARIO, estudiante.getNombre(),
                     estudiante.getApellidos(), estudiante.getMatricula()));
-            evaluarAsistenciaInicioSesion();
+            Platform.runLater(this::evaluarAsistenciaInicioSesion);
         }
     }
     
@@ -187,6 +195,20 @@ private static final String RUTA_REGISTRAR_PERSONAL =
         }
     }
     
+        @FXML
+    private void clicBtnRegistrarHorario(ActionEvent evento) {
+        try {
+            FXMLLoader cargador = new FXMLLoader(getClass().getResource(RUTA_REGISTRAR_HORARIO));
+            Parent vista = cargador.load();
+            FXMLRegistrarHorarioController controlador = cargador.getController();
+            mostrarVentanaModal(vista, TITULO_REGISTRAR_HORARIO);
+            notificarResultado(TITULO_REGISTRAR_HORARIO, controlador.getMensajeNotificacion());
+        } catch (IOException excepcion) {
+            Utilidades.mostrarAlertaSimple("Error", MENSAJE_ERROR_VENTANA,
+                    Alert.AlertType.ERROR);
+        }
+    }
+    
     @FXML
     private void clicBtnRegistrarGuardia(ActionEvent evento) {
         try {
@@ -195,6 +217,37 @@ private static final String RUTA_REGISTRAR_PERSONAL =
             FXMLRegistrarGuardiaController controlador = cargador.getController();
             mostrarVentanaModal(vista, TITULO_REGISTRAR_GUARDIA);
             notificarResultado(TITULO_REGISTRAR_GUARDIA, controlador.getMensajeNotificacion());
+        } catch (IOException excepcion) {
+            Utilidades.mostrarAlertaSimple("Error", MENSAJE_ERROR_VENTANA,
+                    Alert.AlertType.ERROR);
+        }
+    }
+    
+        @FXML
+    private void clicBtnActualizarGuardia(ActionEvent evento) {
+        try {
+            FXMLLoader cargador =
+                    new FXMLLoader(getClass().getResource(RUTA_SELECCIONAR_GUARDIA));
+            Parent vista = cargador.load();
+            FXMLSeleccionarGuardiaController controlador = cargador.getController();
+            controlador.inicializarInformacion();
+            mostrarVentanaModal(vista, TITULO_ACTUALIZAR_GUARDIA);
+        } catch (IOException excepcion) {
+            Utilidades.mostrarAlertaSimple("Error", MENSAJE_ERROR_VENTANA,
+                    Alert.AlertType.ERROR);
+        }
+    }
+    
+        @FXML
+    private void clicBtnAsignarGuardia(ActionEvent evento) {
+        try {
+            FXMLLoader cargador = new FXMLLoader(getClass().getResource(RUTA_ASIGNAR_GUARDIA));
+            Parent vista = cargador.load();
+            FXMLAsignarGuardiaController controlador = cargador.getController();
+            if (controlador.inicializarInformacion()) {
+                mostrarVentanaModal(vista, TITULO_ASIGNAR_GUARDIA);
+                notificarResultado(TITULO_ASIGNAR_GUARDIA, controlador.getMensajeNotificacion());
+            }
         } catch (IOException excepcion) {
             Utilidades.mostrarAlertaSimple("Error", MENSAJE_ERROR_VENTANA,
                     Alert.AlertType.ERROR);
@@ -297,16 +350,6 @@ private static final String RUTA_REGISTRAR_PERSONAL =
         }
     }
 
-    @FXML
-    private void clicBtnRegistrarSalidaBanner(ActionEvent evento) {
-        registrarSalidaEstudiante();
-    }
-
-    @FXML
-    private void clicBtnCerrarBanner(ActionEvent evento) {
-        ocultarBanner();
-    }
-
     private void abrirVentanaModal(String rutaFxml, String titulo) {
         try {
             Parent vista = FXMLLoader.load(getClass().getResource(rutaFxml));
@@ -323,28 +366,14 @@ private static final String RUTA_REGISTRAR_PERSONAL =
         escenario.setTitle(titulo);
         escenario.initModality(Modality.APPLICATION_MODAL);
         escenario.setResizable(false);
+        Notificador.ocultar();
         escenario.showAndWait();
     }
     
     private void notificarResultado(String titulo, String mensaje) {
         if (mensaje != null) {
-            mostrarBanner(mensaje, false);
+            Utilidades.mostrarAlertaSimple(titulo, mensaje, Alert.AlertType.INFORMATION);
         }
-    }
-
-    private void mostrarBanner(String mensaje, boolean mostrarBotonSalida) {
-        lbBannerNotificacion.setText(mensaje);
-        hbBannerNotificacion.setVisible(true);
-        hbBannerNotificacion.setManaged(true);
-        btnBannerRegistrarSalida.setVisible(mostrarBotonSalida);
-        btnBannerRegistrarSalida.setManaged(mostrarBotonSalida);
-    }
-
-    private void ocultarBanner() {
-        hbBannerNotificacion.setVisible(false);
-        hbBannerNotificacion.setManaged(false);
-        btnBannerRegistrarSalida.setVisible(false);
-        btnBannerRegistrarSalida.setManaged(false);
     }
 
     private void configurarVisibilidadMenu(boolean esEstudiante) {
@@ -356,7 +385,10 @@ private static final String RUTA_REGISTRAR_PERSONAL =
         configurarBotonMenu(btnRegistrarCurso, esPersonal);
         configurarBotonMenu(btnAsignarCurso, esPersonal);
         configurarBotonMenu(btnRegistrarAsistenciaExtemporanea, esPersonal);
+        configurarBotonMenu(btnRegistrarHorario, esPersonal);
         configurarBotonMenu(btnRegistrarGuardia, esPersonal);
+        configurarBotonMenu(btnActualizarGuardia, esPersonal);
+        configurarBotonMenu(btnAsignarGuardia, esPersonal);
         configurarBotonMenu(btnValidarConstancias, esPersonal);
         configurarBotonMenu(btnEstatusAsistencia, esEstudiante);
     }
@@ -375,16 +407,15 @@ private static final String RUTA_REGISTRAR_PERSONAL =
                             estudianteSesion, LocalTime.now().withNano(0));
             if (resultado.getEstado()
                     == AsistenciaServiceDM.EstadoAsistenciaInicio.ENTRADA_REGISTRADA) {
-                mostrarBanner(resultado.getMensaje(), false);
+                Notificador.mostrarExito(resultado.getMensaje());
             } else if (resultado.getEstado()
                     == AsistenciaServiceDM.EstadoAsistenciaInicio.PENDIENTE_SALIDA) {
-                mostrarBanner(resultado.getMensaje(), true);
-            } else {
-                ocultarBanner();
+                Notificador.mostrarInformacionConAccion(
+                        resultado.getMensaje(), BOTON_REGISTRAR_SALIDA,
+                        this::registrarSalidaEstudiante);
             }
         } catch (DAOException excepcion) {
-            Utilidades.mostrarAlertaSimple("Error", excepcion.getMessage(),
-                    Alert.AlertType.ERROR);
+            Notificador.mostrarError(excepcion.getMessage());
         }
     }
 
@@ -392,10 +423,13 @@ private static final String RUTA_REGISTRAR_PERSONAL =
         try {
             OperacionResultado resultado = asistenciaDM.registrarSalidaHoy(
                     estudianteSesion, LocalTime.now().withNano(0));
-            mostrarBanner(resultado.getMensaje(), false);
+            if (resultado.isError()) {
+                Notificador.mostrarError(resultado.getMensaje());
+            } else {
+                Notificador.mostrarExito(resultado.getMensaje());
+            }
         } catch (DAOException excepcion) {
-            Utilidades.mostrarAlertaSimple("Error", excepcion.getMessage(),
-                    Alert.AlertType.ERROR);
+            Notificador.mostrarError(excepcion.getMessage());
         }
     }
 }

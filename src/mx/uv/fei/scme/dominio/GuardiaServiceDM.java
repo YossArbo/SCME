@@ -1,13 +1,8 @@
 /*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
-
-/*
  * Autor: Heli Yosseline Arroyo Bonilla
  * Fecha de creación: 10/12/2026
  * Fecha de modificación: 10/12/2026
- * Descripción: Reglas de negocio para registrar guardias.
+ * Descripción: Reglas de negocio para registrar, consultar, actualizar y eliminar guardias.
  */
 
 package mx.uv.fei.scme.dominio;
@@ -15,6 +10,8 @@ package mx.uv.fei.scme.dominio;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
+import java.util.Optional;
 import mx.uv.fei.scme.dominio.contrato.IGuardiaDAO;
 import mx.uv.fei.scme.dominio.pojo.Guardia;
 import mx.uv.fei.scme.dominio.pojo.OperacionResultado;
@@ -28,6 +25,9 @@ public class GuardiaServiceDM {
             "Por favor, complete correctamente todos los campos obligatorios";
     private static final String MENSAJE_GUARDIA_REGISTRADA =
             "La guardia ha sido registrada exitosamente";
+   private static final String MENSAJE_GUARDIA_ACTUALIZADA =
+            "Los datos de la guardia han sido actualizados exitosamente";
+    private static final String MENSAJE_GUARDIA_ELIMINADA = "Guardia eliminada exitosamente"; 
 
     private final IGuardiaDAO guardiaDAO;
 
@@ -40,6 +40,20 @@ public class GuardiaServiceDM {
             throw new IllegalArgumentException(MENSAJE_CONTRATO_NULO);
         }
         this.guardiaDAO = guardiaDAO;
+    }
+    
+    public List<Guardia> consultarGuardiasActivas() throws DAOException {
+        return guardiaDAO.obtenerGuardiasActivas();
+    }
+
+    public Optional<Guardia> consultarGuardia(int idGuardia) throws DAOException {
+        Optional<Guardia> guardia = Optional.empty();
+
+        if (esIdentificadorValido(idGuardia)) {
+            guardia = guardiaDAO.buscarPorId(idGuardia);
+        }
+
+        return guardia;
     }
 
     public OperacionResultado registrarGuardia(Guardia guardia) throws DAOException {
@@ -55,6 +69,40 @@ public class GuardiaServiceDM {
         }
 
         return resultado;
+    }
+    
+    public OperacionResultado actualizarGuardia(Guardia guardia) throws DAOException {
+        OperacionResultado resultado;
+
+        if (!esGuardiaValida(guardia) || !esIdentificadorValido(guardia.getIdGuardia())) {
+            resultado = new OperacionResultado(true, MENSAJE_CAMPOS_INVALIDOS);
+        } else {
+            resultado = guardiaDAO.actualizarGuardia(guardia);
+            if (!resultado.isError()) {
+                resultado.setMensaje(MENSAJE_GUARDIA_ACTUALIZADA);
+            }
+        }
+
+        return resultado;
+    }
+    
+    public OperacionResultado eliminarGuardia(int idGuardia) throws DAOException {
+        OperacionResultado resultado;
+
+        if (!esIdentificadorValido(idGuardia)) {
+            resultado = new OperacionResultado(true, MENSAJE_CAMPOS_INVALIDOS);
+        } else {
+            resultado = guardiaDAO.eliminarGuardia(idGuardia);
+            if (!resultado.isError()) {
+                resultado.setMensaje(MENSAJE_GUARDIA_ELIMINADA);
+            }
+        }
+
+        return resultado;
+    }
+    
+    private boolean esIdentificadorValido(int idGuardia) {
+        return idGuardia > 0;
     }
 
     private boolean esGuardiaValida(Guardia guardia) {

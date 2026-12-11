@@ -1,9 +1,4 @@
 /*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
-
-/*
  * Autor: Heli Yosseline Arroyo Bonilla
  * Fecha de creación: 01/12/2026
  * Fecha de modificación: 10/12/2026
@@ -23,6 +18,7 @@ import javafx.scene.control.Label;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import mx.uv.fei.scme.dominio.pojo.Personal;
+import mx.uv.fei.scme.utilidad.Notificador;
 import mx.uv.fei.scme.utilidad.Utilidades;
 
 public class FXMLPrincipalController {
@@ -259,6 +255,7 @@ public class FXMLPrincipalController {
         escenario.setTitle(titulo);
         escenario.initModality(Modality.APPLICATION_MODAL);
         escenario.setResizable(false);
+        Notificador.ocultar();
         escenario.showAndWait();
     }
     

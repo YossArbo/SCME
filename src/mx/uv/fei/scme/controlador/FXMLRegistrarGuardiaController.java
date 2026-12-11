@@ -1,9 +1,4 @@
 /*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/javafx/FXMLController.java to edit this template
- */
-
-/*
  * Autor: Heli Yosseline Arroyo Bonilla
  * Fecha de creación: 10/12/2026
  * Fecha de modificación: 10/12/2026

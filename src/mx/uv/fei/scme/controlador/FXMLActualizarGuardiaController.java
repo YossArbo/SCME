@@ -1,8 +1,4 @@
 /*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/javafx/FXMLController.java to edit this template
- */
-/*
  * Autor: Heli Yosseline Arroyo Bonilla
  * Fecha de creación: 10/12/2026
  * Fecha de modificación: 10/12/2026
@@ -30,6 +26,7 @@ import mx.uv.fei.scme.dominio.GuardiaServiceDM;
 import mx.uv.fei.scme.dominio.pojo.Guardia;
 import mx.uv.fei.scme.dominio.pojo.OperacionResultado;
 import mx.uv.fei.scme.excepciones.DAOException;
+import mx.uv.fei.scme.utilidad.Notificador;
 import mx.uv.fei.scme.utilidad.Utilidades;
 
 public class FXMLActualizarGuardiaController implements Initializable {
@@ -38,8 +35,8 @@ public class FXMLActualizarGuardiaController implements Initializable {
     private static final int MINUTOS_POR_HORA = 60;
 
     private static final String TITULO_ACTUALIZACION = "Actualizar guardia";
-    private static final String TITULO_ELIMINACION = "Eliminar guardia";
     private static final String TITULO_ERROR = "Error";
+    private static final String TITULO_ELIMINACION = "Eliminar guardia";
     private static final String FORMATO_DOS_DIGITOS = "%02d";
     private static final String MENSAJE_CAMPOS_INVALIDOS =
             "Por favor, complete correctamente todos los campos obligatorios";
@@ -123,10 +120,7 @@ public class FXMLActualizarGuardiaController implements Initializable {
 
     @FXML
     private void clicBtnEliminar(ActionEvent evento) {
-        if (Utilidades.mostrarAlertaConfirmacion(TITULO_ELIMINACION,
-                MENSAJE_CONFIRMAR_ELIMINACION)) {
-            eliminarGuardia();
-        }
+        Notificador.pedirConfirmacion(MENSAJE_CONFIRMAR_ELIMINACION, this::eliminarGuardia);
     }
 
     @FXML

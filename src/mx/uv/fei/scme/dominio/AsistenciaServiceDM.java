@@ -1,11 +1,7 @@
 /*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
-/*
  * Autor: Heli Yosseline Arroyo Bonilla
  * Fecha de creación: 07/12/2026
- * Fecha de modificación: 10/12/2026
+ * Fecha de modificación: 11/12/2026
  * Descripción: Reglas de negocio para consultar y registrar asistencias diarias y extemporáneas.
  */
 
@@ -42,6 +38,8 @@ public class AsistenciaServiceDM {
             + "registrada en ese día";
     private static final String MENSAJE_SALIDA_EXISTENTE =
             "El estudiante ya tiene una salida registrada en ese día";
+    private static final String MENSAJE_SALIDA_NO_POSTERIOR =
+            "La hora de salida debe ser posterior a la hora de entrada";
     private static final String MENSAJE_SELECCIONE_ESTUDIANTE =
             "Seleccione un estudiante para continuar";
     private static final String MENSAJE_SIN_ENTRADA_ABIERTA =
@@ -113,9 +111,10 @@ public class AsistenciaServiceDM {
 
         if (asistencia == null || asistencia.getHoraSalida() != null) {
             resultado = new OperacionResultado(true, MENSAJE_SIN_ENTRADA_ABIERTA);
-        } else if (horaSalida == null || asistencia.getHoraEntrada() == null
-                || !horaSalida.isAfter(asistencia.getHoraEntrada())) {
+        } else if (horaSalida == null || asistencia.getHoraEntrada() == null) {
             resultado = new OperacionResultado(true, MENSAJE_CAMPOS_INVALIDOS);
+        } else if (!horaSalida.isAfter(asistencia.getHoraEntrada())) {
+            resultado = new OperacionResultado(true, MENSAJE_SALIDA_NO_POSTERIOR);
         } else {
             Asistencia registroSalida =
                     crearCopiaParaSalida(asistencia, horaSalida, extemporanea);
@@ -189,7 +188,7 @@ public class AsistenciaServiceDM {
         if (asistencia.getHoraSalida() != null) {
             resultado = new OperacionResultado(true, MENSAJE_SALIDA_EXISTENTE);
         } else if (!hora.isAfter(asistencia.getHoraEntrada())) {
-            resultado = new OperacionResultado(true, MENSAJE_CAMPOS_INVALIDOS);
+            resultado = new OperacionResultado(true, MENSAJE_SALIDA_NO_POSTERIOR);
         } else {
             asistencia.setHoraSalida(hora);
             asistencia.setExtemporanea(true);

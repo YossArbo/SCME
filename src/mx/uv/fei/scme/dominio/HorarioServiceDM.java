@@ -1,11 +1,7 @@
 /*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
-/*
  * Autor: Heli Yosseline Arroyo Bonilla
  * Fecha de creación: 07/12/2026
- * Fecha de modificación: 10/12/2026
+ * Fecha de modificación: 11/12/2026
  * Descripción: Reglas de negocio para registrar un horario formado por varios días de la semana.
  */
 
@@ -29,6 +25,8 @@ public class HorarioServiceDM {
     private static final String MENSAJE_CONTRATO_NULO = "El contrato es obligatorio";
     private static final String MENSAJE_CAMPOS_INVALIDOS =
             "Por favor, complete correctamente todos los campos obligatorios";
+    private static final String MENSAJE_SALIDA_NO_POSTERIOR =
+            "La hora de salida debe ser posterior a la hora de entrada";
     private static final String MENSAJE_DIA_REPETIDO =
             "No puede registrar el mismo día más de una vez";
     private static final String MENSAJE_HORARIO_REGISTRADO =
@@ -52,6 +50,8 @@ public class HorarioServiceDM {
 
         if (!sonDiasValidos(diasHorario)) {
             resultado = new OperacionResultado(true, MENSAJE_CAMPOS_INVALIDOS);
+        } else if (haySalidaNoPosterior(diasHorario)) {
+            resultado = new OperacionResultado(true, MENSAJE_SALIDA_NO_POSTERIOR);
         } else if (hayDiaRepetido(diasHorario)) {
             resultado = new OperacionResultado(true, MENSAJE_DIA_REPETIDO);
         } else {
@@ -78,8 +78,18 @@ public class HorarioServiceDM {
         return dia != null
                 && DIAS_VALIDOS.contains(dia.getDiaSemana())
                 && dia.getHoraEntrada() != null
-                && dia.getHoraSalida() != null
-                && dia.getHoraSalida().isAfter(dia.getHoraEntrada());
+                && dia.getHoraSalida() != null;
+    }
+
+    private boolean haySalidaNoPosterior(List<Horario> diasHorario) {
+        boolean hayNoPosterior = false;
+
+        for (Horario dia : diasHorario) {
+            hayNoPosterior = hayNoPosterior
+                    || !dia.getHoraSalida().isAfter(dia.getHoraEntrada());
+        }
+
+        return hayNoPosterior;
     }
 
     private boolean hayDiaRepetido(List<Horario> diasHorario) {

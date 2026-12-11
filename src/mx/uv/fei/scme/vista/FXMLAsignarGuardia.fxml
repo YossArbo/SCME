@@ -44,7 +44,7 @@
         <HBox alignment="CENTER_LEFT">
             <children>
                 <CheckBox fx:id="chbSeleccionarTodos" mnemonicParsing="false"
-                          onAction="#accionSeleccionarTodos" text="Seleccionar todos" />
+                          onAction="#accionChkSeleccionarTodos" text="Seleccionar todos" />
                 <Region HBox.hgrow="ALWAYS" />
                 <Label fx:id="lbSeleccionados" text="0 seleccionado(s)" textFill="#5f6b7a" />
             </children>

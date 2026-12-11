@@ -1,8 +1,4 @@
 /*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/javafx/FXMLController.java to edit this template
- */
-/*
  * Autor: Heli Yosseline Arroyo Bonilla
  * Fecha de creación: 10/12/2026
  * Fecha de modificación: 10/12/2026
@@ -73,7 +69,7 @@ public class FXMLAsignarGuardiaController implements Initializable {
     private TableColumn<FilaEstudiante, Number> colGuardiasAsignadas;
 
     @FXML
-    private CheckBox chbSeleccionarTodos;
+    private CheckBox chkSeleccionarTodos;
 
     @FXML
     private Label lbSeleccionados;
@@ -129,8 +125,8 @@ public class FXMLAsignarGuardiaController implements Initializable {
     }
 
     @FXML
-    private void accionSeleccionarTodos(ActionEvent evento) {
-        boolean seleccionar = chbSeleccionarTodos.isSelected();
+    private void accionChkSeleccionarTodos(ActionEvent evento) {
+        boolean seleccionar = chkSeleccionarTodos.isSelected();
 
         for (FilaEstudiante fila : tvEstudiantes.getItems()) {
             fila.setSeleccionado(seleccionar);
@@ -187,7 +183,7 @@ public class FXMLAsignarGuardiaController implements Initializable {
         int seleccionados = obtenerIdsSeleccionados().size();
 
         lbSeleccionados.setText(seleccionados + TEXTO_SELECCIONADOS);
-        chbSeleccionarTodos.setSelected(
+        chkSeleccionarTodos.setSelected(
                 seleccionados > 0 && seleccionados == tvEstudiantes.getItems().size());
     }
 

@@ -25,7 +25,7 @@
             </VBox.margin>
         </Label>
         <Label text="Rol" />
-        <ComboBox fx:id="cbRol" maxWidth="1.7976931348623157E308" onAction="accionSeleccionarRol"
+        <ComboBox fx:id="cbRol" maxWidth="1.7976931348623157E308" onAction="#accionSeleccionarRol"
                   prefHeight="34.0" promptText="Seleccione un rol" />
         <Label fx:id="lbErrorRol" textFill="#c62828" />
         <Label text="No. de personal" />

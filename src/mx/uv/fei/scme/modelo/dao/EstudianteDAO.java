@@ -1,7 +1,7 @@
 /*
  * Autor: Miguel Ángel Aguilar Carrillo
  * Fecha de creación: 01/12/2026
- * Fecha de modificación: 07/12/2026
+ * Fecha de modificación: 11/12/2026
  * Descripción: Consulta y guarda en la base de datos la información de los estudiantes.
  */
 

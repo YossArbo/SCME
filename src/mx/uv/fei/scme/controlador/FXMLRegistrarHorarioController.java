@@ -1,9 +1,4 @@
 /*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/javafx/FXMLController.java to edit this template
- */
-
-/*
  * Autor: Heli Yosseline Arroyo Bonilla
  * Fecha de creación: 10/12/2026
  * Fecha de modificación: 10/12/2026
@@ -49,6 +44,8 @@ public class FXMLRegistrarHorarioController implements Initializable {
     private static final String TEXTO_QUITAR = "Quitar";
     private static final String MENSAJE_CAMPOS_INVALIDOS =
             "Por favor, complete correctamente todos los campos obligatorios";
+    private static final String MENSAJE_SALIDA_NO_POSTERIOR =
+            "La hora de salida debe ser posterior a la hora de entrada";
     private static final String MENSAJE_DIA_REPETIDO =
             "No puede registrar el mismo día más de una vez";
     private static final String MENSAJE_OPERACION_CANCELADA = "Operación cancelada";
@@ -106,6 +103,9 @@ public class FXMLRegistrarHorarioController implements Initializable {
     private void clicBtnAgregar(ActionEvent evento) {
         if (!esDiaCompleto()) {
             Utilidades.mostrarAlertaSimple(TITULO_REGISTRO, MENSAJE_CAMPOS_INVALIDOS,
+                    Alert.AlertType.WARNING);
+        } else if (!obtenerHoraSalida().isAfter(obtenerHoraEntrada())) {
+            Utilidades.mostrarAlertaSimple(TITULO_REGISTRO, MENSAJE_SALIDA_NO_POSTERIOR,
                     Alert.AlertType.WARNING);
         } else if (estaDiaAgregado(cbDiaSemana.getValue())) {
             Utilidades.mostrarAlertaSimple(TITULO_REGISTRO, MENSAJE_DIA_REPETIDO,
@@ -208,8 +208,7 @@ public class FXMLRegistrarHorarioController implements Initializable {
         boolean hayHoraSalida = cbHoraSalida.getValue() != null
                 && cbMinutoSalida.getValue() != null;
 
-        return hayDia && hayHoraEntrada && hayHoraSalida
-                && obtenerHoraSalida().isAfter(obtenerHoraEntrada());
+        return hayDia && hayHoraEntrada && hayHoraSalida;
     }
 
     private boolean estaDiaAgregado(String dia) {

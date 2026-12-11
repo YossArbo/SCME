@@ -40,7 +40,6 @@ public class ConstanciaDAO implements IConstanciaDAO {
             CONSULTA_BASE
             + "WHERE c.estado <> 'ACREDITADA' "
             + "AND (CAST(c.id_inscripcion AS CHAR) LIKE ? "
-            + "OR c.documento LIKE ? "
             + "OR e.matricula LIKE ? "
             + "OR CONCAT(u.nombre, ' ', u.apellidos) LIKE ?) "
             + "ORDER BY c.id_inscripcion";
@@ -73,7 +72,6 @@ public class ConstanciaDAO implements IConstanciaDAO {
             sentencia.setString(1, patron);
             sentencia.setString(2, patron);
             sentencia.setString(3, patron);
-            sentencia.setString(4, patron);
             try (ResultSet resultado = sentencia.executeQuery()) {
                 while (resultado.next()) {
                     constancias.add(convertirConstancia(resultado));
@@ -134,13 +132,13 @@ public class ConstanciaDAO implements IConstanciaDAO {
     }
 
     @Override
-    public boolean actualizarDocumento(int idInscripcion, String documento) throws DAOException {
+    public boolean actualizarDocumento(int idInscripcion, byte[] documento) throws DAOException {
         boolean actualizada = false;
 
         try (Connection conexion = ConexionBD.obtenerConexion();
                 PreparedStatement sentencia =
                         conexion.prepareStatement(ACTUALIZACION_DOCUMENTO)) {
-            sentencia.setString(1, documento);
+            sentencia.setBytes(1, documento);
             sentencia.setInt(2, idInscripcion);
             actualizada = sentencia.executeUpdate() > 0;
         } catch (SQLException excepcion) {
@@ -171,7 +169,7 @@ public class ConstanciaDAO implements IConstanciaDAO {
     private Constancia convertirConstancia(ResultSet resultado) throws SQLException {
         Constancia constancia = new Constancia();
         constancia.setIdInscripcion(resultado.getInt("id_inscripcion"));
-        constancia.setDocumento(resultado.getString("documento"));
+        constancia.setDocumento(resultado.getBytes("documento"));
         constancia.setEstado(EstadoConstancia.valueOf(resultado.getString("estado")));
         constancia.setFolio(resultado.getString("folio"));
         constancia.setComentarios(resultado.getString("comentarios"));

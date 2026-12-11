@@ -11,9 +11,6 @@ import java.io.File;
 import java.io.IOException;
 import java.net.URL;
 import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 import java.util.List;
 import java.util.ResourceBundle;
 import javafx.beans.property.SimpleIntegerProperty;
@@ -44,7 +41,6 @@ public class FXMLValidarConstanciaController implements Initializable {
     private static final int LONGITUD_MAXIMA_CRITERIO = 100;
     private static final String RUTA_REVISION_CONSTANCIA =
             "/mx/uv/fei/scme/vista/FXMLRevisionConstancia.fxml";
-    private static final String CARPETA_CONSTANCIAS = "constancias";
 
     private static final String TITULO_VALIDAR = "Validar Constancia";
     private static final String TITULO_REVISION = "Revisión de Constancia";
@@ -114,14 +110,9 @@ public class FXMLValidarConstanciaController implements Initializable {
         }
 
         try {
-            Path carpeta = Paths.get(CARPETA_CONSTANCIAS);
-            Files.createDirectories(carpeta);
-            String nombreArchivo = archivo.getName();
-            Files.copy(archivo.toPath(), carpeta.resolve(nombreArchivo),
-                    StandardCopyOption.REPLACE_EXISTING);
-
+            byte[] contenidoPdf = Files.readAllBytes(archivo.toPath());
             OperacionResultado resultado =
-                    constanciaDM.actualizarDocumento(seleccionada, nombreArchivo);
+                    constanciaDM.actualizarDocumento(seleccionada, contenidoPdf);
             Alert.AlertType tipo = resultado.isError()
                     ? Alert.AlertType.WARNING : Alert.AlertType.INFORMATION;
             Utilidades.mostrarAlertaSimple(TITULO_VALIDAR, resultado.getMensaje(), tipo);
@@ -169,8 +160,13 @@ public class FXMLValidarConstanciaController implements Initializable {
         tvConstancias.setPlaceholder(new Label("Sin resultados"));
         colId.setCellValueFactory(
                 celda -> new SimpleIntegerProperty(celda.getValue().getIdInscripcion()));
-        colDocumento.setCellValueFactory(
-                celda -> new SimpleStringProperty(celda.getValue().getDocumento()));
+        colDocumento.setCellValueFactory(celda -> {
+            byte[] documento = celda.getValue().getDocumento();
+            String etiqueta = documento != null && documento.length > 0
+                    ? "PDF (" + Math.max(1, documento.length / 1024) + " KB)"
+                    : "Sin PDF";
+            return new SimpleStringProperty(etiqueta);
+        });
         colEstudiante.setCellValueFactory(celda -> {
             Constancia constancia = celda.getValue();
             String etiqueta = constancia.getMatriculaEstudiante() + " - "

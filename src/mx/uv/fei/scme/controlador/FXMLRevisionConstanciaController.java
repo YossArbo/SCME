@@ -8,10 +8,8 @@
 package mx.uv.fei.scme.controlador;
 
 import java.awt.image.BufferedImage;
-import java.io.File;
 import java.io.IOException;
 import java.net.URL;
-import java.nio.file.Paths;
 import java.util.ResourceBundle;
 import javafx.embed.swing.SwingFXUtils;
 import javafx.event.ActionEvent;
@@ -38,7 +36,6 @@ public class FXMLRevisionConstanciaController implements Initializable {
 
     private static final int LONGITUD_MAXIMA_COMENTARIOS = 255;
     private static final float DPI_VISTA_PREVIA = 130f;
-    private static final String CARPETA_CONSTANCIAS = "constancias";
 
     private static final String TITULO_REVISION = "Revisión de Constancia";
 
@@ -90,14 +87,18 @@ public class FXMLRevisionConstanciaController implements Initializable {
     public void inicializarConstancia(Constancia constancia) {
         this.constanciaActual = constancia;
         if (constancia != null) {
-            lbDocumento.setText("Documento: " + constancia.getDocumento());
+            byte[] documento = constancia.getDocumento();
+            String etiquetaDocumento = documento != null && documento.length > 0
+                    ? "PDF (" + Math.max(1, documento.length / 1024) + " KB)"
+                    : "Sin PDF";
+            lbDocumento.setText("Documento: " + etiquetaDocumento);
             lbEstudiante.setText("Estudiante: " + constancia.getMatriculaEstudiante()
                     + " - " + constancia.getNombreEstudiante());
             lbCurso.setText("Curso: " + constancia.getNombreCurso());
             String folio = Utilidades.esTextoVacio(constancia.getFolio())
                     ? "Sin folio asignado" : constancia.getFolio();
             lbFolio.setText("Folio: " + folio);
-            cargarVistaPreviaPdf(resolverArchivoPdf(constancia.getDocumento()));
+            cargarVistaPreviaPdf(documento);
             cbEstado.setValue(constancia.getEstado());
             if (constancia.getComentarios() != null) {
                 taComentarios.setText(constancia.getComentarios());
@@ -109,18 +110,18 @@ public class FXMLRevisionConstanciaController implements Initializable {
         return actualizada;
     }
 
-    private void cargarVistaPreviaPdf(File archivoPdf) {
+    private void cargarVistaPreviaPdf(byte[] contenidoPdf) {
         vbPaginasPdf.getChildren().clear();
 
-        if (archivoPdf == null || !archivoPdf.isFile()) {
-            Label aviso = new Label("El archivo PDF aún no se ha cargado localmente.\n"
+        if (contenidoPdf == null || contenidoPdf.length == 0) {
+            Label aviso = new Label("El archivo PDF aún no se ha cargado en la base de datos.\n"
                     + "Use \"Agregar PDF\" en Validar Constancias para cargarlo.");
             aviso.setWrapText(true);
             vbPaginasPdf.getChildren().add(aviso);
             return;
         }
 
-        try (PDDocument documento = PDDocument.load(archivoPdf)) {
+        try (PDDocument documento = PDDocument.load(contenidoPdf)) {
             PDFRenderer renderizador = new PDFRenderer(documento);
             for (int pagina = 0; pagina < documento.getNumberOfPages(); pagina++) {
                 BufferedImage imagenAwt =
@@ -169,17 +170,6 @@ public class FXMLRevisionConstanciaController implements Initializable {
     private void clicBtnCancelar(ActionEvent evento) {
         mensajeNotificacion = Utilidades.MENSAJE_OPERACION_CANCELADA;
         cerrarVentana();
-    }
-
-    private File resolverArchivoPdf(String documento) {
-        if (Utilidades.esTextoVacio(documento)) {
-            return null;
-        }
-        File directo = new File(documento.trim());
-        if (directo.isFile()) {
-            return directo;
-        }
-        return Paths.get(CARPETA_CONSTANCIAS, documento.trim()).toFile();
     }
 
     private void cerrarVentana() {

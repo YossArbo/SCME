@@ -76,9 +76,9 @@ INSERT INTO inscripcion (id_inscripcion, id_estudiante, id_curso, fecha_asignaci
     (3, 5, 2, '2026-09-01');
 
 INSERT INTO constancia (id_inscripcion, documento, estado, folio, comentarios, id_periodo) VALUES
-    (1, 'constancia_anatomia_S24013297.pdf', 'ACREDITADA', 'CONST-2026-001', 'Documento validado correctamente', 2),
-    (2, 'constancia_anatomia_S24013310.pdf', 'NO_ACREDITADA', NULL, NULL, 2),
-    (3, 'constancia_fisiologia_S24013297.pdf', 'NO_ACREDITADA', NULL, NULL, 2);
+    (1, NULL, 'ACREDITADA', 'CONST-2026-001', 'Documento validado correctamente', 2),
+    (2, NULL, 'NO_ACREDITADA', NULL, NULL, 2),
+    (3, NULL, 'NO_ACREDITADA', NULL, NULL, 2);
 
 INSERT INTO asistencia (id_asistencia, id_estudiante, dia_cubierto, hora_entrada, hora_salida, extemporanea) VALUES
     (1, 5, '2026-12-04', '08:05:00', '14:00:00', 0),

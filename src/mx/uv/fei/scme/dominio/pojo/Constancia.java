@@ -10,7 +10,7 @@ package mx.uv.fei.scme.dominio.pojo;
 public class Constancia {
 
     private int idInscripcion;
-    private String documento;
+    private byte[] documento;
     private EstadoConstancia estado;
     private String folio;
     private String comentarios;
@@ -36,11 +36,11 @@ public class Constancia {
         this.idInscripcion = idInscripcion;
     }
 
-    public String getDocumento() {
+    public byte[] getDocumento() {
         return documento;
     }
 
-    public void setDocumento(String documento) {
+    public void setDocumento(byte[] documento) {
         this.documento = documento;
     }
 

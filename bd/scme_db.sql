@@ -139,7 +139,7 @@ CREATE TABLE inscripcion (
 
 CREATE TABLE constancia (
     id_inscripcion INT NOT NULL,
-    documento VARCHAR(255) NOT NULL,
+    documento LONGBLOB DEFAULT NULL,
     estado VARCHAR(15) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_as_cs NOT NULL DEFAULT 'NO_ACREDITADA',
     folio VARCHAR(30) DEFAULT NULL,
     comentarios VARCHAR(255) DEFAULT NULL,

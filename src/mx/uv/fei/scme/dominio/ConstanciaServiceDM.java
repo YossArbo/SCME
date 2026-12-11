@@ -31,8 +31,6 @@ public class ConstanciaServiceDM {
             "La constancia ha sido actualizada exitosamente";
     private static final String MENSAJE_PDF_ACTUALIZADO =
             "El PDF se agregó correctamente a la constancia";
-    private static final String MENSAJE_DOCUMENTO_EXTENSO =
-            "El nombre del archivo PDF excede la longitud permitida";
     private static final String MENSAJE_ERROR_ACTUALIZACION =
             "No fue posible actualizar la constancia";
 
@@ -90,19 +88,15 @@ public class ConstanciaServiceDM {
         return new OperacionResultado(true, MENSAJE_ERROR_ACTUALIZACION);
     }
 
-    public OperacionResultado actualizarDocumento(Constancia constancia, String nombreArchivo)
+    public OperacionResultado actualizarDocumento(Constancia constancia, byte[] contenidoPdf)
             throws DAOException {
         if (constancia == null || !Utilidades.esEnteroPositivo(constancia.getIdInscripcion())
-                || Utilidades.esTextoVacio(nombreArchivo)) {
+                || contenidoPdf == null || contenidoPdf.length == 0) {
             return new OperacionResultado(true, MENSAJE_SELECCION_INCOMPLETA);
         }
-        String documentoLimpio = nombreArchivo.trim();
-        if (documentoLimpio.length() > LONGITUD_MAXIMA_COMENTARIOS) {
-            return new OperacionResultado(true, MENSAJE_DOCUMENTO_EXTENSO);
-        }
 
-        if (constanciaDAO.actualizarDocumento(constancia.getIdInscripcion(), documentoLimpio)) {
-            constancia.setDocumento(documentoLimpio);
+        if (constanciaDAO.actualizarDocumento(constancia.getIdInscripcion(), contenidoPdf)) {
+            constancia.setDocumento(contenidoPdf);
             return new OperacionResultado(false, MENSAJE_PDF_ACTUALIZADO);
         }
 

@@ -5,7 +5,7 @@
 /*
  * Autor: Heli Yosseline Arroyo Bonilla
  * Fecha de creación: 07/12/2026
- * Fecha de modificación: 10/12/2026
+ * Fecha de modificación: 11/12/2026
  * Descripción: Controlador de la ventana para registrar la asistencia extemporánea de un
  * estudiante (CU-19).
  */
@@ -30,7 +30,6 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
-import javafx.util.StringConverter;
 import mx.uv.fei.scme.dominio.AsistenciaServiceDM;
 import mx.uv.fei.scme.dominio.pojo.Estudiante;
 import mx.uv.fei.scme.dominio.pojo.OperacionResultado;
@@ -44,14 +43,12 @@ public class FXMLRegistrarAsistenciaExtemporaneaController implements Initializa
     private static final int MINUTOS_POR_HORA = 60;
 
     private static final String TITULO_REGISTRO = "Registrar asistencia extemporánea";
-    private static final String TITULO_ERROR = "Error";
     private static final String TEXTO_ENTRADA = "Entrada";
     private static final String TEXTO_SALIDA = "Salida";
     private static final String TEXTO_SIN_RESULTADOS = "Sin resultados";
     private static final String FORMATO_DOS_DIGITOS = "%02d";
     private static final String MENSAJE_CAMPOS_INVALIDOS =
             "Por favor, complete correctamente todos los campos obligatorios";
-    private static final String MENSAJE_OPERACION_CANCELADA = "Operación cancelada";
     private static final String MENSAJE_SELECCIONAR_ESTUDIANTE = "Seleccione un estudiante";
     private static final String MENSAJE_SELECCIONAR_DIA = "Seleccione un día";
     private static final String MENSAJE_SELECCIONAR_TIPO = "Seleccione entrada o salida";
@@ -133,7 +130,7 @@ public class FXMLRegistrarAsistenciaExtemporaneaController implements Initializa
 
     @FXML
     private void clicBtnCancelar(ActionEvent evento) {
-        mensajeNotificacion = MENSAJE_OPERACION_CANCELADA;
+        mensajeNotificacion = Utilidades.MENSAJE_OPERACION_CANCELADA;
         cerrarVentana();
     }
 
@@ -165,17 +162,8 @@ public class FXMLRegistrarAsistenciaExtemporaneaController implements Initializa
         for (int valor = 0; valor < cantidad; valor++) {
             selector.getItems().add(valor);
         }
-        selector.setConverter(new StringConverter<Integer>() {
-            @Override
-            public String toString(Integer valor) {
-                return valor == null ? "" : String.format(FORMATO_DOS_DIGITOS, valor);
-            }
-
-            @Override
-            public Integer fromString(String texto) {
-                return null;
-            }
-        });
+        Utilidades.configurarComboBox(selector,
+                valor -> String.format(FORMATO_DOS_DIGITOS, valor));
     }
 
     private boolean cargarEstudiantes() {
@@ -186,7 +174,7 @@ public class FXMLRegistrarAsistenciaExtemporaneaController implements Initializa
                     asistenciaDM.buscarEstudiantes(tfBusqueda.getText())));
         } catch (DAOException excepcion) {
             cargados = false;
-            Utilidades.mostrarAlertaSimple(TITULO_ERROR, excepcion.getMessage(),
+            Utilidades.mostrarAlertaSimple("Error", excepcion.getMessage(),
                     Alert.AlertType.ERROR);
         }
 
@@ -223,7 +211,7 @@ public class FXMLRegistrarAsistenciaExtemporaneaController implements Initializa
             }
             mostrarResultado(resultado);
         } catch (DAOException excepcion) {
-            Utilidades.mostrarAlertaSimple(TITULO_ERROR, excepcion.getMessage(),
+            Utilidades.mostrarAlertaSimple("Error", excepcion.getMessage(),
                     Alert.AlertType.ERROR);
             cerrarVentana();
         }

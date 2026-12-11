@@ -1,7 +1,7 @@
 /*
  * Autor: Miguel Ángel Aguilar Carrillo
  * Fecha de creación: 07/12/2026
- * Fecha de modificación: 07/12/2026
+ * Fecha de modificación: 11/12/2026
  * Descripción: Controlador del formulario de registro de estudiantes (CU-02).
  */
 
@@ -17,7 +17,6 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
-import javafx.util.StringConverter;
 import mx.uv.fei.scme.dominio.EstudianteServiceDM;
 import mx.uv.fei.scme.dominio.pojo.Area;
 import mx.uv.fei.scme.dominio.pojo.Estudiante;
@@ -34,11 +33,10 @@ public class FXMLRegistrarEstudianteController implements Initializable {
     private static final int LONGITUD_MAXIMA_CORREO = 100;
 
     private static final String TITULO_REGISTRO = "Registrar Estudiante";
-    private static final String TITULO_ERROR = "Error";
     private static final String MENSAJE_CAMPO_OBLIGATORIO = "Campo obligatorio";
-    private static final String MENSAJE_CANCELADO = "Operación cancelada";
 
     private final EstudianteServiceDM estudianteDM = new EstudianteServiceDM();
+    private String mensajeNotificacion;
 
     @FXML
     private TextField tfMatricula;
@@ -79,8 +77,12 @@ public class FXMLRegistrarEstudianteController implements Initializable {
     @Override
     public void initialize(URL url, ResourceBundle recursos) {
         configurarLimitesCampos();
-        configurarComboAreas();
+        Utilidades.configurarComboBox(cbArea, Area::getNombre);
         cargarAreasDisponibles();
+    }
+
+    public String getMensajeNotificacion() {
+        return mensajeNotificacion;
     }
 
     @FXML
@@ -95,20 +97,18 @@ public class FXMLRegistrarEstudianteController implements Initializable {
                 Utilidades.mostrarAlertaSimple(TITULO_REGISTRO, resultado.getMensaje(),
                         Alert.AlertType.WARNING);
             } else {
-                Utilidades.mostrarAlertaSimple(TITULO_REGISTRO, resultado.getMensaje(),
-                        Alert.AlertType.INFORMATION);
+                mensajeNotificacion = resultado.getMensaje();
                 cerrarVentana();
             }
         } catch (DAOException excepcion) {
-            Utilidades.mostrarAlertaSimple(TITULO_ERROR, excepcion.getMessage(),
+            Utilidades.mostrarAlertaSimple("Error", excepcion.getMessage(),
                     Alert.AlertType.ERROR);
         }
     }
 
     @FXML
     private void clicBtnCancelar(ActionEvent evento) {
-        Utilidades.mostrarAlertaSimple(TITULO_REGISTRO, MENSAJE_CANCELADO,
-                Alert.AlertType.INFORMATION);
+        mensajeNotificacion = Utilidades.MENSAJE_OPERACION_CANCELADA;
         cerrarVentana();
     }
 
@@ -120,29 +120,12 @@ public class FXMLRegistrarEstudianteController implements Initializable {
         Utilidades.limitarLongitud(tfCorreo, LONGITUD_MAXIMA_CORREO);
     }
 
-    private void configurarComboAreas() {
-        cbArea.setConverter(new StringConverter<Area>() {
-            @Override
-            public String toString(Area area) {
-                if (area == null) {
-                    return "";
-                }
-                return area.getNombre();
-            }
-
-            @Override
-            public Area fromString(String texto) {
-                return null;
-            }
-        });
-    }
-
     private void cargarAreasDisponibles() {
         try {
             List<Area> areas = estudianteDM.obtenerAreasDisponibles();
             cbArea.getItems().setAll(areas);
         } catch (DAOException excepcion) {
-            Utilidades.mostrarAlertaSimple(TITULO_ERROR, excepcion.getMessage(),
+            Utilidades.mostrarAlertaSimple("Error", excepcion.getMessage(),
                     Alert.AlertType.ERROR);
         }
     }

@@ -1,7 +1,7 @@
 /*
  * Autor: Miguel Ángel Aguilar Carrillo
  * Fecha de creación: 07/12/2026
- * Fecha de modificación: 07/12/2026
+ * Fecha de modificación: 11/12/2026
  * Descripción: Controlador de la pantalla para asignar un curso a estudiantes (CU-15).
  */
 
@@ -25,24 +25,21 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.cell.CheckBoxTableCell;
-import javafx.util.StringConverter;
 import mx.uv.fei.scme.dominio.AsignacionCursoServiceDM;
 import mx.uv.fei.scme.dominio.pojo.Curso;
 import mx.uv.fei.scme.dominio.pojo.Estudiante;
 import mx.uv.fei.scme.dominio.pojo.OperacionResultado;
-import mx.uv.fei.scme.dominio.pojo.Periodo;
 import mx.uv.fei.scme.excepciones.DAOException;
 import mx.uv.fei.scme.utilidad.Utilidades;
 
 public class FXMLAsignarCursoController implements Initializable {
 
     private static final String TITULO_ASIGNACION = "Asignar Curso";
-    private static final String TITULO_ERROR = "Error";
     private static final String FORMATO_SELECCIONADOS = "%d seleccionado(s)";
-    private static final String MENSAJE_CANCELADO = "Operación cancelada";
 
     private final AsignacionCursoServiceDM asignacionCursoDM = new AsignacionCursoServiceDM();
     private final Map<Integer, SimpleBooleanProperty> selecciones = new HashMap<>();
+    private String mensajeNotificacion;
 
     @FXML
     private TableView<Estudiante> tvEstudiantes;
@@ -68,15 +65,15 @@ public class FXMLAsignarCursoController implements Initializable {
     @FXML
     private ComboBox<Curso> cbCurso;
 
-    @FXML
-    private ComboBox<Periodo> cbPeriodo;
-
     @Override
     public void initialize(URL url, ResourceBundle recursos) {
         configurarTablaEstudiantes();
-        configurarComboCursos();
-        configurarComboPeriodos();
+        Utilidades.configurarComboBox(cbCurso, Curso::getNombre);
         cargarDatosIniciales();
+    }
+
+    public String getMensajeNotificacion() {
+        return mensajeNotificacion;
     }
 
     @FXML
@@ -92,29 +89,26 @@ public class FXMLAsignarCursoController implements Initializable {
     private void clicBtnAsignar(ActionEvent evento) {
         List<Integer> idsSeleccionados = obtenerIdsSeleccionados();
         Curso cursoSeleccionado = cbCurso.getValue();
-        Periodo periodoSeleccionado = cbPeriodo.getValue();
 
         try {
             OperacionResultado resultado = asignacionCursoDM.asignarCurso(
-                    idsSeleccionados, cursoSeleccionado, periodoSeleccionado);
+                    idsSeleccionados, cursoSeleccionado);
             if (resultado.isError()) {
                 Utilidades.mostrarAlertaSimple(TITULO_ASIGNACION, resultado.getMensaje(),
                         Alert.AlertType.WARNING);
             } else {
-                Utilidades.mostrarAlertaSimple(TITULO_ASIGNACION, resultado.getMensaje(),
-                        Alert.AlertType.INFORMATION);
+                mensajeNotificacion = resultado.getMensaje();
                 cerrarVentana();
             }
         } catch (DAOException excepcion) {
-            Utilidades.mostrarAlertaSimple(TITULO_ERROR, excepcion.getMessage(),
+            Utilidades.mostrarAlertaSimple("Error", excepcion.getMessage(),
                     Alert.AlertType.ERROR);
         }
     }
 
     @FXML
     private void clicBtnCancelar(ActionEvent evento) {
-        Utilidades.mostrarAlertaSimple(TITULO_ASIGNACION, MENSAJE_CANCELADO,
-                Alert.AlertType.INFORMATION);
+        mensajeNotificacion = Utilidades.MENSAJE_OPERACION_CANCELADA;
         cerrarVentana();
     }
 
@@ -138,53 +132,13 @@ public class FXMLAsignarCursoController implements Initializable {
                 celda -> new SimpleStringProperty(celda.getValue().getApellidos()));
     }
 
-    private void configurarComboCursos() {
-        cbCurso.setConverter(new StringConverter<Curso>() {
-            @Override
-            public String toString(Curso curso) {
-                if (curso == null) {
-                    return "";
-                }
-                return curso.getCodigo() + " - " + curso.getNombre();
-            }
-
-            @Override
-            public Curso fromString(String texto) {
-                return null;
-            }
-        });
-    }
-
-    private void configurarComboPeriodos() {
-        cbPeriodo.setConverter(new StringConverter<Periodo>() {
-            @Override
-            public String toString(Periodo periodo) {
-                if (periodo == null) {
-                    return "";
-                }
-                return periodo.getNombre();
-            }
-
-            @Override
-            public Periodo fromString(String texto) {
-                return null;
-            }
-        });
-    }
-
     private void cargarDatosIniciales() {
         try {
             tvEstudiantes.getItems().setAll(asignacionCursoDM.obtenerEstudiantesActivos());
             cbCurso.getItems().setAll(asignacionCursoDM.obtenerCursosDisponibles());
-            List<Periodo> periodos = asignacionCursoDM.obtenerPeriodosDisponibles();
-            cbPeriodo.getItems().setAll(periodos);
-            Periodo periodoReciente = asignacionCursoDM.obtenerPeriodoMasReciente(periodos);
-            if (periodoReciente != null) {
-                cbPeriodo.setValue(periodoReciente);
-            }
             actualizarConteoSeleccionados();
         } catch (DAOException excepcion) {
-            Utilidades.mostrarAlertaSimple(TITULO_ERROR, excepcion.getMessage(),
+            Utilidades.mostrarAlertaSimple("Error", excepcion.getMessage(),
                     Alert.AlertType.ERROR);
         }
     }

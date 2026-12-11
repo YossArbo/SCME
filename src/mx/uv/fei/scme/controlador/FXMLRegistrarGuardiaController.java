@@ -6,7 +6,7 @@
 /*
  * Autor: Heli Yosseline Arroyo Bonilla
  * Fecha de creación: 10/12/2026
- * Fecha de modificación: 10/12/2026
+ * Fecha de modificación: 11/12/2026
  * Descripción: Controlador de la ventana para registrar una guardia (CU-25).
  */
 
@@ -26,7 +26,6 @@ import javafx.scene.control.DateCell;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.stage.Stage;
-import javafx.util.StringConverter;
 import mx.uv.fei.scme.dominio.GuardiaServiceDM;
 import mx.uv.fei.scme.dominio.pojo.Guardia;
 import mx.uv.fei.scme.dominio.pojo.OperacionResultado;
@@ -39,11 +38,9 @@ public class FXMLRegistrarGuardiaController implements Initializable {
     private static final int MINUTOS_POR_HORA = 60;
 
     private static final String TITULO_REGISTRO = "Registrar guardia";
-    private static final String TITULO_ERROR = "Error";
     private static final String FORMATO_DOS_DIGITOS = "%02d";
     private static final String MENSAJE_CAMPOS_INVALIDOS =
             "Por favor, complete correctamente todos los campos obligatorios";
-    private static final String MENSAJE_OPERACION_CANCELADA = "Operación cancelada";
     private static final String MENSAJE_SELECCIONAR_DIA = "Seleccione un día";
     private static final String MENSAJE_SELECCIONAR_HORA = "Seleccione la hora y el minuto";
     private static final String MENSAJE_HORA_PASADA = "Seleccione una hora posterior a la actual";
@@ -109,7 +106,7 @@ public class FXMLRegistrarGuardiaController implements Initializable {
 
     @FXML
     private void clicBtnCancelar(ActionEvent evento) {
-        mensajeNotificacion = MENSAJE_OPERACION_CANCELADA;
+        mensajeNotificacion = Utilidades.MENSAJE_OPERACION_CANCELADA;
         cerrarVentana();
     }
 
@@ -117,17 +114,8 @@ public class FXMLRegistrarGuardiaController implements Initializable {
         for (int valor = 0; valor < cantidad; valor++) {
             selector.getItems().add(valor);
         }
-        selector.setConverter(new StringConverter<Integer>() {
-            @Override
-            public String toString(Integer valor) {
-                return valor == null ? "" : String.format(FORMATO_DOS_DIGITOS, valor);
-            }
-
-            @Override
-            public Integer fromString(String texto) {
-                return null;
-            }
-        });
+        Utilidades.configurarComboBox(selector,
+                valor -> String.format(FORMATO_DOS_DIGITOS, valor));
     }
 
     private boolean validarFormulario() {
@@ -200,7 +188,7 @@ public class FXMLRegistrarGuardiaController implements Initializable {
                 cerrarVentana();
             }
         } catch (DAOException excepcion) {
-            Utilidades.mostrarAlertaSimple(TITULO_ERROR, excepcion.getMessage(),
+            Utilidades.mostrarAlertaSimple("Error", excepcion.getMessage(),
                     Alert.AlertType.ERROR);
             cerrarVentana();
         }

@@ -39,8 +39,6 @@ public class FXMLValidarConstanciaController implements Initializable {
 
     private static final String TITULO_VALIDAR = "Validar Constancia";
     private static final String TITULO_REVISION = "Revisión de Constancia";
-    private static final String TITULO_ERROR = "Error";
-    private static final String MENSAJE_SIN_RESULTADOS = "Sin resultados";
     private static final String MENSAJE_SELECCION_INCOMPLETA =
             "Seleccione una constancia y un estado válido para continuar";
     private static final String MENSAJE_ERROR_VENTANA =
@@ -79,7 +77,7 @@ public class FXMLValidarConstanciaController implements Initializable {
             List<Constancia> constancias = constanciaDM.buscarPorCriterio(tfCriterio.getText());
             tvConstancias.getItems().setAll(constancias);
         } catch (DAOException excepcion) {
-            Utilidades.mostrarAlertaSimple(TITULO_ERROR, excepcion.getMessage(),
+            Utilidades.mostrarAlertaSimple("Error", excepcion.getMessage(),
                     Alert.AlertType.ERROR);
         }
     }
@@ -96,13 +94,13 @@ public class FXMLValidarConstanciaController implements Initializable {
         try {
             Constancia detalle = constanciaDM.obtenerDetalle(seleccionada.getIdInscripcion());
             if (detalle == null) {
-                Utilidades.mostrarAlertaSimple(TITULO_VALIDAR, MENSAJE_SIN_RESULTADOS,
+                Utilidades.mostrarAlertaSimple(TITULO_VALIDAR, "Sin resultados",
                         Alert.AlertType.WARNING);
                 return;
             }
             abrirRevision(detalle);
         } catch (DAOException excepcion) {
-            Utilidades.mostrarAlertaSimple(TITULO_ERROR, excepcion.getMessage(),
+            Utilidades.mostrarAlertaSimple("Error", excepcion.getMessage(),
                     Alert.AlertType.ERROR);
         }
     }
@@ -113,7 +111,7 @@ public class FXMLValidarConstanciaController implements Initializable {
     }
 
     private void configurarTabla() {
-        tvConstancias.setPlaceholder(new Label(MENSAJE_SIN_RESULTADOS));
+        tvConstancias.setPlaceholder(new Label("Sin resultados"));
         colId.setCellValueFactory(
                 celda -> new SimpleIntegerProperty(celda.getValue().getIdInscripcion()));
         colDocumento.setCellValueFactory(
@@ -132,7 +130,7 @@ public class FXMLValidarConstanciaController implements Initializable {
         try {
             tvConstancias.getItems().setAll(constanciaDM.obtenerConstancias());
         } catch (DAOException excepcion) {
-            Utilidades.mostrarAlertaSimple(TITULO_ERROR, excepcion.getMessage(),
+            Utilidades.mostrarAlertaSimple("Error", excepcion.getMessage(),
                     Alert.AlertType.ERROR);
         }
     }
@@ -152,11 +150,15 @@ public class FXMLValidarConstanciaController implements Initializable {
             escenario.setResizable(false);
             escenario.showAndWait();
 
+            if (controlador.getMensajeNotificacion() != null) {
+                Utilidades.mostrarAlertaSimple(TITULO_REVISION,
+                        controlador.getMensajeNotificacion(), Alert.AlertType.INFORMATION);
+            }
             if (controlador.seActualizo()) {
                 clicBtnBuscar(null);
             }
         } catch (IOException excepcion) {
-            Utilidades.mostrarAlertaSimple(TITULO_ERROR, MENSAJE_ERROR_VENTANA,
+            Utilidades.mostrarAlertaSimple("Error", MENSAJE_ERROR_VENTANA,
                     Alert.AlertType.ERROR);
         }
     }

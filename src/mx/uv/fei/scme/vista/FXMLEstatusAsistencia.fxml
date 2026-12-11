@@ -2,8 +2,6 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
-<?import javafx.scene.control.CheckBox?>
-<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
@@ -23,21 +21,11 @@
             </font>
         </Label>
         <Label fx:id="lbFecha" textFill="#5f6b7a" />
-        <VBox spacing="4.0">
-            <children>
-                <Label text="Estudiante" />
-                <HBox spacing="10.0">
-                    <children>
-                        <ComboBox fx:id="cbEstudiante" maxWidth="1.7976931348623157E308"
-                                  onAction="#accionCbEstudiante" prefHeight="34.0"
-                                  promptText="Seleccione un estudiante" HBox.hgrow="ALWAYS" />
-                        <Button fx:id="btnConsultar" mnemonicParsing="false"
-                                onAction="#clicBtnConsultar" prefHeight="34.0" prefWidth="100.0"
-                                style="-fx-background-color: #e2e8f0;" text="Actualizar" />
-                    </children>
-                </HBox>
-            </children>
-        </VBox>
+        <Label fx:id="lbEstudiante" textFill="#1f4e8c">
+            <font>
+                <Font name="System Bold" size="14.0" />
+            </font>
+        </Label>
         <VBox spacing="8.0"
               style="-fx-background-color: #f8fafc; -fx-border-color: #cbd5e1; -fx-border-radius: 6; -fx-background-radius: 6;">
             <padding>
@@ -49,7 +37,7 @@
                         <Font name="System Bold" size="13.0" />
                     </font>
                 </Label>
-                <Label fx:id="lbEstatus" text="Seleccione un estudiante" textFill="#1f4e8c">
+                <Label fx:id="lbEstatus" text="Sin sesión de estudiante" textFill="#1f4e8c">
                     <font>
                         <Font name="System Bold" size="15.0" />
                     </font>
@@ -90,8 +78,6 @@
                 </HBox>
             </children>
         </VBox>
-        <CheckBox fx:id="chkExtemporanea" mnemonicParsing="false"
-                  text="Marcar como registro extemporáneo" />
         <HBox alignment="CENTER_RIGHT" spacing="10.0">
             <VBox.margin>
                 <Insets top="8.0" />
@@ -101,10 +87,6 @@
                         onAction="#clicBtnRegresar" prefHeight="36.0" prefWidth="100.0"
                         style="-fx-background-color: #e2e8f0;" text="Regresar" />
                 <Region HBox.hgrow="ALWAYS" />
-                <Button fx:id="btnRegistrarEntrada" mnemonicParsing="false"
-                        onAction="#clicBtnRegistrarEntrada" prefHeight="36.0" prefWidth="140.0"
-                        style="-fx-background-color: #1f4e8c;" text="Registrar entrada"
-                        textFill="white" />
                 <Button fx:id="btnRegistrarSalida" mnemonicParsing="false"
                         onAction="#clicBtnRegistrarSalida" prefHeight="36.0" prefWidth="130.0"
                         style="-fx-background-color: #1f4e8c;" text="Registrar salida"

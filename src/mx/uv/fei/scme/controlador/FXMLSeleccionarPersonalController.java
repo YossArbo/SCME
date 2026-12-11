@@ -42,7 +42,6 @@ public class FXMLSeleccionarPersonalController implements Initializable {
             "/mx/uv/fei/scme/vista/FXMLModificarPersonal.fxml";
 
     private static final String TITULO_ACTUALIZACION = "Actualizar personal";
-    private static final String TITULO_ERROR = "Error";
     private static final String TITULO_VENTANA_MODIFICAR = "Actualizar personal";
     private static final String MENSAJE_SELECCIONAR_PERSONAL =
             "Por favor, seleccione un integrante del personal para continuar";
@@ -119,7 +118,7 @@ public class FXMLSeleccionarPersonalController implements Initializable {
             List<Personal> personalActivo = personalDM.consultarPersonalActivo();
             tvPersonal.setItems(FXCollections.observableArrayList(personalActivo));
         } catch (DAOException excepcion) {
-            Utilidades.mostrarAlertaSimple(TITULO_ERROR, excepcion.getMessage(),
+            Utilidades.mostrarAlertaSimple("Error", excepcion.getMessage(),
                     Alert.AlertType.ERROR);
         }
     }
@@ -136,7 +135,7 @@ public class FXMLSeleccionarPersonalController implements Initializable {
                 cargarPersonal();
             }
         } catch (DAOException excepcion) {
-            Utilidades.mostrarAlertaSimple(TITULO_ERROR, excepcion.getMessage(),
+            Utilidades.mostrarAlertaSimple("Error", excepcion.getMessage(),
                     Alert.AlertType.ERROR);
             cerrarVentana();
         }
@@ -159,7 +158,7 @@ public class FXMLSeleccionarPersonalController implements Initializable {
 
             notificarResultado(controlador.getMensajeNotificacion());
         } catch (IOException excepcion) {
-            Utilidades.mostrarAlertaSimple(TITULO_ERROR, MENSAJE_ERROR_VENTANA,
+            Utilidades.mostrarAlertaSimple("Error", MENSAJE_ERROR_VENTANA,
                     Alert.AlertType.ERROR);
         }
     }

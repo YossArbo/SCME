@@ -14,6 +14,7 @@ package mx.uv.fei.scme.dominio;
 import java.util.Optional;
 import mx.uv.fei.scme.dominio.contrato.IAutenticacionDAO;
 import mx.uv.fei.scme.dominio.pojo.Autenticacion;
+import mx.uv.fei.scme.dominio.pojo.Estudiante;
 import mx.uv.fei.scme.dominio.pojo.Personal;
 import mx.uv.fei.scme.dominio.pojo.Rol;
 import mx.uv.fei.scme.excepciones.DAOException;
@@ -45,17 +46,27 @@ public class AutenticacionServiceDM {
     public Autenticacion verificarCredenciales(String nombreUsuario, String contrasenia)
             throws DAOException {
         Autenticacion respuesta =
-                new Autenticacion(false, MENSAJE_CAMPOS_INVALIDOS, null);
+                new Autenticacion(false, MENSAJE_CAMPOS_INVALIDOS, (Personal) null);
 
         if (tieneTexto(nombreUsuario) && tieneTexto(contrasenia)) {
+            String usuarioLimpio = nombreUsuario.trim();
             String contraseniaCifrada = Cifrado.generarCifradoSHA256(contrasenia);
             Optional<Personal> personal = autenticacionDAO.buscarPorCredenciales(
-                    nombreUsuario.trim(), contraseniaCifrada);
+                    usuarioLimpio, contraseniaCifrada);
             if (personal.isPresent() && tieneAcceso(personal.get())) {
                 respuesta = new Autenticacion(true,
                         MENSAJE_BIENVENIDA + personal.get().getNombre(), personal.get());
             } else {
-                respuesta.setMensaje(MENSAJE_CREDENCIALES_INCORRECTAS);
+                Optional<Estudiante> estudiante =
+                        autenticacionDAO.buscarEstudiantePorCredenciales(
+                                usuarioLimpio, contraseniaCifrada);
+                if (estudiante.isPresent()) {
+                    respuesta = new Autenticacion(true,
+                            MENSAJE_BIENVENIDA + estudiante.get().getNombre(),
+                            estudiante.get());
+                } else {
+                    respuesta.setMensaje(MENSAJE_CREDENCIALES_INCORRECTAS);
+                }
             }
         }
 

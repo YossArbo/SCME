@@ -5,6 +5,7 @@ USE scme_db;
 -- Datos de prueba. Credenciales para iniciar sesión:
 --   Coordinadora:    usuario crojas    contraseña Cl1n!ca-Co01
 --   Administrativo:  usuario lherrera  contraseña Cl1n!ca-Ad02
+--   Estudiante:      usuario S24013297 contraseña Estud1@nte01
 
 INSERT INTO usuario (id_usuario, nombre, apellidos, correo, telefono) VALUES
     (1, 'Carmen', 'Rojas Luna', 'c.rojas@clinica.edu.mx', '55 1200 4567'),
@@ -25,7 +26,8 @@ INSERT INTO personal (id_usuario, no_personal, rol, especialidad) VALUES
 
 INSERT INTO cuenta (id_usuario, nombre_usuario, contrasenia) VALUES
     (1, 'crojas', SHA2('Cl1n!ca-Co01', 256)),
-    (2, 'lherrera', SHA2('Cl1n!ca-Ad02', 256));
+    (2, 'lherrera', SHA2('Cl1n!ca-Ad02', 256)),
+    (5, 'S24013297', SHA2('Estud1@nte01', 256));
 
 INSERT INTO horario (id_horario) VALUES
     (1),
@@ -68,10 +70,10 @@ INSERT INTO curso (id_curso, codigo, nombre, descripcion, cupo) VALUES
     (3, 'FAR-301-A', 'Farmacología Clínica', 'Principios de farmacocinética y farmacodinamia', 30),
     (4, 'BIO-401-A', 'Bioética y Legislación Médica', 'Normativa clínica y ética profesional', 35);
 
-INSERT INTO inscripcion (id_inscripcion, id_estudiante, id_curso, fecha_asignacion, id_periodo) VALUES
-    (1, 5, 1, '2026-08-20', 2),
-    (2, 6, 1, '2026-08-20', 2),
-    (3, 5, 2, '2026-09-01', 2);
+INSERT INTO inscripcion (id_inscripcion, id_estudiante, id_curso, fecha_asignacion) VALUES
+    (1, 5, 1, '2026-08-20'),
+    (2, 6, 1, '2026-08-20'),
+    (3, 5, 2, '2026-09-01');
 
 INSERT INTO constancia (id_inscripcion, documento, estado, folio, comentarios, id_periodo) VALUES
     (1, 'constancia_anatomia_S24013297.pdf', 'ACREDITADA', 'CONST-2026-001', 'Documento validado correctamente', 2),

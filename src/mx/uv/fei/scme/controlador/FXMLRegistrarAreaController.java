@@ -28,11 +28,10 @@ public class FXMLRegistrarAreaController implements Initializable {
     private static final int LONGITUD_MAXIMA_CUPO = 4;
 
     private static final String TITULO_REGISTRO = "Registrar Área";
-    private static final String TITULO_ERROR = "Error";
     private static final String MENSAJE_CAMPO_OBLIGATORIO = "Campo obligatorio";
-    private static final String MENSAJE_CANCELADO = "Operación cancelada";
 
     private final AreaServiceDM areaDM = new AreaServiceDM();
+    private String mensajeNotificacion;
 
     @FXML
     private TextField tfCodigo;
@@ -59,6 +58,10 @@ public class FXMLRegistrarAreaController implements Initializable {
         Utilidades.configurarCampoNumerico(tfCupo, LONGITUD_MAXIMA_CUPO);
     }
 
+    public String getMensajeNotificacion() {
+        return mensajeNotificacion;
+    }
+
     @FXML
     private void clicBtnRegistrar(ActionEvent evento) {
         actualizarIndicadoresVacios();
@@ -71,20 +74,18 @@ public class FXMLRegistrarAreaController implements Initializable {
                 Utilidades.mostrarAlertaSimple(TITULO_REGISTRO, resultado.getMensaje(),
                         Alert.AlertType.WARNING);
             } else {
-                Utilidades.mostrarAlertaSimple(TITULO_REGISTRO, resultado.getMensaje(),
-                        Alert.AlertType.INFORMATION);
+                mensajeNotificacion = resultado.getMensaje();
                 cerrarVentana();
             }
         } catch (DAOException excepcion) {
-            Utilidades.mostrarAlertaSimple(TITULO_ERROR, excepcion.getMessage(),
+            Utilidades.mostrarAlertaSimple("Error", excepcion.getMessage(),
                     Alert.AlertType.ERROR);
         }
     }
 
     @FXML
     private void clicBtnCancelar(ActionEvent evento) {
-        Utilidades.mostrarAlertaSimple(TITULO_REGISTRO, MENSAJE_CANCELADO,
-                Alert.AlertType.INFORMATION);
+        mensajeNotificacion = Utilidades.MENSAJE_OPERACION_CANCELADA;
         cerrarVentana();
     }
 

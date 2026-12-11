@@ -1,7 +1,7 @@
 /*
  * Autor: Miguel Ángel Aguilar Carrillo
  * Fecha de creación: 07/12/2026
- * Fecha de modificación: 07/12/2026
+ * Fecha de modificación: 11/12/2026
  * Descripción: Controlador de la vista para consultar y registrar el estatus diario de asistencia.
  */
 
@@ -18,10 +18,7 @@ import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
-import javafx.scene.control.CheckBox;
-import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
-import javafx.util.StringConverter;
 import mx.uv.fei.scme.dominio.AsistenciaServiceDM;
 import mx.uv.fei.scme.dominio.pojo.Asistencia;
 import mx.uv.fei.scme.dominio.pojo.Estudiante;
@@ -37,10 +34,9 @@ public class FXMLEstatusAsistenciaController implements Initializable {
             DateTimeFormatter.ofPattern("HH:mm");
 
     private static final String TITULO_ASISTENCIA = "Estatus de Asistencia";
-    private static final String TITULO_ERROR = "Error";
     private static final String PREFIJO_FECHA = "Fecha: ";
     private static final String SIN_DATO = "--";
-    private static final String ESTATUS_SIN_ESTUDIANTE = "Seleccione un estudiante";
+    private static final String ESTATUS_SIN_ESTUDIANTE = "Sin sesión de estudiante";
     private static final String ESTATUS_SIN_ENTRADA = "Sin registro de entrada";
     private static final String ESTATUS_ENTRADA_REGISTRADA =
             "Entrada registrada — Recuerde registrar su hora de salida";
@@ -49,13 +45,14 @@ public class FXMLEstatusAsistenciaController implements Initializable {
     private static final String TIPO_EXTEMPORANEA = "Extemporánea";
 
     private final AsistenciaServiceDM asistenciaDM = new AsistenciaServiceDM();
+    private Estudiante estudianteActual;
     private Asistencia asistenciaActual;
 
     @FXML
     private Label lbFecha;
 
     @FXML
-    private ComboBox<Estudiante> cbEstudiante;
+    private Label lbEstudiante;
 
     @FXML
     private Label lbEstatus;
@@ -70,51 +67,23 @@ public class FXMLEstatusAsistenciaController implements Initializable {
     private Label lbTipo;
 
     @FXML
-    private CheckBox chkExtemporanea;
-
-    @FXML
-    private Button btnRegistrarEntrada;
-
-    @FXML
     private Button btnRegistrarSalida;
 
     @Override
     public void initialize(URL url, ResourceBundle recursos) {
         lbFecha.setText(PREFIJO_FECHA + LocalDate.now().format(FORMATO_FECHA));
-        configurarComboEstudiantes();
-        cargarEstudiantes();
         limpiarEstado();
     }
 
     public void inicializarEstudiante(Estudiante estudiante) {
+        this.estudianteActual = estudiante;
         if (estudiante != null) {
-            cbEstudiante.getSelectionModel().select(estudiante);
+            lbEstudiante.setText(estudiante.getMatricula() + " - "
+                    + estudiante.getNombre() + " " + estudiante.getApellidos());
             consultarEstatusHoy();
-        }
-    }
-
-    @FXML
-    private void accionCbEstudiante(ActionEvent evento) {
-        consultarEstatusHoy();
-    }
-
-    @FXML
-    private void clicBtnConsultar(ActionEvent evento) {
-        consultarEstatusHoy();
-    }
-
-    @FXML
-    private void clicBtnRegistrarEntrada(ActionEvent evento) {
-        Estudiante estudiante = cbEstudiante.getValue();
-        LocalTime horaActual = LocalTime.now().withNano(0);
-
-        try {
-            OperacionResultado resultado = asistenciaDM.registrarEntrada(
-                    estudiante, horaActual, chkExtemporanea.isSelected());
-            mostrarResultadoYRefrescar(resultado);
-        } catch (DAOException excepcion) {
-            Utilidades.mostrarAlertaSimple(TITULO_ERROR, excepcion.getMessage(),
-                    Alert.AlertType.ERROR);
+        } else {
+            lbEstudiante.setText("");
+            limpiarEstado();
         }
     }
 
@@ -124,10 +93,10 @@ public class FXMLEstatusAsistenciaController implements Initializable {
 
         try {
             OperacionResultado resultado = asistenciaDM.registrarSalida(
-                    asistenciaActual, horaActual, chkExtemporanea.isSelected());
+                    asistenciaActual, horaActual, false);
             mostrarResultadoYRefrescar(resultado);
         } catch (DAOException excepcion) {
-            Utilidades.mostrarAlertaSimple(TITULO_ERROR, excepcion.getMessage(),
+            Utilidades.mostrarAlertaSimple("Error", excepcion.getMessage(),
                     Alert.AlertType.ERROR);
         }
     }
@@ -148,50 +117,22 @@ public class FXMLEstatusAsistenciaController implements Initializable {
         }
     }
 
-    private void configurarComboEstudiantes() {
-        cbEstudiante.setConverter(new StringConverter<Estudiante>() {
-            @Override
-            public String toString(Estudiante estudiante) {
-                if (estudiante == null) {
-                    return "";
-                }
-                return estudiante.getMatricula() + " - "
-                        + estudiante.getNombre() + " " + estudiante.getApellidos();
-            }
-
-            @Override
-            public Estudiante fromString(String texto) {
-                return null;
-            }
-        });
-    }
-
-    private void cargarEstudiantes() {
-        try {
-            cbEstudiante.getItems().setAll(asistenciaDM.obtenerEstudiantesActivos());
-        } catch (DAOException excepcion) {
-            Utilidades.mostrarAlertaSimple(TITULO_ERROR, excepcion.getMessage(),
-                    Alert.AlertType.ERROR);
-        }
-    }
-
     private void consultarEstatusHoy() {
-        Estudiante estudiante = cbEstudiante.getValue();
-        if (estudiante == null) {
+        if (estudianteActual == null) {
             limpiarEstado();
             return;
         }
 
         try {
             Optional<Asistencia> resultado =
-                    asistenciaDM.consultarAsistenciaHoy(estudiante.getIdUsuario());
+                    asistenciaDM.consultarAsistenciaHoy(estudianteActual.getIdUsuario());
             if (!resultado.isPresent()) {
                 mostrarSinEntrada();
             } else {
                 mostrarAsistencia(resultado.get());
             }
         } catch (DAOException excepcion) {
-            Utilidades.mostrarAlertaSimple(TITULO_ERROR, excepcion.getMessage(),
+            Utilidades.mostrarAlertaSimple("Error", excepcion.getMessage(),
                     Alert.AlertType.ERROR);
         }
     }
@@ -202,7 +143,6 @@ public class FXMLEstatusAsistenciaController implements Initializable {
         lbHoraEntrada.setText(SIN_DATO);
         lbHoraSalida.setText(SIN_DATO);
         lbTipo.setText(SIN_DATO);
-        btnRegistrarEntrada.setDisable(true);
         btnRegistrarSalida.setDisable(true);
     }
 
@@ -212,7 +152,6 @@ public class FXMLEstatusAsistenciaController implements Initializable {
         lbHoraEntrada.setText(SIN_DATO);
         lbHoraSalida.setText(SIN_DATO);
         lbTipo.setText(SIN_DATO);
-        btnRegistrarEntrada.setDisable(false);
         btnRegistrarSalida.setDisable(true);
     }
 
@@ -220,7 +159,6 @@ public class FXMLEstatusAsistenciaController implements Initializable {
         asistenciaActual = asistencia;
         lbHoraEntrada.setText(asistencia.getHoraEntrada().format(FORMATO_HORA));
         lbTipo.setText(asistencia.isExtemporanea() ? TIPO_EXTEMPORANEA : TIPO_NORMAL);
-        btnRegistrarEntrada.setDisable(true);
 
         if (asistencia.getHoraSalida() == null) {
             lbEstatus.setText(ESTATUS_ENTRADA_REGISTRADA);

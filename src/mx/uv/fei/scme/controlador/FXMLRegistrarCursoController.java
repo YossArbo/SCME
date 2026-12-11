@@ -30,11 +30,10 @@ public class FXMLRegistrarCursoController implements Initializable {
     private static final int LONGITUD_MAXIMA_CUPO = 3;
 
     private static final String TITULO_REGISTRO = "Registrar Curso";
-    private static final String TITULO_ERROR = "Error";
     private static final String MENSAJE_CAMPO_OBLIGATORIO = "Campo obligatorio";
-    private static final String MENSAJE_CANCELADO = "Operación cancelada";
 
     private final CursoServiceDM cursoDM = new CursoServiceDM();
+    private String mensajeNotificacion;
 
     @FXML
     private TextField tfCodigo;
@@ -68,6 +67,10 @@ public class FXMLRegistrarCursoController implements Initializable {
         Utilidades.limitarLongitud(taDescripcion, LONGITUD_MAXIMA_DESCRIPCION);
     }
 
+    public String getMensajeNotificacion() {
+        return mensajeNotificacion;
+    }
+
     @FXML
     private void clicBtnRegistrar(ActionEvent evento) {
         actualizarIndicadoresVacios();
@@ -80,20 +83,18 @@ public class FXMLRegistrarCursoController implements Initializable {
                 Utilidades.mostrarAlertaSimple(TITULO_REGISTRO, resultado.getMensaje(),
                         Alert.AlertType.WARNING);
             } else {
-                Utilidades.mostrarAlertaSimple(TITULO_REGISTRO, resultado.getMensaje(),
-                        Alert.AlertType.INFORMATION);
+                mensajeNotificacion = resultado.getMensaje();
                 cerrarVentana();
             }
         } catch (DAOException excepcion) {
-            Utilidades.mostrarAlertaSimple(TITULO_ERROR, excepcion.getMessage(),
+            Utilidades.mostrarAlertaSimple("Error", excepcion.getMessage(),
                     Alert.AlertType.ERROR);
         }
     }
 
     @FXML
     private void clicBtnCancelar(ActionEvent evento) {
-        Utilidades.mostrarAlertaSimple(TITULO_REGISTRO, MENSAJE_CANCELADO,
-                Alert.AlertType.INFORMATION);
+        mensajeNotificacion = Utilidades.MENSAJE_OPERACION_CANCELADA;
         cerrarVentana();
     }
 

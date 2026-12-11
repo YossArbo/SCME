@@ -1,7 +1,7 @@
 /*
  * Autor: Heli Yosseline Arroyo Bonilla
  * Fecha de creación: 28/11/2026
- * Fecha de modificación: 07/12/2026
+ * Fecha de modificación: 11/12/2026
  * Descripción: Operaciones comunes de alertas y validación de datos.
  */
 
@@ -13,17 +13,22 @@ import java.sql.Types;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.regex.Pattern;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TextFormatter;
 import javafx.scene.control.TextInputControl;
+import javafx.util.StringConverter;
 import mx.uv.fei.scme.dominio.pojo.Rol;
 
 public final class Utilidades {
+
+    public static final String MENSAJE_OPERACION_CANCELADA = "Operación cancelada";
 
     private static final String MENSAJE_CAMPO_OBLIGATORIO = "Campo obligatorio";
     private static final String MENSAJE_CAMPO_EXTENSO = "Excede la longitud permitida";
@@ -202,5 +207,27 @@ public final class Utilidades {
 
         etiquetaError.setText(mensaje);
         return mensaje.isEmpty();
+    }
+
+    public static <T> void configurarComboBox(ComboBox<T> comboBox,
+            Function<T, String> extractorTexto) {
+        comboBox.setConverter(new StringConverter<T>() {
+            @Override
+            public String toString(T elemento) {
+                String texto = "";
+
+                if (elemento != null) {
+                    String resultado = extractorTexto.apply(elemento);
+                    texto = resultado != null ? resultado : "";
+                }
+
+                return texto;
+            }
+
+            @Override
+            public T fromString(String texto) {
+                return null;
+            }
+        });
     }
 }

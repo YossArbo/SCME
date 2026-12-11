@@ -6,7 +6,7 @@
 /*
  * Autor: Heli Yosseline Arroyo Bonilla
  * Fecha de creación: 06/12/2026
- * Fecha de modificación: 10/12/2026
+ * Fecha de modificación: 11/12/2026
  * Descripción: Controlador de la ventana para registrar personal (CU-05).
  */
 
@@ -22,7 +22,6 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
-import javafx.util.StringConverter;
 import mx.uv.fei.scme.dominio.PersonalServiceDM;
 import mx.uv.fei.scme.dominio.pojo.OperacionResultado;
 import mx.uv.fei.scme.dominio.pojo.Personal;
@@ -40,10 +39,8 @@ public class FXMLRegistrarPersonalController implements Initializable {
     private static final int LONGITUD_MAXIMA_ESPECIALIDAD = 60;
     
     private static final String TITULO_REGISTRO = "Registrar personal";
-    private static final String TITULO_ERROR = "Error";
     private static final String MENSAJE_CAMPOS_INVALIDOS =
             "Por favor, complete correctamente todos los campos obligatorios";
-    private static final String MENSAJE_OPERACION_CANCELADA = "Operación cancelada";
     private static final String MENSAJE_ROL_OBLIGATORIO = "Seleccione un rol";
     private static final String TEXTO_ESPECIALIDAD_NO_APLICA =
             "No aplica para personal administrativo";
@@ -102,17 +99,7 @@ public class FXMLRegistrarPersonalController implements Initializable {
     @Override
     public void initialize(URL ubicacion, ResourceBundle recursos) {
         cbRol.getItems().addAll(Rol.DOCENTE, Rol.ADMINISTRATIVO);
-        cbRol.setConverter(new StringConverter<Rol>() {
-            @Override
-            public String toString(Rol rol) {
-                return Utilidades.formatearRol(rol);
-            }
-
-            @Override
-            public Rol fromString(String texto) {
-                return null;
-            }
-        });
+        Utilidades.configurarComboBox(cbRol, Utilidades::formatearRol);
     }
 
     public String getMensajeNotificacion() {
@@ -145,7 +132,7 @@ public class FXMLRegistrarPersonalController implements Initializable {
 
     @FXML
     private void clicBtnCancelar(ActionEvent evento) {
-        mensajeNotificacion = MENSAJE_OPERACION_CANCELADA;
+        mensajeNotificacion = Utilidades.MENSAJE_OPERACION_CANCELADA;
         cerrarVentana();
     }
 
@@ -209,7 +196,7 @@ public class FXMLRegistrarPersonalController implements Initializable {
                 cerrarVentana();
             }
         } catch (DAOException excepcion) {
-            Utilidades.mostrarAlertaSimple(TITULO_ERROR, excepcion.getMessage(),
+            Utilidades.mostrarAlertaSimple("Error", excepcion.getMessage(),
                     Alert.AlertType.ERROR);
             cerrarVentana();
         }

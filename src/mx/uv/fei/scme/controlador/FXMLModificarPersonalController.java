@@ -37,10 +37,8 @@ public class FXMLModificarPersonalController {
     
     private static final String TITULO_ACTUALIZACION = "Actualizar personal";
     private static final String TITULO_ELIMINACION = "Eliminar personal";
-    private static final String TITULO_ERROR = "Error";
     private static final String MENSAJE_CAMPOS_INVALIDOS =
             "Por favor, complete correctamente todos los campos obligatorios";
-    private static final String MENSAJE_OPERACION_CANCELADA = "Operación cancelada";
     private static final String MENSAJE_CONFIRMAR_ELIMINACION =
             "¿Está seguro de que desea eliminar este usuario? "
             + "Esta acción no podrá ser revertida.";
@@ -134,7 +132,7 @@ public void inicializarInformacion(Personal personal, Rol rolSesion) {
 
     @FXML
     private void clicBtnCancelar(ActionEvent evento) {
-        mensajeNotificacion = MENSAJE_OPERACION_CANCELADA;
+        mensajeNotificacion = Utilidades.MENSAJE_OPERACION_CANCELADA;
         cerrarVentana();
     }
     
@@ -212,7 +210,7 @@ public void inicializarInformacion(Personal personal, Rol rolSesion) {
                 cerrarVentana();
             }
         } catch (DAOException excepcion) {
-            Utilidades.mostrarAlertaSimple(TITULO_ERROR, excepcion.getMessage(),
+            Utilidades.mostrarAlertaSimple("Error", excepcion.getMessage(),
                     Alert.AlertType.ERROR);
             cerrarVentana();
         }
@@ -230,7 +228,7 @@ public void inicializarInformacion(Personal personal, Rol rolSesion) {
                 cerrarVentana();
             }
         } catch (DAOException excepcion) {
-            Utilidades.mostrarAlertaSimple(TITULO_ERROR, excepcion.getMessage(),
+            Utilidades.mostrarAlertaSimple("Error", excepcion.getMessage(),
                     Alert.AlertType.ERROR);
             cerrarVentana();
         }

@@ -50,7 +50,33 @@ public class AsistenciaServiceDM {
             "Se ha registrado la hora de entrada a las ";
     private static final String MENSAJE_SALIDA_GUARDADA =
             "Se ha registrado la hora de salida a las ";
+    private static final String MENSAJE_RECORDATORIO_SALIDA =
+            "Recuerde registrar su hora de salida";
     private static final String MENSAJE_CONTRATO_NULO = "El contrato es obligatorio";
+
+    public enum EstadoAsistenciaInicio {
+        ENTRADA_REGISTRADA,
+        PENDIENTE_SALIDA,
+        COMPLETA
+    }
+
+    public static final class ResultadoInicioAsistencia {
+        private final EstadoAsistenciaInicio estado;
+        private final String mensaje;
+
+        public ResultadoInicioAsistencia(EstadoAsistenciaInicio estado, String mensaje) {
+            this.estado = estado;
+            this.mensaje = mensaje;
+        }
+
+        public EstadoAsistenciaInicio getEstado() {
+            return estado;
+        }
+
+        public String getMensaje() {
+            return mensaje;
+        }
+    }
 
     private final IAsistenciaDAO asistenciaDAO;
     private final IEstudianteDAO estudianteDAO;
@@ -229,5 +255,36 @@ public class AsistenciaServiceDM {
         }
 
         return sonValidos;
+    }
+
+    public ResultadoInicioAsistencia evaluarAsistenciaAutomatica(Estudiante estudiante,
+            LocalTime horaActual) throws DAOException {
+        if (estudiante == null || !Utilidades.esEnteroPositivo(estudiante.getIdUsuario())) {
+            throw new IllegalArgumentException(MENSAJE_SELECCIONE_ESTUDIANTE);
+        }
+
+        Optional<Asistencia> asistenciaHoy = consultarAsistenciaHoy(estudiante.getIdUsuario());
+        if (!asistenciaHoy.isPresent()) {
+            OperacionResultado resultado = registrarEntrada(estudiante, horaActual, false);
+            return new ResultadoInicioAsistencia(
+                    EstadoAsistenciaInicio.ENTRADA_REGISTRADA, resultado.getMensaje());
+        }
+
+        if (asistenciaHoy.get().getHoraSalida() == null) {
+            return new ResultadoInicioAsistencia(
+                    EstadoAsistenciaInicio.PENDIENTE_SALIDA, MENSAJE_RECORDATORIO_SALIDA);
+        }
+
+        return new ResultadoInicioAsistencia(EstadoAsistenciaInicio.COMPLETA, "");
+    }
+
+    public OperacionResultado registrarSalidaHoy(Estudiante estudiante, LocalTime horaSalida)
+            throws DAOException {
+        if (estudiante == null || !Utilidades.esEnteroPositivo(estudiante.getIdUsuario())) {
+            return new OperacionResultado(true, MENSAJE_SELECCIONE_ESTUDIANTE);
+        }
+
+        Optional<Asistencia> asistenciaHoy = consultarAsistenciaHoy(estudiante.getIdUsuario());
+        return registrarSalida(asistenciaHoy.orElse(null), horaSalida, false);
     }
 }

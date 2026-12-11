@@ -52,13 +52,6 @@
                                   prefHeight="34.0" promptText="Seleccione un curso" />
                     </children>
                 </VBox>
-                <VBox prefWidth="180.0" spacing="4.0">
-                    <children>
-                        <Label text="Periodo" />
-                        <ComboBox fx:id="cbPeriodo" maxWidth="1.7976931348623157E308"
-                                  prefHeight="34.0" promptText="Seleccione un periodo" />
-                    </children>
-                </VBox>
                 <Region HBox.hgrow="SOMETIMES" />
                 <Button fx:id="btnCancelar" cancelButton="true" mnemonicParsing="false"
                         onAction="#clicBtnCancelar" prefHeight="36.0" prefWidth="100.0"

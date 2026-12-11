@@ -16,6 +16,7 @@ public class Autenticacion {
     private boolean credencialesCorrectas;
     private String mensaje;
     private Personal personal;
+    private Estudiante estudiante;
 
     public Autenticacion() {}
 
@@ -23,6 +24,12 @@ public class Autenticacion {
         this.credencialesCorrectas = credencialesCorrectas;
         this.mensaje = mensaje;
         this.personal = personal;
+    }
+
+    public Autenticacion(boolean credencialesCorrectas, String mensaje, Estudiante estudiante) {
+        this.credencialesCorrectas = credencialesCorrectas;
+        this.mensaje = mensaje;
+        this.estudiante = estudiante;
     }
 
     public boolean isCredencialesCorrectas() {
@@ -47,5 +54,13 @@ public class Autenticacion {
 
     public void setPersonal(Personal personal) {
         this.personal = personal;
+    }
+
+    public Estudiante getEstudiante() {
+        return estudiante;
+    }
+
+    public void setEstudiante(Estudiante estudiante) {
+        this.estudiante = estudiante;
     }
 }

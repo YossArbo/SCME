@@ -28,12 +28,11 @@ public class FXMLRevisionConstanciaController implements Initializable {
     private static final int LONGITUD_MAXIMA_COMENTARIOS = 255;
 
     private static final String TITULO_REVISION = "Revisión de Constancia";
-    private static final String TITULO_ERROR = "Error";
-    private static final String MENSAJE_CANCELADO = "Operación cancelada";
 
     private final ConstanciaServiceDM constanciaDM = new ConstanciaServiceDM();
     private Constancia constanciaActual;
     private boolean actualizada;
+    private String mensajeNotificacion;
 
     @FXML
     private Label lbDocumento;
@@ -66,6 +65,10 @@ public class FXMLRevisionConstanciaController implements Initializable {
     public void initialize(URL url, ResourceBundle recursos) {
         Utilidades.limitarLongitud(taComentarios, LONGITUD_MAXIMA_COMENTARIOS);
         cbEstado.getItems().setAll(EstadoConstancia.values());
+    }
+
+    public String getMensajeNotificacion() {
+        return mensajeNotificacion;
     }
 
     public void inicializarConstancia(Constancia constancia) {
@@ -112,20 +115,18 @@ public class FXMLRevisionConstanciaController implements Initializable {
                         Alert.AlertType.WARNING);
             } else {
                 actualizada = true;
-                Utilidades.mostrarAlertaSimple(TITULO_REVISION, resultado.getMensaje(),
-                        Alert.AlertType.INFORMATION);
+                mensajeNotificacion = resultado.getMensaje();
                 cerrarVentana();
             }
         } catch (DAOException excepcion) {
-            Utilidades.mostrarAlertaSimple(TITULO_ERROR, excepcion.getMessage(),
+            Utilidades.mostrarAlertaSimple("Error", excepcion.getMessage(),
                     Alert.AlertType.ERROR);
         }
     }
 
     @FXML
     private void clicBtnCancelar(ActionEvent evento) {
-        Utilidades.mostrarAlertaSimple(TITULO_REVISION, MENSAJE_CANCELADO,
-                Alert.AlertType.INFORMATION);
+        mensajeNotificacion = Utilidades.MENSAJE_OPERACION_CANCELADA;
         cerrarVentana();
     }
 

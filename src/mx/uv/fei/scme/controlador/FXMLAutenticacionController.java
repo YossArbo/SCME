@@ -26,7 +26,6 @@ import javafx.stage.Modality;
 import javafx.stage.Stage;
 import mx.uv.fei.scme.dominio.AutenticacionServiceDM;
 import mx.uv.fei.scme.dominio.pojo.Autenticacion;
-import mx.uv.fei.scme.dominio.pojo.Personal;
 import mx.uv.fei.scme.excepciones.DAOException;
 import mx.uv.fei.scme.utilidad.Utilidades;
 
@@ -38,7 +37,6 @@ public class FXMLAutenticacionController {
     private static final int LONGITUD_MAXIMA_CONTRASENIA = 64;
 
     private static final String TITULO_ACCESO = "Inicio de sesión";
-    private static final String TITULO_ERROR = "Error";
     private static final String TITULO_PRINCIPAL = "SCME - Módulo de Gestión";
     private static final String MENSAJE_CAMPO_OBLIGATORIO = "Campo obligatorio";
     private static final String MENSAJE_CAMPO_EXTENSO = "Excede la longitud permitida";
@@ -91,25 +89,29 @@ public class FXMLAutenticacionController {
             if (respuesta.isCredencialesCorrectas()) {
                 Utilidades.mostrarAlertaSimple(TITULO_ACCESO, respuesta.getMensaje(),
                         Alert.AlertType.INFORMATION);
-                irVentanaPrincipal(respuesta.getPersonal());
+                irVentanaPrincipal(respuesta);
             } else {
                 pfContrasenia.clear();
                 Utilidades.mostrarAlertaSimple(TITULO_ACCESO, respuesta.getMensaje(),
                         Alert.AlertType.WARNING);
             }
         } catch (DAOException excepcion) {
-            Utilidades.mostrarAlertaSimple(TITULO_ERROR, excepcion.getMessage(),
+            Utilidades.mostrarAlertaSimple("Error", excepcion.getMessage(),
                     Alert.AlertType.ERROR);
         }
     }
 
-    private void irVentanaPrincipal(Personal personal) {
+    private void irVentanaPrincipal(Autenticacion autenticacion) {
         try {
             FXMLLoader cargador =
                     new FXMLLoader(getClass().getResource(RUTA_VENTANA_PRINCIPAL));
             Parent vista = cargador.load();
             FXMLPrincipalController controlador = cargador.getController();
-            controlador.inicializarInformacion(personal);
+            if (autenticacion.getPersonal() != null) {
+                controlador.inicializarInformacion(autenticacion.getPersonal());
+            } else {
+                controlador.inicializarEstudiante(autenticacion.getEstudiante());
+            }
 
             Stage escenarioPrincipal = new Stage();
             escenarioPrincipal.setScene(new Scene(vista));
@@ -118,7 +120,7 @@ public class FXMLAutenticacionController {
             tfUsuario.getScene().getWindow().hide();
             escenarioPrincipal.showAndWait();
         } catch (IOException excepcion) {
-            Utilidades.mostrarAlertaSimple(TITULO_ERROR, MENSAJE_ERROR_VENTANA,
+            Utilidades.mostrarAlertaSimple("Error", MENSAJE_ERROR_VENTANA,
                     Alert.AlertType.ERROR);
         }
     }

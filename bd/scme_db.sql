@@ -130,14 +130,11 @@ CREATE TABLE inscripcion (
     id_estudiante INT NOT NULL,
     id_curso INT NOT NULL,
     fecha_asignacion DATE NOT NULL,
-    id_periodo INT NOT NULL,
     PRIMARY KEY (id_inscripcion),
     UNIQUE KEY uq_inscripcion_estudiante_curso (id_estudiante, id_curso),
     KEY fk_inscripcion_curso (id_curso),
-    KEY fk_inscripcion_periodo (id_periodo),
     CONSTRAINT fk_inscripcion_curso FOREIGN KEY (id_curso) REFERENCES curso (id_curso),
-    CONSTRAINT fk_inscripcion_estudiante FOREIGN KEY (id_estudiante) REFERENCES estudiante (id_usuario),
-    CONSTRAINT fk_inscripcion_periodo FOREIGN KEY (id_periodo) REFERENCES periodo (id_periodo)
+    CONSTRAINT fk_inscripcion_estudiante FOREIGN KEY (id_estudiante) REFERENCES estudiante (id_usuario)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 CREATE TABLE constancia (
@@ -442,8 +439,7 @@ END ;;
 
 CREATE PROCEDURE sp_asignar_curso(
     IN p_ids_estudiantes JSON,
-    IN p_id_curso        INT,
-    IN p_id_periodo      INT
+    IN p_id_curso        INT
 )
 BEGIN
     DECLARE EXIT HANDLER FOR 1062
@@ -477,17 +473,21 @@ BEGIN
             SET MESSAGE_TEXT = 'El curso seleccionado no existe';
     END IF;
 
-    IF NOT EXISTS (
+    IF EXISTS (
         SELECT 1
-        FROM periodo
-        WHERE id_periodo = p_id_periodo
+        FROM JSON_TABLE(
+            p_ids_estudiantes,
+            '$[*]' COLUMNS (id_estudiante INT PATH '$')
+        ) AS jt
+        LEFT JOIN practica p ON p.id_estudiante = jt.id_estudiante
+        WHERE p.id_estudiante IS NULL
     ) THEN
         SIGNAL SQLSTATE '45000'
-            SET MESSAGE_TEXT = 'El periodo seleccionado no existe';
+            SET MESSAGE_TEXT = 'Uno de los estudiantes seleccionados no tiene una práctica registrada';
     END IF;
 
-    INSERT INTO inscripcion (id_estudiante, id_curso, fecha_asignacion, id_periodo)
-    SELECT jt.id_estudiante, p_id_curso, CURRENT_DATE, p_id_periodo
+    INSERT INTO inscripcion (id_estudiante, id_curso, fecha_asignacion)
+    SELECT jt.id_estudiante, p_id_curso, CURRENT_DATE
     FROM JSON_TABLE(
         p_ids_estudiantes,
         '$[*]' COLUMNS (id_estudiante INT PATH '$')

@@ -1,0 +1,22 @@
+{
+    "jdk.jdkhome": "C:\\Program Files\\Java\\jdk1.8.0_202",
+    "java.server.launchMode": "Standard",
+    "java.configuration.runtimes": [
+        {
+            "name": "JavaSE-1.8",
+            "path": "C:\\Program Files\\Java\\jdk1.8.0_202",
+            "default": true
+        },
+        {
+            "name": "JavaSE-21",
+            "path": "C:\\Program Files\\Java\\jdk-21.0.12"
+        }
+    ],
+    "java.project.sourcePaths": [
+        "src"
+    ],
+    "java.project.referencedLibraries": [
+        "src/mx/uv/fei/scme/libs/**/*.jar",
+        "C:\\Program Files\\Java\\jdk1.8.0_202\\jre\\lib\\ext\\jfxrt.jar"
+    ]
+}

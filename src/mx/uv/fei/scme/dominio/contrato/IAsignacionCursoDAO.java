@@ -1,7 +1,7 @@
 /*
  * Autor: Miguel Ángel Aguilar Carrillo
  * Fecha de creación: 30/12/2026
- * Fecha de modificación: 07/12/2026
+ * Fecha de modificación: 11/12/2026
  * Descripción: Operaciones de acceso a datos para asignar cursos a los estudiantes.
  */
 
@@ -24,14 +24,13 @@ public interface IAsignacionCursoDAO {
     boolean existeAsignacion(int idEstudiante, int idCurso) throws DAOException;
 
     /**
-     * Asigna un curso a todos los estudiantes seleccionados en el periodo indicado.
+     * Asigna un curso a todos los estudiantes seleccionados que cuenten con práctica registrada.
      *
      * @param idsEstudiantes identificadores de los estudiantes seleccionados
      * @param idCurso identificador del curso
-     * @param idPeriodo identificador del periodo escolar de la inscripción
      * @return resultado de la operación (éxito o error de validación en la base de datos)
      * @throws DAOException si ocurre un error de conexión con la base de datos
      */
-    OperacionResultado asignarCurso(List<Integer> idsEstudiantes, int idCurso, int idPeriodo)
+    OperacionResultado asignarCurso(List<Integer> idsEstudiantes, int idCurso)
             throws DAOException;
 }

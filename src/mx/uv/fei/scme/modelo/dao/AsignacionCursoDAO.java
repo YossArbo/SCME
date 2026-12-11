@@ -1,7 +1,7 @@
 /*
  * Autor: Miguel Ángel Aguilar Carrillo
  * Fecha de creación: 01/12/2026
- * Fecha de modificación: 07/12/2026
+ * Fecha de modificación: 11/12/2026
  * Descripción: Consulta y guarda las inscripciones de cursos asignados a los estudiantes.
  */
 
@@ -28,7 +28,7 @@ public class AsignacionCursoDAO implements IAsignacionCursoDAO {
             "SELECT id_inscripcion FROM inscripcion "
             + "WHERE id_estudiante = ? AND id_curso = ?";
     private static final String LLAMADA_ASIGNAR_CURSO =
-            "{CALL sp_asignar_curso(?, ?, ?)}";
+            "{CALL sp_asignar_curso(?, ?)}";
 
     private static final String ENTIDAD = "asignación de curso";
     private static final String ENTIDAD_CONSULTA = "las asignaciones de cursos";
@@ -54,15 +54,14 @@ public class AsignacionCursoDAO implements IAsignacionCursoDAO {
     }
 
     @Override
-    public OperacionResultado asignarCurso(List<Integer> idsEstudiantes, int idCurso,
-            int idPeriodo) throws DAOException {
+    public OperacionResultado asignarCurso(List<Integer> idsEstudiantes, int idCurso)
+            throws DAOException {
         OperacionResultado resultado;
 
         try (Connection conexion = ConexionBD.obtenerConexion();
                 CallableStatement sentencia = conexion.prepareCall(LLAMADA_ASIGNAR_CURSO)) {
             sentencia.setString(1, idsEstudiantes.toString());
             sentencia.setInt(2, idCurso);
-            sentencia.setInt(3, idPeriodo);
 
             sentencia.execute();
             resultado = new OperacionResultado(false, MensajesDAO.mensajeRegistrado(ENTIDAD));

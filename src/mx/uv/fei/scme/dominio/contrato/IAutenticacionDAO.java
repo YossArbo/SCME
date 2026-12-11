@@ -12,6 +12,7 @@
 package mx.uv.fei.scme.dominio.contrato;
 
 import java.util.Optional;
+import mx.uv.fei.scme.dominio.pojo.Estudiante;
 import mx.uv.fei.scme.dominio.pojo.Personal;
 import mx.uv.fei.scme.excepciones.DAOException;
 
@@ -27,4 +28,15 @@ public interface IAutenticacionDAO {
      */
     Optional<Personal> buscarPorCredenciales(String nombreUsuario, String contraseniaCifrada)
             throws DAOException;
+
+    /**
+     * Busca un estudiante activo cuyas credenciales coincidan con las proporcionadas.
+     *
+     * @param nombreUsuario nombre de usuario de la cuenta
+     * @param contraseniaCifrada contraseña cifrada con SHA-256
+     * @return el estudiante encontrado o un valor vacío si las credenciales no coinciden
+     * @throws DAOException si no es posible consultar la base de datos
+     */
+    Optional<Estudiante> buscarEstudiantePorCredenciales(String nombreUsuario,
+            String contraseniaCifrada) throws DAOException;
 }

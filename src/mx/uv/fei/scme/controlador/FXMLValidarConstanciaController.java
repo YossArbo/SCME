@@ -198,7 +198,9 @@ public class FXMLValidarConstanciaController implements Initializable {
             escenario.setScene(new Scene(vista));
             escenario.setTitle(TITULO_REVISION);
             escenario.initModality(Modality.APPLICATION_MODAL);
-            escenario.setResizable(false);
+            escenario.setResizable(true);
+            escenario.setMinWidth(740);
+            escenario.setMinHeight(480);
             Notificador.ocultar();
             escenario.showAndWait();
 

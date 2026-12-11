@@ -71,6 +71,9 @@ public class FXMLValidarConstanciaController implements Initializable {
     private TableColumn<Constancia, String> colEstudiante;
 
     @FXML
+    private TableColumn<Constancia, String> colArea;
+
+    @FXML
     private TableColumn<Constancia, String> colEstado;
 
     @Override
@@ -172,6 +175,11 @@ public class FXMLValidarConstanciaController implements Initializable {
             String etiqueta = constancia.getMatriculaEstudiante() + " - "
                     + constancia.getNombreEstudiante();
             return new SimpleStringProperty(etiqueta);
+        });
+        colArea.setCellValueFactory(celda -> {
+            String area = celda.getValue().getAreaEstudiante();
+            return new SimpleStringProperty(
+                    Utilidades.esTextoVacio(area) ? "Sin área" : area);
         });
         colEstado.setCellValueFactory(
                 celda -> new SimpleStringProperty(celda.getValue().getEstado().name()));

@@ -18,6 +18,7 @@ public class Constancia {
     private String matriculaEstudiante;
     private String nombreEstudiante;
     private String nombreCurso;
+    private String areaEstudiante;
 
     public Constancia() {}
 
@@ -98,5 +99,13 @@ public class Constancia {
 
     public void setNombreCurso(String nombreCurso) {
         this.nombreCurso = nombreCurso;
+    }
+
+    public String getAreaEstudiante() {
+        return areaEstudiante;
+    }
+
+    public void setAreaEstudiante(String areaEstudiante) {
+        this.areaEstudiante = areaEstudiante;
     }
 }

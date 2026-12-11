@@ -28,7 +28,10 @@ public class ConstanciaDAO implements IConstanciaDAO {
     private static final String CONSULTA_BASE =
             "SELECT c.id_inscripcion, c.documento, c.estado, c.folio, c.comentarios, "
             + "c.id_periodo, e.matricula, CONCAT(u.nombre, ' ', u.apellidos) AS estudiante, "
-            + "cu.nombre AS curso "
+            + "cu.nombre AS curso, "
+            + "(SELECT GROUP_CONCAT(DISTINCT a.nombre SEPARATOR ', ') "
+            + "FROM practica p INNER JOIN area a ON a.id_area = p.id_area "
+            + "WHERE p.id_estudiante = i.id_estudiante) AS area "
             + "FROM constancia c "
             + "INNER JOIN inscripcion i ON i.id_inscripcion = c.id_inscripcion "
             + "INNER JOIN estudiante e ON e.id_usuario = i.id_estudiante "
@@ -177,6 +180,7 @@ public class ConstanciaDAO implements IConstanciaDAO {
         constancia.setMatriculaEstudiante(resultado.getString("matricula"));
         constancia.setNombreEstudiante(resultado.getString("estudiante"));
         constancia.setNombreCurso(resultado.getString("curso"));
+        constancia.setAreaEstudiante(resultado.getString("area"));
         return constancia;
     }
 }

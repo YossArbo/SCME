@@ -55,4 +55,14 @@ public interface IConstanciaDAO {
      * @throws DAOException si no es posible guardar en la base de datos
      */
     boolean actualizarEstado(Constancia constancia) throws DAOException;
+
+    /**
+     * Actualiza el nombre o ruta del archivo PDF asociado a una constancia.
+     *
+     * @param idInscripcion identificador de la inscripción de la constancia
+     * @param documento nombre o ruta del documento PDF
+     * @return verdadero si el documento se actualizó
+     * @throws DAOException si no es posible guardar en la base de datos
+     */
+    boolean actualizarDocumento(int idInscripcion, String documento) throws DAOException;
 }

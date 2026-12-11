@@ -244,7 +244,6 @@ public class AsistenciaServiceDM {
         return resultado;
     }
 
-    // El día no puede ser futuro y, si es hoy, la hora no puede ser posterior a la actual.
     private boolean sonDatosValidos(int idEstudiante, LocalDate dia, LocalTime hora) {
         boolean sonValidos = Utilidades.esEnteroPositivo(idEstudiante)
                 && dia != null && hora != null && !dia.isAfter(LocalDate.now());

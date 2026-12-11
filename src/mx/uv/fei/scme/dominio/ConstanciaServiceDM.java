@@ -29,6 +29,10 @@ public class ConstanciaServiceDM {
             "Los comentarios exceden la longitud permitida";
     private static final String MENSAJE_ACTUALIZACION_EXITOSA =
             "La constancia ha sido actualizada exitosamente";
+    private static final String MENSAJE_PDF_ACTUALIZADO =
+            "El PDF se agregó correctamente a la constancia";
+    private static final String MENSAJE_DOCUMENTO_EXTENSO =
+            "El nombre del archivo PDF excede la longitud permitida";
     private static final String MENSAJE_ERROR_ACTUALIZACION =
             "No fue posible actualizar la constancia";
 
@@ -46,12 +50,12 @@ public class ConstanciaServiceDM {
     }
 
     public List<Constancia> obtenerConstancias() throws DAOException {
-        return constanciaDAO.obtenerConstancias();
+        return constanciaDAO.obtenerPendientes();
     }
 
     public List<Constancia> buscarPorCriterio(String criterio) throws DAOException {
         if (Utilidades.esTextoVacio(criterio)) {
-            return constanciaDAO.obtenerConstancias();
+            return constanciaDAO.obtenerPendientes();
         }
         return constanciaDAO.buscarPorCriterio(criterio);
     }
@@ -81,6 +85,25 @@ public class ConstanciaServiceDM {
 
         if (constanciaDAO.actualizarEstado(constancia)) {
             return new OperacionResultado(false, MENSAJE_ACTUALIZACION_EXITOSA);
+        }
+
+        return new OperacionResultado(true, MENSAJE_ERROR_ACTUALIZACION);
+    }
+
+    public OperacionResultado actualizarDocumento(Constancia constancia, String nombreArchivo)
+            throws DAOException {
+        if (constancia == null || !Utilidades.esEnteroPositivo(constancia.getIdInscripcion())
+                || Utilidades.esTextoVacio(nombreArchivo)) {
+            return new OperacionResultado(true, MENSAJE_SELECCION_INCOMPLETA);
+        }
+        String documentoLimpio = nombreArchivo.trim();
+        if (documentoLimpio.length() > LONGITUD_MAXIMA_COMENTARIOS) {
+            return new OperacionResultado(true, MENSAJE_DOCUMENTO_EXTENSO);
+        }
+
+        if (constanciaDAO.actualizarDocumento(constancia.getIdInscripcion(), documentoLimpio)) {
+            constancia.setDocumento(documentoLimpio);
+            return new OperacionResultado(false, MENSAJE_PDF_ACTUALIZADO);
         }
 
         return new OperacionResultado(true, MENSAJE_ERROR_ACTUALIZACION);

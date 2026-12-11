@@ -47,6 +47,9 @@
                         onAction="#clicBtnRegresar" prefHeight="36.0" prefWidth="100.0"
                         style="-fx-background-color: #e2e8f0;" text="Regresar" />
                 <Region HBox.hgrow="ALWAYS" />
+                <Button fx:id="btnAgregarPdf" mnemonicParsing="false"
+                        onAction="#clicBtnAgregarPdf" prefHeight="36.0" prefWidth="120.0"
+                        style="-fx-background-color: #2b5fa3;" text="Agregar PDF" textFill="white" />
                 <Button fx:id="btnValidar" mnemonicParsing="false"
                         onAction="#clicBtnValidar" prefHeight="36.0" prefWidth="110.0"
                         style="-fx-background-color: #1f4e8c;" text="Validar" textFill="white" />

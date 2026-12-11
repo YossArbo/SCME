@@ -38,18 +38,21 @@ public class ConstanciaDAO implements IConstanciaDAO {
             CONSULTA_BASE + "ORDER BY c.id_inscripcion";
     private static final String CONSULTA_POR_CRITERIO =
             CONSULTA_BASE
-            + "WHERE CAST(c.id_inscripcion AS CHAR) LIKE ? "
+            + "WHERE c.estado <> 'ACREDITADA' "
+            + "AND (CAST(c.id_inscripcion AS CHAR) LIKE ? "
             + "OR c.documento LIKE ? "
             + "OR e.matricula LIKE ? "
-            + "OR CONCAT(u.nombre, ' ', u.apellidos) LIKE ? "
+            + "OR CONCAT(u.nombre, ' ', u.apellidos) LIKE ?) "
             + "ORDER BY c.id_inscripcion";
     private static final String CONSULTA_PENDIENTES =
-            CONSULTA_BASE + "WHERE c.estado = 'NO_ACREDITADA' ORDER BY c.id_inscripcion";
+            CONSULTA_BASE + "WHERE c.estado <> 'ACREDITADA' ORDER BY c.id_inscripcion";
     private static final String CONSULTA_POR_INSCRIPCION =
             CONSULTA_BASE + "WHERE c.id_inscripcion = ?";
     private static final String ACTUALIZACION_ESTADO =
             "UPDATE constancia SET estado = ?, comentarios = ?, folio = ? "
             + "WHERE id_inscripcion = ?";
+    private static final String ACTUALIZACION_DOCUMENTO =
+            "UPDATE constancia SET documento = ? WHERE id_inscripcion = ?";
 
     private static final String ENTIDAD = "la constancia";
     private static final String ENTIDAD_CONSULTA = "las constancias";
@@ -121,6 +124,24 @@ public class ConstanciaDAO implements IConstanciaDAO {
             Utilidades.asignarTextoOpcional(sentencia, 2, constancia.getComentarios());
             Utilidades.asignarTextoOpcional(sentencia, 3, constancia.getFolio());
             sentencia.setInt(4, constancia.getIdInscripcion());
+            actualizada = sentencia.executeUpdate() > 0;
+        } catch (SQLException excepcion) {
+            throw ManejadorErrorDAO.crearErrorConsulta(
+                    excepcion, LOGGER, MensajesDAO.mensajeErrorGuardado(ENTIDAD));
+        }
+
+        return actualizada;
+    }
+
+    @Override
+    public boolean actualizarDocumento(int idInscripcion, String documento) throws DAOException {
+        boolean actualizada = false;
+
+        try (Connection conexion = ConexionBD.obtenerConexion();
+                PreparedStatement sentencia =
+                        conexion.prepareStatement(ACTUALIZACION_DOCUMENTO)) {
+            sentencia.setString(1, documento);
+            sentencia.setInt(2, idInscripcion);
             actualizada = sentencia.executeUpdate() > 0;
         } catch (SQLException excepcion) {
             throw ManejadorErrorDAO.crearErrorConsulta(

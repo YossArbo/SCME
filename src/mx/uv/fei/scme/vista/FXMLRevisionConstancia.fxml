@@ -4,12 +4,13 @@
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TextArea?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<VBox prefHeight="470.0" prefWidth="740.0" spacing="14.0" style="-fx-background-color: white;"
+<VBox prefHeight="580.0" prefWidth="880.0" spacing="14.0" style="-fx-background-color: white;"
       xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
       fx:controller="mx.uv.fei.scme.controlador.FXMLRevisionConstanciaController">
     <padding>
@@ -23,11 +24,11 @@
         </Label>
         <HBox spacing="20.0" VBox.vgrow="ALWAYS">
             <children>
-                <VBox prefWidth="350.0" spacing="8.0"
+                <VBox prefWidth="480.0" spacing="8.0"
                       style="-fx-background-color: #f8fafc; -fx-border-color: #cbd5e1; -fx-border-radius: 6; -fx-background-radius: 6;"
                       HBox.hgrow="ALWAYS">
                     <padding>
-                        <Insets bottom="18.0" left="18.0" right="18.0" top="18.0" />
+                        <Insets bottom="14.0" left="14.0" right="14.0" top="14.0" />
                     </padding>
                     <children>
                         <Label text="Vista previa del documento">
@@ -43,22 +44,14 @@
                         <Label fx:id="lbEstudiante" textFill="#334155" wrapText="true" />
                         <Label fx:id="lbCurso" textFill="#334155" wrapText="true" />
                         <Label fx:id="lbFolio" textFill="#5f6b7a" wrapText="true" />
-                        <VBox alignment="CENTER" spacing="6.0"
-                              style="-fx-background-color: white; -fx-border-color: #e2e8f0; -fx-border-style: dashed;"
-                              VBox.vgrow="ALWAYS">
-                            <padding>
-                                <Insets bottom="16.0" left="16.0" right="16.0" top="16.0" />
-                            </padding>
-                            <children>
-                                <Label text="CONSTANCIA DE CURSO CLÍNICO" textFill="#1f4e8c">
-                                    <font>
-                                        <Font name="System Bold" size="13.0" />
-                                    </font>
-                                </Label>
-                                <Label fx:id="lbVistaPreviaDetalle" textAlignment="CENTER"
-                                       textFill="#475569" wrapText="true" />
-                            </children>
-                        </VBox>
+                        <ScrollPane fx:id="spVistaPrevia" fitToWidth="true"
+                                    style="-fx-background-color: #e2e8f0; -fx-border-color: #cbd5e1;"
+                                    VBox.vgrow="ALWAYS">
+                            <content>
+                                <VBox fx:id="vbPaginasPdf" alignment="CENTER" spacing="10.0"
+                                      style="-fx-background-color: #cbd5e1; -fx-padding: 10;" />
+                            </content>
+                        </ScrollPane>
                     </children>
                 </VBox>
                 <VBox prefWidth="300.0" spacing="6.0">

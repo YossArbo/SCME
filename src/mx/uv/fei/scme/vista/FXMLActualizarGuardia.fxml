@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<VBox prefWidth="520.0" spacing="4.0" style="-fx-background-color: white;"
+      xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="mx.uv.fei.scme.controlador.FXMLActualizarGuardiaController">
+    <padding>
+        <Insets bottom="28.0" left="32.0" right="32.0" top="28.0" />
+    </padding>
+    <children>
+        <Label text="Actualizar guardia">
+            <font>
+                <Font name="System Bold" size="20.0" />
+            </font>
+            <VBox.margin>
+                <Insets bottom="10.0" />
+            </VBox.margin>
+        </Label>
+        <Label text="Día cubierto" />
+        <DatePicker fx:id="dpDiaCubierto" maxWidth="1.7976931348623157E308" prefHeight="34.0" />
+        <Label fx:id="lbErrorDia" textFill="#c62828" />
+        <HBox spacing="20.0">
+            <children>
+                <VBox prefWidth="210.0" spacing="4.0">
+                    <children>
+                        <Label text="Hora de entrada" />
+                        <HBox spacing="8.0">
+                            <children>
+                                <ComboBox fx:id="cbHoraEntrada" prefHeight="34.0"
+                                          prefWidth="100.0" promptText="Hora" />
+                                <ComboBox fx:id="cbMinutoEntrada" prefHeight="34.0"
+                                          prefWidth="100.0" promptText="Min" />
+                            </children>
+                        </HBox>
+                        <Label fx:id="lbErrorHoraEntrada" minHeight="-Infinity" prefWidth="210.0"
+                               textFill="#c62828" wrapText="true" />
+                    </children>
+                </VBox>
+                <VBox prefWidth="210.0" spacing="4.0">
+                    <children>
+                        <Label text="Hora de salida" />
+                        <HBox spacing="8.0">
+                            <children>
+                                <ComboBox fx:id="cbHoraSalida" prefHeight="34.0"
+                                          prefWidth="100.0" promptText="Hora" />
+                                <ComboBox fx:id="cbMinutoSalida" prefHeight="34.0"
+                                          prefWidth="100.0" promptText="Min" />
+                            </children>
+                        </HBox>
+                        <Label fx:id="lbErrorHoraSalida" minHeight="-Infinity" prefWidth="210.0"
+                               textFill="#c62828" wrapText="true" />
+                    </children>
+                </VBox>
+            </children>
+        </HBox>
+        <HBox alignment="CENTER_RIGHT" spacing="10.0">
+            <children>
+                <Button cancelButton="true" mnemonicParsing="false" onAction="#clicBtnCancelar"
+                        prefHeight="36.0" prefWidth="100.0" text="Cancelar" />
+                <Button mnemonicParsing="false" onAction="#clicBtnEliminar"
+                        prefHeight="36.0" prefWidth="140.0"
+                        style="-fx-background-color: #c62828;" text="Eliminar Guardia"
+                        textFill="white" />
+                <Button defaultButton="true" mnemonicParsing="false" onAction="#clicBtnGuardar"
+                        prefHeight="36.0" prefWidth="100.0"
+                        style="-fx-background-color: #1f4e8c;" text="Guardar"
+                        textFill="white" />
+            </children>
+            <VBox.margin>
+                <Insets top="12.0" />
+            </VBox.margin>
+        </HBox>
+    </children>
+</VBox>

@@ -27,7 +27,7 @@ import mx.uv.fei.scme.utilidad.Utilidades;
 
 public class FXMLPrincipalController {
     
-private static final String RUTA_REGISTRAR_PERSONAL =
+    private static final String RUTA_REGISTRAR_PERSONAL =
             "/mx/uv/fei/scme/vista/FXMLRegistrarPersonal.fxml";
     private static final String RUTA_SELECCIONAR_PERSONAL =
             "/mx/uv/fei/scme/vista/FXMLSeleccionarPersonal.fxml";
@@ -49,6 +49,12 @@ private static final String RUTA_REGISTRAR_PERSONAL =
             "/mx/uv/fei/scme/vista/FXMLValidarConstancia.fxml";
     private static final String RUTA_ESTATUS_ASISTENCIA =
             "/mx/uv/fei/scme/vista/FXMLEstatusAsistencia.fxml";
+   private static final String RUTA_SELECCIONAR_GUARDIA =
+            "/mx/uv/fei/scme/vista/FXMLSeleccionarGuardia.fxml";
+    private static final String TITULO_ACTUALIZAR_GUARDIA = "Actualizar Guardia";
+    private static final String RUTA_ASIGNAR_GUARDIA =
+            "/mx/uv/fei/scme/vista/FXMLAsignarGuardia.fxml";
+    private static final String TITULO_ASIGNAR_GUARDIA = "Asignar Guardia";
 
     private static final String FORMATO_USUARIO = "%s %s - %s";
     private static final String TITULO_AUTENTICACION = "Inicio de sesión";
@@ -135,6 +141,37 @@ private static final String RUTA_REGISTRAR_PERSONAL =
             FXMLRegistrarGuardiaController controlador = cargador.getController();
             mostrarVentanaModal(vista, TITULO_REGISTRAR_GUARDIA);
             notificarResultado(TITULO_REGISTRAR_GUARDIA, controlador.getMensajeNotificacion());
+        } catch (IOException excepcion) {
+            Utilidades.mostrarAlertaSimple(TITULO_ERROR, MENSAJE_ERROR_VENTANA,
+                    Alert.AlertType.ERROR);
+        }
+    }
+    
+        @FXML
+    private void clicBtnActualizarGuardia(ActionEvent evento) {
+        try {
+            FXMLLoader cargador =
+                    new FXMLLoader(getClass().getResource(RUTA_SELECCIONAR_GUARDIA));
+            Parent vista = cargador.load();
+            FXMLSeleccionarGuardiaController controlador = cargador.getController();
+            controlador.inicializarInformacion();
+            mostrarVentanaModal(vista, TITULO_ACTUALIZAR_GUARDIA);
+        } catch (IOException excepcion) {
+            Utilidades.mostrarAlertaSimple(TITULO_ERROR, MENSAJE_ERROR_VENTANA,
+                    Alert.AlertType.ERROR);
+        }
+    }
+    
+        @FXML
+    private void clicBtnAsignarGuardia(ActionEvent evento) {
+        try {
+            FXMLLoader cargador = new FXMLLoader(getClass().getResource(RUTA_ASIGNAR_GUARDIA));
+            Parent vista = cargador.load();
+            FXMLAsignarGuardiaController controlador = cargador.getController();
+            if (controlador.inicializarInformacion()) {
+                mostrarVentanaModal(vista, TITULO_ASIGNAR_GUARDIA);
+                notificarResultado(TITULO_ASIGNAR_GUARDIA, controlador.getMensajeNotificacion());
+            }
         } catch (IOException excepcion) {
             Utilidades.mostrarAlertaSimple(TITULO_ERROR, MENSAJE_ERROR_VENTANA,
                     Alert.AlertType.ERROR);

@@ -46,9 +46,8 @@ public class FXMLRegistrarGuardiaController implements Initializable {
     private static final String MENSAJE_OPERACION_CANCELADA = "Operación cancelada";
     private static final String MENSAJE_SELECCIONAR_DIA = "Seleccione un día";
     private static final String MENSAJE_SELECCIONAR_HORA = "Seleccione la hora y el minuto";
-    private static final String MENSAJE_HORA_PASADA = "Seleccione una hora posterior a la actual";
+    private static final String MENSAJE_HORA_PASADA = "No puede ser anterior a la hora actual";
     private static final String MENSAJE_SALIDA_POSTERIOR = "Debe ser posterior a la entrada";
-    private static final String MENSAJE_HORARIO_OCUPADO = "Horario ocupado";
 
     @FXML
     private DatePicker dpDiaCubierto;
@@ -191,8 +190,6 @@ public class FXMLRegistrarGuardiaController implements Initializable {
         try {
             OperacionResultado resultado = guardiaDM.registrarGuardia(construirGuardia());
             if (resultado.isError()) {
-                lbErrorHoraEntrada.setText(MENSAJE_HORARIO_OCUPADO);
-                lbErrorHoraSalida.setText(MENSAJE_HORARIO_OCUPADO);
                 Utilidades.mostrarAlertaSimple(TITULO_REGISTRO, resultado.getMensaje(),
                         Alert.AlertType.WARNING);
             } else {

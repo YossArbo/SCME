@@ -8,8 +8,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<BorderPane prefHeight="640.0" prefWidth="900.0" style="-fx-background-color: white;"
-            xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+<BorderPane prefHeight="700.0" prefWidth="900.0" style="-fx-background-color: white;"            xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
             fx:controller="mx.uv.fei.scme.controlador.FXMLPrincipalController">
     <left>
         <VBox prefWidth="240.0" spacing="8.0" style="-fx-background-color: #1f4e8c;">
@@ -72,6 +71,16 @@
                         prefHeight="34.0"
                         style="-fx-background-color: #2b5fa3; -fx-alignment: CENTER_LEFT;"
                         text="Registrar Guardia" textFill="white" />
+               <Button fx:id="btnActualizarGuardia" maxWidth="1.7976931348623157E308"
+                        mnemonicParsing="false" onAction="#clicBtnActualizarGuardia"
+                        prefHeight="34.0"
+                        style="-fx-background-color: #2b5fa3; -fx-alignment: CENTER_LEFT;"
+                        text="Actualizar Guardia" textFill="white" />
+                <Button fx:id="btnAsignarGuardia" maxWidth="1.7976931348623157E308"
+                        mnemonicParsing="false" onAction="#clicBtnAsignarGuardia"
+                        prefHeight="34.0"
+                        style="-fx-background-color: #2b5fa3; -fx-alignment: CENTER_LEFT;"
+                        text="Asignar Guardia" textFill="white" />
                 <Button fx:id="btnValidarConstancias" maxWidth="1.7976931348623157E308"
                         mnemonicParsing="false" onAction="#clicBtnValidarConstancias"
                         prefHeight="34.0"

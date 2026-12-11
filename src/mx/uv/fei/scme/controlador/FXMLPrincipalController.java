@@ -51,10 +51,10 @@ public class FXMLPrincipalController {
             "/mx/uv/fei/scme/vista/FXMLEstatusAsistencia.fxml";
    private static final String RUTA_SELECCIONAR_GUARDIA =
             "/mx/uv/fei/scme/vista/FXMLSeleccionarGuardia.fxml";
-    private static final String TITULO_ACTUALIZAR_GUARDIA = "Actualizar Guardia";
     private static final String RUTA_ASIGNAR_GUARDIA =
             "/mx/uv/fei/scme/vista/FXMLAsignarGuardia.fxml";
-    private static final String TITULO_ASIGNAR_GUARDIA = "Asignar Guardia";
+        private static final String RUTA_REGISTRAR_HORARIO =
+            "/mx/uv/fei/scme/vista/FXMLRegistrarHorario.fxml";
 
     private static final String FORMATO_USUARIO = "%s %s - %s";
     private static final String TITULO_AUTENTICACION = "Inicio de sesión";
@@ -63,6 +63,11 @@ public class FXMLPrincipalController {
     private static final String TITULO_ASISTENCIA_EXTEMPORANEA =
             "Registrar Asistencia Extemporánea";
     private static final String TITULO_REGISTRAR_GUARDIA = "Registrar Guardia";
+    private static final String TITULO_ACTUALIZAR_GUARDIA = "Actualizar Guardia";
+    private static final String TITULO_ASIGNAR_GUARDIA = "Asignar Guardia";
+    private static final String TITULO_REGISTRAR_HORARIO = "Registrar Horario";
+
+
     private static final String TITULO_REGISTRAR_ESTUDIANTE = "Registrar Estudiante";
     private static final String TITULO_REGISTRAR_AREA = "Registrar Área";
     private static final String TITULO_REGISTRAR_CURSO = "Registrar Curso";
@@ -127,6 +132,20 @@ public class FXMLPrincipalController {
                 notificarResultado(TITULO_ASISTENCIA_EXTEMPORANEA,
                         controlador.getMensajeNotificacion());
             }
+        } catch (IOException excepcion) {
+            Utilidades.mostrarAlertaSimple(TITULO_ERROR, MENSAJE_ERROR_VENTANA,
+                    Alert.AlertType.ERROR);
+        }
+    }
+    
+        @FXML
+    private void clicBtnRegistrarHorario(ActionEvent evento) {
+        try {
+            FXMLLoader cargador = new FXMLLoader(getClass().getResource(RUTA_REGISTRAR_HORARIO));
+            Parent vista = cargador.load();
+            FXMLRegistrarHorarioController controlador = cargador.getController();
+            mostrarVentanaModal(vista, TITULO_REGISTRAR_HORARIO);
+            notificarResultado(TITULO_REGISTRAR_HORARIO, controlador.getMensajeNotificacion());
         } catch (IOException excepcion) {
             Utilidades.mostrarAlertaSimple(TITULO_ERROR, MENSAJE_ERROR_VENTANA,
                     Alert.AlertType.ERROR);
